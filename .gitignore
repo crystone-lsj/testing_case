@@ -5,3 +5,5 @@
 /requirements/after-class-homework/fixture.local.json
 /regressions/candidates/
 /regressions/verified/
+/regressions/fragments/
+/regressions/disabled/

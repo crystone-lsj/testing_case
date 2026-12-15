@@ -12,3 +12,5 @@ export const suites = [
   parentPayment,
   afterClassHomework,
 ];
+
+export { explorationEntry } from './cases/after-class-homework.mjs';

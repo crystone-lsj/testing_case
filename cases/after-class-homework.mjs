@@ -1,10 +1,18 @@
+import { homeworkSteps } from './homework-steps.mjs';
 import { homeworkTest } from './test-accounts.mjs';
 import { loadHomeworkFixture } from '../requirements/after-class-homework/fixture.mjs';
 
 const scenario = (id, title, run) => ({
   id, title, account: homeworkTest, prepare: () => loadHomeworkFixture(id),
+  ...(['hw-01', 'hw-02', 'hw-04'].includes(id) ? { plan: app => homeworkSteps(id, app) } : {}),
   async run(app, fixture) { await run(app.afterClassHomework, fixture); },
 });
+
+export const explorationEntry = {
+  id: 'hw-02-entry', title: 'HW-02 专属探索入口验证', account: homeworkTest,
+  prepare: () => loadHomeworkFixture('hw-02'), plan: app => homeworkSteps('hw-02-entry', app),
+  async run(app, fixture) { for (const step of this.plan(app)) await step.run(fixture); },
+};
 
 export default {
   id: 'after-class-homework',
@@ -22,7 +30,7 @@ export default {
       await page.takePhoto(1);
       await page.cancelCamera();
       await page.assertRequiredUnsubmitted(state, exercise);
-      await page.reopenRequiredCamera();
+      await page.reopenRequiredCamera(state);
       await page.cancelCamera({ empty: true });
       await page.assertRequiredUnsubmitted(state, exercise);
     }),

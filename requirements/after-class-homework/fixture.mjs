@@ -12,7 +12,7 @@ export async function loadHomeworkFixture(id) {
     fixture = {};
   }
   assert.ok(fixture && typeof fixture === 'object' && !Array.isArray(fixture), '课后作业配置必须是 JSON 对象。');
-  const course = fixture.courses?.[id] ?? fixture.course ?? '';
+  const course = fixture.courses?.[id] ?? fixture.course ?? '面授多作业_配置【1123-1】';
   const requiredExercise = fixture.requiredExercise ?? '';
   const videoTimeoutSeconds = fixture.videoTimeoutSeconds ?? 180;
   assert.equal(typeof course, 'string', '课后作业课程名称必须是字符串。');

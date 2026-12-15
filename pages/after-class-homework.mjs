@@ -1,3 +1,6 @@
+import { optionalResultGuard } from './optional-result.mjs';
+import { nativeHomework, nativePracticeCapture } from './homework-native.mjs';
+import { dismissCaptureWarning, handleSystemPermission } from './system-permissions.mjs';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -12,7 +15,7 @@ const requiredPath = /\/afterClass\/required(?:[/?#]|$)/i;
 const blocked = message => Object.assign(new Error(message), { code: 'IOS_TEST_BLOCKED' });
 
 function learningScrollContainer() {
-  let scroll = [...document.querySelectorAll('.learning-tasks, .lesson-detail .session-container-native')]
+  let scroll = [...document.querySelectorAll('.learning-tasks, .lesson-detail .session-container-native, .total-session .course-list-container')]
     .find(element => element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
   while (scroll && (scroll.scrollHeight <= scroll.clientHeight ||
       !/auto|scroll/.test(getComputedStyle(scroll).overflowY))) {
@@ -22,7 +25,7 @@ function learningScrollContainer() {
 }
 
 // These selectors are shared by the phone and pad homework routes in the H5 source.
-function readHomework(getLearningScrollContainer) {
+function readHomework(getLearningScrollContainer, resolve) {
   const nodes = selector => [...document.querySelectorAll(selector)];
   const text = element => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const shown = element => element && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden';
@@ -33,10 +36,16 @@ function readHomework(getLearningScrollContainer) {
     actions.push(element);
     return actions.length - 1;
   };
-  const courses = nodes('.lesson-card, .course-info-card, .course-card').map(card => ({
+  const allCourses = Boolean(document.querySelector('.total-session .course-list-container')) || /(?:^|\/)totalSession\/?$/i.test(location.pathname);
+  const header = nodes('.learning-header__entry, .learning-header button, .learning-header [role="button"]').filter(enabled);
+  const headerMatch = resolve(header.map(el => ({ label: text(el) || el.getAttribute('aria-label'),
+    identifier: el.dataset.action, scope: 'learning-header' })), {
+    identifier: 'all-course', text: '全部课程', aliases: ['所有课程','查看全部课程'], scope: 'learning-header', fuzzy: true,
+  });
+  const courses = nodes('.lesson-card, .course-info-card, .course-card').filter(shown).map(card => ({
     name: text(card.querySelector('.lesson-card__class-name, .course-title')),
     lesson: text(card.querySelector('.lesson-card__lesson')),
-    open: action(card.querySelector('.lesson-card__head, .course-title')),
+    open: action(card.matches('.course-card') ? card : card.querySelector('.lesson-card__head, .course-title')),
   }));
   const inViewport = element => {
     if (!shown(element)) return false;
@@ -88,19 +97,19 @@ function readHomework(getLearningScrollContainer) {
   const unsubmitted = (document.body?.innerText ?? '').replace(/\s+/g, '').match(/(温故知新|课堂落实|自我巩固)(?:还未|尚未|未)提交/)?.[1];
   const tabs = nodes('.pad-required__tab, nav button:has(.accessory-name), .result-tabs [role="tab"]').filter(shown)
     .map(tab => ({ name: exerciseName(tab), open: action(tab) }));
-  const learning = Boolean(document.querySelector('.learning-tasks, .lesson-detail, .course-card')) || groups.length > 0
+  const learning = allCourses || Boolean(document.querySelector('.learning-tasks, .lesson-detail, .course-card')) || groups.length > 0
     || /(?:^|\/)learningIndex\/?$/i.test(path) || /^learningIndex$/i.test(document.title.trim());
   const scroll = learning ? getLearningScrollContainer() : undefined;
   return {
-    learning,
+    learning, allCourses, allCoursesButton: action(header[headerMatch.index]), allCoursesMethod: headerMatch.method,
     learningScrollTop: scroll?.scrollTop,
     learningBottom: scroll ? scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 2 : true,
     courseDetail: Boolean(document.querySelector('.lesson-detail')) || /(?:^|\/)lessonDetail(?:Temp)?\/?$/i.test(path),
     learningInitialLoading: nodes('.tasks-skeleton, .lesson-detail .loading-content').some(shown),
     learningLoading: nodes('.accessory-skeleton, .accessory-loading').some(inViewport),
-    learningPaging: nodes('.learning-tasks .van-list__loading').some(shown),
-    learningEmpty: nodes('.learning-tasks .empty-tasks').some(shown),
-    learningFinished: nodes('.learning-tasks .van-list__finished-text').some(element => shown(element) && /没有更多|到底/.test(text(element))),
+    learningPaging: nodes('.learning-tasks .van-list__loading, .total-session .van-list__loading').some(shown),
+    learningEmpty: nodes('.learning-tasks .empty-tasks, .total-session .empty-courses').some(shown),
+    learningFinished: nodes('.learning-tasks .van-list__finished-text, .total-session .van-list__finished-text').some(element => shown(element) && /没有更多|到底/.test(text(element))),
     lessonListReady: nodes('.lesson-detail .lesson-list').some(shown),
     homework: /\/afterClass\/(required|optional)(?:\/|$)/.test(path),
     requiredRoute, optionalRoute: /\/afterClass\/optional(?:[/?#]|$)/i.test(path), title: document.title, url: location.href,
@@ -162,7 +171,7 @@ export function findPracticeBack(nodes) {
   }
 }
 
-export function locateLessonVideo(tree, lesson) {
+export function locateLessonVideo(tree, lesson, resolve) {
   const number = lesson?.match(/第\s*(\d+)\s*讲/)?.[1];
   if (!number) return;
   const nodes = nativeNodes(tree);
@@ -173,16 +182,19 @@ export function locateLessonVideo(tree, lesson) {
   const first = questions.filter(node => label(node) === '第1题');
   if (first.length !== 1) return;
   const bottom = Math.min(...questions.filter(node => node.y > first[0].y).map(node => node.y));
-  const buttons = nodes.filter(node => node.type === buttonType && node.enabled && label(node) === '播放视频讲解' &&
+  const buttons = nodes.filter(node => node.type === buttonType && node.enabled &&
     node.y > first[0].y && node.y + node.height <= bottom && node.width > 0 && node.height > 0 && Number.isFinite(node.x));
-  if (buttons.length === 1) return buttons[0];
+  const hit = resolve ? resolve(buttons, { text: '播放视频讲解', aliases: ['视频讲解', '去看讲解', '观看讲解'], fuzzy: true }) : null;
+  if (hit) return buttons[hit.index];
+  const exact = buttons.filter(node => label(node) === '播放视频讲解');
+  if (exact.length === 1) return exact[0];
 }
 
 function timerValue(text) {
   return text.split(':').reduce((seconds, part) => seconds * 60 + Number(part), 0);
 }
 
-export function createAfterClassHomework({ request, mobile, nativeRequest, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createAfterClassHomework({ locator = {}, request, mobile, nativeRequest, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
   let webview;
   let directPlayback = false;
   const nativeScreen = async () => nativeNodes(await nativeRequest('/source'));
@@ -217,14 +229,20 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     return buttons[0];
   }, message);
   const exec = (script, args = [], timeout = 20_000) => request('POST', '/execute/sync', { script, args }, timeout);
-  const readPage = `(${readHomework.toString()})(${learningScrollContainer.toString()})`;
+  // Older launchers can still execute the cases without installing the hybrid locator.
+  const exact = (nodes, spec) => {
+    const found = nodes.filter(node => (node.label || node.name)?.replace(/\s/g, '') === spec.text);
+    return { index: found.length === 1 ? nodes.indexOf(found[0]) : -1 };
+  };
+  const resolve = locator.resolve ?? exact;
+  const readPage = `(${readHomework.toString()})(${learningScrollContainer.toString()},${resolve.toString()})`;
   const read = async timeout => {
     const state = await exec(`const { actions, ...state } = ${readPage}; return state;`, [], timeout);
     if (state) observePage({ title: state.title || state.lessonTitle, url: state.url,
       state: state.requiredRoute ? `巩固练习卡片 ${state.required.map(card => card.name).join('、') || '未找到'}，底部提交控件 ${state.visibleCaptureButtons ?? 0} 个` : undefined });
     return state;
   };
-  async function web(check, message, timeout = 20_000, prefer = /afterClass/i, targetContext) {
+  async function web(check, message, timeout = 20_000, prefer = /afterClass/i, targetContext, inspectResult) {
     const start = Date.now();
     const remaining = limit => Math.max(1, Math.min(limit, start + timeout - Date.now()));
     const seen = new Map();
@@ -244,6 +262,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       }
     };
     while (Date.now() - start < timeout) {
+      await inspectResult?.();
       let checked;
       if (webview && !targetContext) {
         checked = webview;
@@ -293,10 +312,13 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       }
       await delay(600);
     }
+    await inspectResult?.();
     const status = seen.size === 0 ? 'Appium 未发现可用 WebView'
       : `${readPage ? '已读取 WebView，但页面内容未匹配' : '已发现 WebView，但无法读取页面'}（${[...seen.values()].join('、')}）`;
     const error = lastError ? `。最近错误 ${lastError.name}${lastError.webdriverError ? ` / ${lastError.webdriverError}` : ''}` : '';
-    throw new Error(`${message}。${status}，耗时 ${((Date.now() - start) / 1000).toFixed(1)} 秒${error}`);
+    const failure = new Error(`${message}。${status}，耗时 ${((Date.now() - start) / 1000).toFixed(1)} 秒${error}`);
+    if (!seen.size || !readPage) failure.code = 'WEBVIEW_UNAVAILABLE';
+    throw failure;
   }
   async function clickAction(index, deadline = Infinity, navigate) {
     assert.ok(Number.isInteger(index), '未找到可点击的作业控件。');
@@ -406,6 +428,9 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     throw blocked('滚动查找达到 30 秒，尚未检查完整个列表。');
   }
 
+  const accessible = nativeHomework({ locator, read: nativeScreen, tap: directTap, wait: waitFor, beginPage,
+    swipe: async () => { await nativeRequest('/wda/swipe', { direction: 'up' }); await delay(400); } });
+  let useNativeList = false;
   async function openLearning() {
     setStage('从「学习」打开课后作业');
     await native();
@@ -415,21 +440,78 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
         using: '-ios predicate string',
         value: 'type == "XCUIElementTypeButton" AND visible == 1 AND (name == "学习" OR label == "学习")',
       });
+      if (!controls.length) {
+        const tree = await request('GET', '/source', null, 15000);
+        if (await dismissCaptureWarning(tree, request)) return;
+        const nodes = nativeNodes(tree);
+        const app = nodes.find(n => n.type === 'XCUIElementTypeApplication');
+        if (!app || nodes.some(n => /Alert|Sheet/.test(n.type)) || !named(nodes, '我的').length) return;
+        const tabs = nodes.filter(n => n.type === buttonType && tappable(n) && n.y >= app.height * .8);
+        const hit = resolve(tabs, { text: '学习', aliases: ['学习中心','我的学习'] });
+        if (hit.index >= 0 && tabs[hit.index]) {
+          locator.note?.(`学习页签 · 原生 ${hit.method}`);
+          return tabs[hit.index];
+        }
+        return;
+      }
       if (controls.length > 1) throw new Error('找到多个「学习」按钮。');
       return controls[0]?.[elementKey];
     }, '没有找到底部「学习」按钮。');
     beginPage('学习', { timeout: 80_000, expected: '学习任务列表' });
-    await request('POST', `/element/${learning}/click`, {});
+    if (typeof learning === 'string') await request('POST', `/element/${learning}/click`, {});
+    else await tap(learning);
     console.log(`已点击「学习」（定位和点击共 ${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
-    return web(candidate => candidate.learning && !candidate.courseDetail, '未打开学习页', 20_000, /learningIndex|学习/i);
+    if (!useNativeList) {
+      try {
+        return await web(candidate => Number.isInteger(candidate.allCoursesButton) && !candidate.allCourses, '未打开学习页', 20000, /learningIndex|学习/i);
+      } catch (error) {
+        if (!nativeRequest || error.code !== 'WEBVIEW_UNAVAILABLE') throw error;
+        locator.note?.('学习 WebView 不可用，改用原生控件核对课程');
+        useNativeList = true;
+      }
+    }
+    return accessible.learning();
+  }
+
+  async function openAllCourses(learning) {
+    setStage('从学习页打开「全部课程」');
+    if (learning.native) return accessible.allCourses();
+    if (learning.allCoursesMethod && learning.allCoursesMethod !== 'text') locator.note?.(`全部课程 · H5 ${learning.allCoursesMethod}`);
+    await clickAction(learning.allCoursesButton, Infinity, () => beginPage('全部课程', { timeout: 80_000, expected: '全部课程列表' }));
+    const state = await web(page => page.allCourses, '未打开全部课程', 25_000, /totalSession|全部课程/i);
+    return waitForLearningList(state);
+  }
+
+  async function openCourse(list, courseName) {
+    if (!courseName || !list.allCourses) throw blocked('请在全部课程页指定课程名称。');
+    setStage(`全部课程中查找「${courseName}」`);
+    if (list.native) return accessible.course(courseName);
+    const matching = page => page.courses.filter(card => card.name === courseName && Number.isInteger(card.open));
+    await searchLearningList(list, page => matching(page).length > 0);
+    const current = await read();
+    const cards = matching(current);
+    if (!cards.length) {
+      const alternatives = current.courses.filter(card => card.name.includes('面授多作业_配置')).map(card => card.name);
+      console.log(`全部课程共加载 ${current.courses.length} 张卡片，${current.learningFinished ? '已到列表末尾' : '未确认末尾'}，同系列课程 ${alternatives.join('、') || '无'}`);
+    }
+    if (!current.allCourses || cards.length !== 1) throw blocked(`全部课程中找到 ${cards.length} 个「${courseName}」，需要唯一匹配，请核对当前学员。`);
+    console.log(`全部课程 → ${courseName}`);
+    await clickAction(cards[0].open, Infinity, () => beginPage('课程详情', { timeout: 80_000, expected: '讲次列表' }));
+    const detail = await web(page => page.courseDetail && page.courses.some(card => card.name === courseName),
+      `未打开课程「${courseName}」的讲次列表`, 25_000, /lessonDetail|课程详情/i);
+    return waitForLearningList(detail, true);
   }
 
   async function openHomework(kind, courseName, requiredExercise = '', mode) {
-    let state = await openLearning();
-    setStage('等待学习任务列表');
-    state = await waitForLearningList(state);
-    if (state.learningEmpty) throw blocked('学习页显示「暂无学习任务」。');
-    setStage('滚动查找课后作业入口');
+    const list = await openAllCourses(await openLearning());
+    const detail = await openCourse(list, courseName);
+    const { picked } = await findHomework(detail, kind, courseName, requiredExercise);
+    return enterHomework(kind, picked, mode);
+  }
+
+  async function findHomework(state, kind, courseName, requiredExercise = '') {
+    setStage('滚动查找讲次的课后作业入口');
+    if (state.native) return accessible.find(kind, courseName, requiredExercise);
     const groupTitle = kind === 'required' ? '巩固练习' : '进阶挑战';
     const actionNames = kind === 'required' ? /^(?:去提交|拍照提交|去完成)/ : /^(?:去挑战|继续挑战|去提交|去完成|去查看|查看详情|已完成)/;
     const allowed = kind === 'required' ? (requiredExercise ? [requiredExercise] : exercises) : ['专属探索'];
@@ -438,38 +520,29 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       group.rows.filter(row => allowed.includes(row.name) && row.open !== null && actionNames.test(row.label))
         .map(row => ({ ...row, course: group.course, lesson: group.lesson })));
     const configuredEntry = page => entries(page).find(entry => entry.course === courseName);
-    const configuredCourse = page => page.courses.find(card => card.name === courseName && card.open !== null);
-    state = await searchLearningList(state, page => courseName
-      ? configuredEntry(page) || configuredCourse(page)
-      : entries(page)[0]);
-    if (courseName && !configuredEntry(state)) {
-      const course = configuredCourse(state);
-      if (course) {
-        await clickAction(course.open, Infinity, () => beginPage('课程详情', { timeout: 80_000, expected: '讲次列表' }));
-        state = await web(page => page.courseDetail || (page.learning &&
-          (page.lessons.length || page.groups.some(group => group.course === courseName))),
-          `已找到「${courseName}」，但未打开课程的讲次列表`, 20_000, /learning|lessonDetail|课程/i);
-        setStage('等待课程讲次列表');
-        state = await waitForLearningList(state, true);
-        setStage('滚动查找讲次的课后作业入口');
-        state = await searchLearningList(state, configuredEntry, { courseDetail: true });
-        if (!configuredEntry(state)) {
-          throw blocked(`已查到讲次列表末尾，课程「${courseName}」没有可执行的${entryName}入口。`);
-        }
-      } else {
-        console.log(`已查到学习列表末尾，未找到配置课程「${courseName}」，从${groupTitle}选择入口。`);
-      }
-    }
-    const picked = (courseName && configuredEntry(state)) || entries(state)[0];
-    if (!picked) throw blocked(`已查到列表末尾，未找到可执行的${entryName}入口。`);
-    return enterHomework(kind, picked, mode);
+    state = await searchLearningList(state, configuredEntry, { courseDetail: true });
+    const picked = configuredEntry(state);
+    if (!picked) throw blocked(`已查到讲次列表末尾，课程「${courseName}」没有可执行的${entryName}入口。`);
+    return { picked };
   }
 
   async function enterHomework(kind, picked, mode) {
     console.log(`作业入口 ${picked.course || '未显示课程名'} ${picked.lesson || ''} ${picked.name}`);
     const required = kind === 'required';
     const destination = required ? '巩固练习' : '专属探索题目页';
-    await clickAction(picked.open, Infinity, () => beginPage(destination, {
+    if (picked.native) {
+      beginPage(destination, { timeout: 45000, expected: `${picked.lesson} ${picked.name}` });
+      await accessible.enter(kind, picked);
+      if (required) {
+        const state = { native: true, originCourse: picked.course, originLesson: picked.lesson, exercise: picked.name };
+        await nativePracticeReady(state);
+        return { picked, state };
+      }
+      if (!required && ['entry', 'native-entry'].includes(mode)) {
+        await waitFor(async () => (await videoProbe(picked.lesson)).actions.length, '未确认专属探索原讲次第一题的视频入口');
+        return { picked, route: 'native' };
+      }
+    } else await clickAction(picked.open, Infinity, () => beginPage(destination, {
       timeout: required ? requiredPageTimeoutMs : 45_000,
       expected: required ? '/afterClass/required WebView' : `${picked.name}题目列表`,
     }));
@@ -479,9 +552,18 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       return { picked, state: await web(page => page.requiredRoute, '等待巩固练习 WebView', requiredPageTimeoutMs,
         /巩固练习/i, target) };
     }
-    const canRecover = mode === 'full' && nativeRequest;
+    const entryOnly = mode === 'entry' || mode === 'native-entry';
+    const canRecover = (mode === 'full' || entryOnly) && nativeRequest;
+    if (mode === 'native-entry' && nativeRequest) {
+      const until = Date.now() + 6500;
+      do {
+        if ((await videoProbe(picked.lesson)).actions.length) return { picked, route: 'native' };
+        await delay(350);
+      } while (Date.now() < until);
+      locator.note?.('历史原生播放入口未就绪，切换 H5 核对第一题');
+    }
     const deadline = Date.now() + 42_000;
-    const video = canRecover && checkpoint('专属探索原生播放入口', {
+    const video = !entryOnly && canRecover && checkpoint('专属探索原生播放入口', {
       goal: 'play-lesson-video', videoProbe: () => videoProbe(picked.lesson),
     });
     const target = context => /\/afterClass\/optional(?:[/?#]|$)/i.test(context.url ?? '') ||
@@ -498,6 +580,21 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     const start = Date.now();
     let state = arrived;
     while (Date.now() < deadline) {
+      if (entryOnly) {
+        const first = state?.optional?.[0];
+        if (state?.optionalRoute && first?.key && Number.isInteger(first.video)) {
+          const number = text => text?.match(/第\s*(\d+)\s*讲/)?.[1];
+          if (number(picked.lesson) && number(state.lessonTitle)) assert.equal(number(state.lessonTitle), number(picked.lesson), '专属探索讲次不匹配');
+          assert.ok(state.classId && state.lessonId, '题目页缺少班级或讲次标识');
+          if (/第\s*\d+\s*题/.test(first.title)) assert.match(first.title, /第\s*1\s*题/);
+          return { picked, state, route: 'web' };
+        }
+        if (nativeRequest && (!arrived || Date.now() - start > 2000) && (await videoProbe(picked.lesson)).actions.length) return { picked, route: 'native' };
+        if (!arrived && Date.now() - start > 12_000) break;
+        await delay(350);
+        if (arrived) state = await read(3200);
+        continue;
+      }
       if (state?.optionalRoute && state.optional.some(topic => topic.key &&
           (mode === 'full' ? Number.isInteger(topic.video) : Number.isInteger(topic.camera) && (mode !== 'early' || Number.isInteger(topic.video))))) {
         return { picked, state };
@@ -519,15 +616,36 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     throw new Error(`专属探索入口未就绪：${state?.optionalRoute ? `已连接题目页，读取到 ${state.optional.length} 张题卡` : '未能读取目标 WebView'}，未确认可用的${mode === 'direct' ? '拍照' : '视频'}入口。`);
   }
 
+  async function openExploration(picked, route) {
+    directPlayback = false;
+    return enterHomework('optional', picked, route === 'native' ? 'native-entry' : 'entry');
+  }
+
+  async function startExplanation(question, seconds) {
+    const begin = () => beginPage('专属探索视频', { timeout: (seconds + 25) * 1000, expected: '播放器时间控件' });
+    if (question.route === 'native') {
+      const probe = await videoProbe(question.picked.lesson);
+      begin();
+      assert.ok(await probe.execute('open-lesson-video'), '原讲次第 1 题视频按钮已变化');
+      directPlayback = true;
+    } else {
+      const fresh = await read();
+      assert.ok(sameLesson(question.state, fresh) && fresh.optional[0]?.key === question.state.optional[0].key, '题目已变化');
+      await clickAction(fresh.optional[0].video, Infinity, begin);
+      await native();
+    }
+    await waitFor(async () => playback(await (directPlayback ? nativeScreen() : screen())), '未进入原生播放器');
+  }
+
   async function videoProbe(lesson) {
     const tree = await nativeRequest('/source');
-    const found = locateLessonVideo(tree, lesson);
+    const found = locateLessonVideo(tree, lesson, resolve);
     const signature = found ? [found.x, found.y, found.width, found.height].join(',') : '';
     observePage({ title: '专属探索题目页', state: found ? '已从真机确认原讲次第 1 题「播放视频讲解」' : '未确认目标讲次第 1 题的播放按钮' });
     return { surface: 'native', kind: 'lesson-video', signature, actions: found ? ['open-lesson-video'] : [],
       async execute(action) {
         if (action !== 'open-lesson-video' || !found) return false;
-        const fresh = locateLessonVideo(await nativeRequest('/source'), lesson);
+        const fresh = locateLessonVideo(await nativeRequest('/source'), lesson, resolve);
         if (!fresh || [fresh.x, fresh.y, fresh.width, fresh.height].join(',') !== signature) return false;
         await directTap(fresh);
         return true;
@@ -543,7 +661,24 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     return openRequiredCapture(picked, arrived, requiredExercise || picked.name);
   }
 
+  async function nativePracticeReady(state) {
+    return waitFor(async () => nativePracticeCapture(await nativeScreen(), state.originLesson, state.exercise),
+      `未确认${state.originLesson}「${state.exercise}」未提交状态及唯一拍照入口`);
+  }
+
+  async function openNativeCamera(state, title) {
+    const capture = await nativePracticeReady(state);
+    beginPage(title, { timeout: 240000, expected: '拍照界面和快门' });
+    await directTap(capture);
+    await waitCamera();
+  }
+
   async function openRequiredCapture(picked, arrived, exercise) {
+    if (arrived.native) {
+      assert.equal(exercise, arrived.exercise, '当前练习与指定练习不一致');
+      await openNativeCamera(arrived, '巩固练习相机');
+      return { state: arrived, exercise };
+    }
     setStage('核对巩固练习页的讲次和卡片', `${picked.lesson || '当前讲次'} · ${exercise}卡片`);
     const state = await waitFor(async () => {
       const page = await read();
@@ -575,7 +710,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
 
   async function optionalTopic(courseName, mode, videoTimeoutSeconds = 180) {
     directPlayback = false;
-    const { state, recovered, video } = await openHomework('optional', courseName, '', mode);
+    const { state, recovered, video, picked } = await openHomework('optional', courseName, '', mode);
     if (recovered) {
       beginPage('专属探索视频', { timeout: (videoTimeoutSeconds + 25) * 1000, expected: '播放器时间控件' });
       await waitFor(async () => playback(await nativeScreen()), '点击播放后未确认播放器时间控件。');
@@ -593,7 +728,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
         expected: mode === 'direct' ? '拍照界面和快门' : '视频播放器时间控件' }));
     await native();
     if (mode === 'direct') await waitCamera();
-    return { state, topic: found };
+    return { state: { ...state, lessonTitle: state.lessonTitle || picked.lesson }, topic: found };
   }
 
   function shutter(nodes) {
@@ -602,26 +737,11 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     if (direct.length === 1 && named(nodes, '示例').length) return direct[0];
     if (!app || !named(nodes, '示例').length) return undefined;
     // GSTakePhotoViewController uses an unnamed 66-point button centered in the bottom bar.
-    const matches = nodes.filter(node => node.type === buttonType && tappable(node) &&
+    const matches = nodes.filter(node => node.type === buttonType && tappable(node) && !node.name && !node.label &&
       Math.abs(node.width - 66) < 4 && Math.abs(node.height - 66) < 4 &&
       Math.abs(node.x + node.width / 2 - app.x - app.width / 2) < 8 &&
       node.y > app.y + app.height * 0.65);
     return matches.length === 1 ? matches[0] : undefined;
-  }
-
-  async function cameraPermission() {
-    let message;
-    try {
-      message = await request('GET', '/alert/text', null, 5000);
-    } catch (error) {
-      if (error.webdriverError === 'no such alert' || /no (?:such )?alert/i.test(error.message)) return;
-      throw error;
-    }
-    if (typeof message !== 'string' || !/学什么/.test(message) || !/相机|摄像头|camera/i.test(message)) return;
-    const labels = await mobile('alert', { action: 'getButtons' });
-    const allow = labels.find(label => /^(允许|Allow|好|OK)$/i.test(label));
-    assert.ok(allow, '未找到允许相机权限的按钮。');
-    await mobile('alert', { action: 'accept', buttonLabel: allow });
   }
 
   async function waitCamera() {
@@ -635,7 +755,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       }
       const button = shutter(nodes);
       if (button) return button;
-      await cameraPermission();
+      await handleSystemPermission({ request, mobile, setStage });
     }, '未找到拍照界面和快门，需在目标 IPA 上核对相机授权及控件。');
   }
 
@@ -709,7 +829,20 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
 
   async function backFromUnrecognized(before, exercise) {
     const nodes = await waitUnrecognized(exercise);
-    const button = findPracticeBack(nodes);
+    let button = findPracticeBack(nodes);
+    if (!button && locator.recognize && nativeRequest && !nodes.some(n => /Alert|Sheet/.test(n.type))) {
+      const app = nodes.find(n => n.type === 'XCUIElementTypeApplication');
+      const [box] = await locator.recognize('back');
+      if (app && box) {
+        const y = app.y + app.height * (box.y + box.height / 2);
+        const fresh = await nativeScreen();
+        if (fresh.some(n => (n.label || n.name) === '课后练习' && Math.abs(n.y + n.height / 2 - y) < 22) &&
+            !fresh.some(n => /Alert|Sheet/.test(n.type))) {
+          button = { x: app.x + app.width * box.x, y: app.y + app.height * box.y, width: app.width * box.width, height: app.height * box.height };
+          locator.note?.('课后练习返回 · 导航标题与本地图片模板');
+        }
+      }
+    }
     assert.ok(button, '已确认随拍未提交，但未能唯一定位课后练习页左上角返回按钮。');
     beginPage('返回讲次列表', { timeout: 25_000, expected: '关闭课后练习，回到原课程讲次列表' });
     if (nativeRequest) await directTap(button);
@@ -732,7 +865,6 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     let state;
     let picked;
     let capture;
-    let fallback = false;
     let searchedFromTop = false;
     let lastPage = '';
     let searchDeadline;
@@ -745,10 +877,10 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       group.rows.filter(row => (requiredExercise ? row.name === requiredExercise : exercises.includes(row.name)) &&
         Number.isInteger(row.open) && /^(?:去提交|拍照提交|去完成)/.test(row.label))
         .map(row => ({ ...row, course: group.course, lesson: group.lesson })));
-    const matchesCourse = entry => !course || fallback || entry.course === course;
+    const matchesCourse = entry => entry.course === course;
     const eligibleActions = page => {
       const entry = wanted(page).find(matchesCourse);
-      const courseCard = !page.courseDetail && !fallback && course && page.courses.find(card => card.name === course && Number.isInteger(card.open));
+      const courseCard = page.allCourses && course && page.courses.find(card => card.name === course && Number.isInteger(card.open));
       return { entry, courseCard };
     };
     const move = async fromTop => {
@@ -784,11 +916,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
           ({ state, picked } = await enterHomework('required', latest));
         })] };
       if (courseCard) return { page, status: '找到配置课程', actions: [action('enter-course', '打开配置课程的讲次列表', async () => {
-        const latest = eligibleActions(await read()).courseCard;
-        if (!latest) throw new Error('课程卡片已变化。');
-        await clickAction(latest.open, Infinity, () => beginPage('课程详情', { timeout: 80_000, expected: '讲次列表' }));
-        state = await web(candidate => candidate.courseDetail, '未打开课程详情', 20_000, /lessonDetail|课程/i);
-        state = await waitForLearningList(state, true);
+        state = await openCourse(await read(), course);
         searchedFromTop = false;
       })] };
       const collapsed = state.courseDetail && state.lessons.some(lesson => Number.isInteger(lesson.open));
@@ -803,11 +931,6 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
         actions: [action('scroll-down', '向下滑动一屏，继续查找', () => move(false))] };
       if (!state.courseDetail && !state.learningFinished) return { page, status: '已滑到当前列表底部，等待分页完成',
         actions: [action('wait-learning', '最多等待 5 秒，检查下一页或列表结束标记', waitLearning)] };
-      if (course && !fallback && !state.courseDetail) return { page, status: '完整列表中没有配置课程',
-        actions: [action('use-fallback-course', '按用例要求返回顶部，查找其他可执行巩固练习', async () => {
-          await move(true);
-          fallback = true;
-        })] };
       throw blocked(`已查到列表末尾，未找到可执行的「${requiredExercise || '巩固练习'}」入口。`);
     }
 
@@ -817,7 +940,7 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
         if (phase === 'search') return search();
         const steps = {
           learning: ['我的', '启动与登录检查通过', 'open-learning', '点击底部「学习」，连接学习页 WebView', 'search', async () => {
-            state = await openLearning();
+            state = await openAllCourses(await openLearning());
           }],
           capture: ['巩固练习', '已连接巩固练习 WebView', 'open-camera', '核对讲次与练习卡片，再点击「拍照提交」', 'photo', async () => {
             capture = await openRequiredCapture(picked, state, requiredExercise || picked.name);
@@ -850,9 +973,12 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
       assert.equal(named(current, confirmTitle, labelType).length, 0, '专属探索提交不应出现二次确认。');
       return !shutter(current);
     }, '提交单张照片后一直停留在拍照界面。', 60_000);
+    const inspectResult = optionalResultGuard({ before, topic, read: nativeRequest ? nativeScreen : screen,
+      tap: nativeRequest ? directTap : tap, locator });
     const result = await web(page => page.homework && sameLesson(before, page) && !page.grading &&
       page.optional.some(item => item.key === topic.key && item.result),
-    '没有回到同一讲次的原专属探索题，或本次判题结果尚未加载。', 120_000);
+    '没有回到同一讲次的原专属探索题，或本次判题结果尚未加载。', 120_000, /afterClass\/optional/i,
+      context => /\/afterClass\/optional(?:[/?#]|$)/i.test(context.url ?? '') || (!context.url && /进阶挑战|专属探索|批改中/.test(context.title ?? '')), inspectResult);
     assert.equal(result.optional.find(item => item.key === topic.key).wrong, true, '随拍照片的题目应判错。');
   }
 
@@ -872,6 +998,11 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
   }
 
   async function assertRequiredUnsubmitted(before, exercise) {
+    if (before.native) {
+      assert.equal(before.exercise, exercise);
+      await nativePracticeReady(before);
+      return;
+    }
     await web(page => page.homework && sameLesson(before, page) &&
       page.required.some(item => item.name === exercise && !item.submitted), '取消后没有回到同一讲次的未提交练习。');
   }
@@ -934,7 +1065,8 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     if (early) await waitCamera();
   }
 
-  async function reopenRequiredCamera() {
+  async function reopenRequiredCamera(before) {
+    if (before?.native) return openNativeCamera(before, '重新打开巩固练习相机');
     const state = await read();
     await clickAction(state.capture, Infinity, () => beginPage('重新打开巩固练习相机', { timeout: 75_000, expected: '拍照界面' }));
     await native();
@@ -988,7 +1120,8 @@ export function createAfterClassHomework({ request, mobile, nativeRequest, check
     }
   }
 
-  return { createRequiredPilot, openRequiredCamera, optionalTopic, takePhoto, submitRequired, checkRequiredResult, submitOptional,
+  return { openLearning, openAllCourses, openCourse, findHomework, enterHomework, openExploration, startExplanation, openRequiredCapture,
+    openRequiredConfirmation, confirmRequiredSubmission, createRequiredPilot, openRequiredCamera, optionalTopic, takePhoto, submitRequired, checkRequiredResult, submitOptional,
     cancelCamera, assertRequiredUnsubmitted, assertOptionalUnsubmitted, playVideo, verifyPhotoLimit,
     reopenRequiredCamera, leaveVideo, openOptionalCameraFromCurrentQuestion };
 }

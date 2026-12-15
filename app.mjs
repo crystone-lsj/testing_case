@@ -1,10 +1,11 @@
+import { dismissCaptureWarning, handleSystemPermission } from './pages/system-permissions.mjs';
 import { createAfterClassHomework } from './pages/after-class-homework.mjs';
 import { createCourseSelection } from './pages/course-selection.mjs';
 import { createOrderConfirmation } from './pages/order-confirmation.mjs';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export function createApp({ request, mobile, nativeRequest, checkpoint = () => {}, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createApp({ locator, firstStudent = false, request, mobile, nativeRequest, checkpoint = () => {}, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
   const button = 'XCUIElementTypeButton';
   const page = () => request('GET', `/source`, null, 30_000);
   const hasLoginForm = tree => /(?:name|label)="(?:验证码登录|密码登录)"/.test(tree)
@@ -21,6 +22,7 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     for (let attempt = 0; attempt < 18; attempt++) {
       if (allowPermissions && (await readStartupAlert()).handled) continue;
       const tree = await page();
+      if (allowPermissions && await dismissCaptureWarning(tree, request)) continue;
       if (predicate(tree)) { guard?.passed(); return tree; }
       if (attempt < 17) await guard?.stalled({ tree, progress: tree });
       await delay(500);
@@ -122,43 +124,7 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     console.log('已收起「设置年级」，保留当前年级');
   }
 
-  const permissionButtons = [
-    /^(?:使用\s*(?:App|应用)\s*(?:期间|时)允许|仅在使用\s*(?:App|应用)\s*时允许|Allow While Using (?:the )?App|While Using the App)$/i,
-    /^(?:允许完全访问|允许访问所有照片|允许访问所有联系人|完全访问|全部允许|允许全部|Allow Full Access|Allow Access to All Photos|Allow Access to All Contacts)$/i,
-    /^(?:允许跟踪|允许粘贴|允许|Allow Tracking|Allow Paste|Allow)$/i,
-    /^(?:始终允许|更改为始终允许|总是允许|Always Allow|Change to Always Allow)$/i,
-    /^(?:允许一次|Allow Once)$/i,
-    /^(?:好|确定|OK)$/i,
-  ];
-
-  async function readStartupAlert() {
-    let alert;
-    try {
-      alert = await request('GET', '/alert/text', null, 5000);
-    } catch (error) {
-      if (error.webdriverError === 'no such alert' || /no (?:such )?alert|no alert is open/i.test(error.message)) {
-        return { present: false, handled: false };
-      }
-      throw error;
-    }
-    if (typeof alert !== 'string' || !alert.trim()) return { present: false, handled: false };
-    const permission = /位置|定位|通知|相机|摄像头|照片|相册|录音|麦克风|通讯录|联系(?:人|方式)|日历|提醒事项|语音识别|蓝牙|本地网络|跟踪|运动与健身|健康数据|媒体资料库|粘贴|location|notifications|camera|photos|microphone|contacts|calendar|reminders|speech recognition|bluetooth|local network|track|motion|health|media library|paste/i;
-    const consent = /感谢您选择学什么App|同意并进入|同意并打开/;
-    if (!alert.includes('学什么') || !permission.test(alert) || consent.test(alert)) {
-      return { present: true, handled: false };
-    }
-    setStage('允许 iOS 系统权限请求');
-    const choices = await mobile('alert', { action: 'getButtons' });
-    let allow;
-    for (const pattern of permissionButtons) {
-      allow = choices.find(choice => pattern.test(choice.trim()));
-      if (allow) break;
-    }
-    if (!allow) throw new Error(`系统权限弹窗没有可识别的允许按钮（${choices.join('、')}）。`);
-    await mobile('alert', { action: 'accept', buttonLabel: allow });
-    console.log(`已允许 iOS 系统权限（${allow}）`);
-    return { present: true, handled: true };
-  }
+  const readStartupAlert = () => handleSystemPermission({ request, mobile, setStage });
 
   async function waitForAppReady({ allowStudentPicker = false, initialTree } = {}) {
     setStage('Wait for the app to finish launching');
@@ -172,6 +138,10 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     for (let attempt = 0; attempt < 24; attempt++) {
       const tree = (attempt === 0 && initialTree) || await page();
       lastLaunchPage = tree;
+      if (await dismissCaptureWarning(tree, request)) {
+        readySamples = 0;
+        continue;
+      }
       const { present: alert, handled } = await readStartupAlert();
       if (handled) {
         readySamples = 0;
@@ -220,7 +190,7 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
   }
 
   async function selectStudent() {
-    setStage('Select a random test student');
+    setStage(firstStudent ? '选择第一位学员' : '随机选择测试学员');
     if (await find('确认绑定', button, true)) throw new Error('The app requires an order binding before opening the order list');
     const labels = await request('POST', `/elements`, {
       using: 'xpath',
@@ -230,14 +200,15 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     for (const label of labels) {
       const id = label['element-6066-11e4-a52e-4f735466cecf'];
       const rect = await request('GET', `/element/${id}/rect`);
-      cards.push({ id, width: rect.width });
+      cards.push({ id, width: rect.width, x: rect.x, y: rect.y });
     }
     if (!cards.length) throw new Error('The student selection page has no visible student cards');
     // The student name spans the card. The code and grade each occupy half of it.
     const fullWidth = Math.max(...cards.map(card => card.width));
     const studentCards = cards.filter(card => card.width === fullWidth);
-    const choice = randomInt(studentCards.length);
-    console.log(`随机选择第 ${choice + 1} 张可见学员卡片，共 ${studentCards.length} 张`);
+    studentCards.sort((a, b) => a.y - b.y || a.x - b.x);
+    const choice = firstStudent ? 0 : randomInt(studentCards.length);
+    console.log(`${firstStudent ? '固定' : '随机'}选择第 ${choice + 1} 张可见学员卡片，共 ${studentCards.length} 张`);
     beginPage('选定学员后的首页', { expected: '已进入所选学员的首页' });
     await command(studentCards[choice].id, 'click');
     await waitForPage(tree => !hasStudentPicker(tree) && (hasSchoolEntry(tree) || hasOrders(tree) || hasVisibleMyTab(tree) || hasGradeSheet(tree)), 'Selecting the test student did not return to the app', { allowPermissions: true });
@@ -247,8 +218,10 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     if (!phone || !password) throw new Error('未登录，请先配置用例对应的测试账号和密码。');
     setStage('Enter the test account in the password login form');
     console.log('进入登录页，使用测试账号进行密码登录');
+    await readStartupAlert();
     let passwordField = await find('请输入密码', 'XCUIElementTypeSecureTextField', true);
     if (!passwordField) {
+      await readStartupAlert();
       await tap('密码登录', button);
       passwordField = await find('请输入密码', 'XCUIElementTypeSecureTextField');
     }
@@ -272,17 +245,41 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
     if (!hasLoginForm(tree) && !hasStudentPicker(tree)) {
       setStage('检查「我的」页登录状态');
       tree = await openMyTab(tree);
-      const guest = await find('点击登录', undefined, true);
-      if (!guest) {
+      if (firstStudent && !visibleNodes(tree, '点击登录').length) {
+        if (!phone || !password) throw new Error('未配置作业账号，不能重新登录选择学员。');
+        const settings = await find('mine home set', button, true) ?? await find('mine_home_set', button, true) ?? await find('设置', button, true);
+        if (!settings) throw new Error('未找到设置入口，无法重新选择学员。');
+        beginPage('重新选择作业学员', { timeout: 90_000, expected: '测试账号登录页' });
+        await command(settings, 'click');
+        await tap('退出登录', button);
+        await waitForPage(current => current.includes('确定退出登录吗'), '未出现退出登录确认框');
+        const signedOut = current => hasLoginForm(current) || visibleNodes(current, '点击登录').length;
+        try {
+          await tap('确定', button);
+          tree = await waitForPage(signedOut, '退出后未进入登录页面', { allowPermissions: true });
+        } catch (error) {
+          if (!nativeRequest || !['TimeoutError','AbortError'].includes(error.name)) throw error;
+          // The sign-out already happened in some WDA timeouts. Confirm both UI and session before resuming.
+          const current = await nativeRequest('/source').catch(() => '');
+          if (!signedOut(current) || current.includes('确定退出登录吗')) throw error;
+          await locator?.confirmSession?.();
+          tree = current;
+          locator?.note?.('退出登录响应超时，已复核登录页，继续选择第一位学员');
+        }
+      }
+      const guest = hasLoginForm(tree) ? null : await find('点击登录', undefined, true);
+      if (!guest && !hasLoginForm(tree)) {
         if (visibleNodes(tree, '点击登录').length) throw new Error('「点击登录」仍然可见，但无法定位。');
         console.log('已登录，继续运行用例');
         return;
       }
-      setStage('打开登录页');
-      // The profile label is inside a view that handles taps with a gesture recognizer.
-      beginPage('登录页', { expected: '验证码或密码登录表单' });
-      await command(guest, 'click');
-      tree = await waitForPage(hasLoginForm, '点击「点击登录」后未进入登录页。', { allowPermissions: true });
+      if (guest) {
+        setStage('打开登录页');
+        // The profile label is inside a view that handles taps with a gesture recognizer.
+        beginPage('登录页', { expected: '验证码或密码登录表单' });
+        await command(guest, 'click');
+        tree = await waitForPage(hasLoginForm, '点击「点击登录」后未进入登录页。', { allowPermissions: true });
+      }
     }
     if (hasLoginForm(tree)) tree = await loginWithPassword();
     if (hasStudentPicker(tree)) await selectStudent();
@@ -415,7 +412,7 @@ export function createApp({ request, mobile, nativeRequest, checkpoint = () => {
 
   const courseSelection = createCourseSelection({ request, mobile, checkpoint, setStage, beginPage });
   const orderConfirmation = createOrderConfirmation({ request, mobile, checkpoint, setStage, beginPage, observePage });
-  const afterClassHomework = createAfterClassHomework({ request, mobile, nativeRequest, checkpoint, setStage, beginPage, observePage });
+  const afterClassHomework = createAfterClassHomework({ locator, request, mobile, nativeRequest, checkpoint, setStage, beginPage, observePage });
   return { prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
     openCartFromMy, openListFromEmptyPendingOrders, courseSelection, orderConfirmation, afterClassHomework };
 }
