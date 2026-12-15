@@ -1,0 +1,4 @@
+interface:
+  display_name: "学什么需求转真机用例"
+  short_description: "读取飞书 PRD 和 Figma，生成可追溯的用例与真机脚本"
+  default_prompt: "使用 $prd-figma-ios-tests 读取本次需求的 PRD 和 Figma，并生成测试要点、用例和 Appium 脚本。"

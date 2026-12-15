@@ -1,0 +1,47 @@
+{
+  "homeCards": {
+    "cards": [
+      "首页卡片实际文案一",
+      "首页卡片实际文案二"
+    ]
+  },
+  "options": {
+    "courses": [
+      "确认订单显示的需寄送测试班级简称"
+    ],
+    "address": {
+      "before": "默认地址详细部分",
+      "choice": "另一有效地址详细部分"
+    },
+    "agreementPageTitle": "培训服务协议"
+  },
+  "missingAddress": {
+    "courses": [
+      "确认订单显示的需寄送测试班级简称"
+    ]
+  },
+  "payment": {
+    "alipay": {
+      "enabled": false,
+      "applyOptions": false,
+      "courses": [],
+      "payableCents": null,
+      "timeoutSeconds": 180
+    },
+    "wechat": {
+      "enabled": false,
+      "applyOptions": false,
+      "courses": [],
+      "payableCents": null,
+      "timeoutSeconds": 180
+    }
+  },
+  "couponSelection": {
+    "minimumCents": 10000,
+    "defaultDiscountsCents": [
+      1000,
+      5000
+    ],
+    "keepDiscountCents": 5000
+  }
+}
