@@ -25,7 +25,7 @@ function paymentTools(app,route,previous,agent=false) {
     {action:'manage-cart',expect:'only-target-selected',run:async()=>{courses=await order.manageAndSelect(name);}},
     {action:'checkout-cart',expect:'order-confirmation',run:()=>app.courseSelection.checkoutCart()},
     ...(agent?[
-      {action:'inspect-channels',expect:'payment-options',requires:['checkout-cart'],run:()=>order.withOrder(courses,()=>order.inspectChannels()),
+      {action:'inspect-channels',expect:'payment-options',requires:['checkout-cart'],run:fixture=>order.withOrder(courses,()=>order.inspectChannels(fixture.enabled)),
         summarize:names=>names.length===2?'both-channels':names[0]==='微信支付'?'wechat-only':'alipay-only'},
       {action:'exercise-options',expect:'address-and-coupon',requires:['checkout-cart'],run:fixture=>order.withOrder(courses,()=>order.exerciseOptions(fixture.address))},
     ]:[]),

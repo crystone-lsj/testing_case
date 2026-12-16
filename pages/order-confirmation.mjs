@@ -115,8 +115,9 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     } finally {await web.native();}
   }
   const exerciseOptions=checkoutOptions({web,request,read,openOrder,begin,note});
-  async function inspectChannels() {
-    begin('确认订单','核对本单可用渠道，按实际展示选择',{pageId:'order-confirmation',intent:'select'});
+  async function inspectChannels(enabled=[]) {
+    const choices=enabled.map(c=>c.method).filter(name=>['微信支付','支付宝支付'].includes(name));
+    begin('确认订单','核对本单可用渠道，按实际展示选择',{pageId:'order-confirmation',intent:'select',choices});
     return wait(async()=>{
       const state=await read();
       if(!state.loaded || state.paymentLoading)return;
