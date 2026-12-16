@@ -1,4 +1,5 @@
 {
+  "memoryRules": [{"id":"dynamic-channels","action":"inspect-channels","values":["wechat-only","alipay-only","both-channels"],"verify":"verify-new-unpaid","text":"确认订单后优先调用 inspect-channels 重新检查本单渠道。仅有一种时跳过双渠道切换，不能沿用上一单的渠道。"}],
   "constraints": ["未指定课程时选择列表首门，诊断后添加须取消并主动返回后重选", "地址和优惠券联合验证，优惠方案及支付渠道按实际展示处理", "只允许发起一次正金额订单，外部应用由人操作，不付款、不重复下单"],
   "acceptance": ["核对服务协议、课程和金额", "验证跳转到实际选中的渠道并由人工返回原确认订单", "待付款列表新增匹配本次交易的未支付订单"],
   "cases": {

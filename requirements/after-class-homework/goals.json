@@ -1,4 +1,5 @@
 {
+  "memoryRules": [{"id":"lesson-before-homework","action":"open-course","values":["completed"],"verify":"find-homework","text":"从全部课程打开配置课程，重新核对当前讲次及作业类型后再进入练习，不沿用上次题目。"}],
   "constraints":["固定第一位学员，按配置打开指定课程及讲次", "提交结果未确认时禁止重拍或重复提交", "专属探索只保留一张，巩固练习最多二十张"],
   "acceptance":["核对原学员、原课程、原讲次和原题目", "不得用消失的弹窗代替判题结果，以对应场景断言为准"],
   "cases":{
