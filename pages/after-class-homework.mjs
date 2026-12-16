@@ -1,3 +1,4 @@
+import { poll } from './poll.mjs';
 import { optionalResultGuard } from './optional-result.mjs';
 import { nativeHomework, nativePracticeCapture } from './homework-native.mjs';
 import { dismissCaptureWarning, handleSystemPermission } from './system-permissions.mjs';
@@ -197,7 +198,7 @@ function timerValue(text) {
   return text.split(':').reduce((seconds, part) => seconds * 60 + Number(part), 0);
 }
 
-export function createAfterClassHomework({ locator = {}, request, mobile, nativeRequest, now=Date.now, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createAfterClassHomework({ locator = {}, request, mobile, nativeRequest, now=Date.now, setStage, beginPage = () => {}, observePage = () => {} }) {
   let webview;
   let directPlayback = false;
   let openingClock;
@@ -216,23 +217,15 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     assert.ok(tappable(node), '控件没有可点击的位置。');
     return mobile('tap', { x: Math.round(node.x + node.width / 2), y: Math.round(node.y + node.height / 2) });
   };
-  async function waitFor(check, message, timeout = 20_000) {
-    const deadline = now() + timeout;
-    const guard = /支付|付款码|判题|批改|提交|已拍|照片|拍照|相机|视频|倒计时|取消|地址|协议|优惠|回传|金额/.test(message) ? null : checkpoint(message);
-    do {
-      const value = await check();
-      if (value) { guard?.passed(); return value; }
-      await guard?.stalled({ deadline });
-      await delay(300);
-    } while (now() < deadline);
-    throw new Error(message);
-  }
+  const pollPage=poll(request,now,300);
+  const waitFor=(check,message,timeout=20000)=>pollPage(check,message,timeout);
   const waitButton = (pattern, message) => waitFor(async () => {
     const buttons = named(await screen(), pattern).filter(tappable);
     if (buttons.length > 1) throw new Error(`找到多个匹配按钮，无法唯一定位 ${pattern}。`);
     return buttons[0];
   }, message);
   const exec = (script, args = [], timeout = 20_000) => request('POST', '/execute/sync', { script, args }, timeout);
+  const query = (script, args = [], timeout = 20_000) => (request.read??request)('POST', '/execute/sync', {script,args}, timeout);
   // Older launchers can still execute the cases without installing the hybrid locator.
   const exact = (nodes, spec) => {
     const found = nodes.filter(node => (node.label || node.name)?.replace(/\s/g, '') === spec.text);
@@ -241,7 +234,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   const resolve = locator.resolve ?? exact;
   const readPage = `(${readHomework.toString()})(${learningScrollContainer.toString()},${resolve.toString()})`;
   const read = async timeout => {
-    const state = await exec(`const { actions, ...state } = ${readPage}; return state;`, [], timeout);
+    const state = await query(`const { actions, ...state } = ${readPage}; return state;`, [], timeout);
     if (state) observePage({ title: state.title || state.lessonTitle, url: state.url,
       state: state.requiredRoute ? `巩固练习卡片 ${state.required.map(card => card.name).join('、') || '未找到'}，底部提交控件 ${state.visibleCaptureButtons ?? 0} 个` : undefined });
     return state;
@@ -250,15 +243,13 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     const start = now();
     const remaining = limit => Math.max(1, Math.min(limit, start + timeout - now()));
     const seen = new Map();
-    const guard = !inspectResult && !/支付|付款|提交|判题|批改|相机|拍照|播放器|验证码|登录/.test(message)
-      ? checkpoint(message, { goal: 'webview' }) : null;
     let readPage = false;
     let lastError;
     const readCandidate = async () => {
       try {
         const state = await read(remaining(20_000));
         readPage = true;
-        if ((!guard || !state.blockingGuide) && check(state)) { guard?.passed(); return state; }
+        if ((inspectResult || !state.blockingGuide) && check(state)) return state;
         return undefined;
       } catch (error) {
         if (error.webdriverError === 'invalid session id') throw error;
@@ -309,16 +300,16 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
           return state;
         }
       }
-      // Never dismiss a prompt in a background WebView while looking for the target.
-      const current = candidates.find(context => context.id === webview);
-      if (readPage && current && (targetContext ? targetContext(current) : preferred(current))) {
-        await guard?.stalled({ deadline: start + timeout, progress: [...seen.values()].join(),
-          check:async()=>{const fresh=await read(remaining(4000));return !fresh.blockingGuide && check(fresh);} });
-      }
       await delay(600);
     }
-    if (guard && lastError && /TimeoutError|AbortError/.test(lastError.name)) await guard.stalled({deadline:start+timeout});
     await inspectResult?.();
+    if (!inspectResult && readPage && webview && !lastError) {
+      // Refresh the active view with a new read budget. Do not retry navigation.
+      return waitFor(async()=>{
+        const current=await read(4000);
+        if (!current.blockingGuide && check(current)) return current;
+      },message,1);
+    }
     const status = seen.size === 0 ? 'Appium 未发现可用 WebView'
       : `${readPage ? '已读取 WebView，但页面内容未匹配' : '已发现 WebView，但无法读取页面'}（${[...seen.values()].join('、')}）`;
     const error = lastError ? `。最近错误 ${lastError.name}${lastError.webdriverError ? ` / ${lastError.webdriverError}` : ''}` : '';
@@ -329,7 +320,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   async function clickAction(index, deadline = Infinity, navigate, semantic = null) {
     assert.ok(Number.isInteger(index), '未找到可点击的作业控件。');
     const timeout = limit => Math.max(1, Math.min(limit, deadline - now()));
-    const locate = (original = null) => exec(`
+    const locate = (original = null) => query(`
       const page = ${readPage};
       const [index, semantic, expected] = arguments;
       const identityOf = target => {
@@ -356,31 +347,12 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       const blocked=page.blockingGuide || Boolean(cover && !cover.contains(target));
       return { blocked, identity: identityOf(target), element: blocked ? null : target };
     `, [index,semantic,original], timeout(20000));
-    let found = await locate();
-    if (found?.blocked) {
-      const original = found.identity;
-      const end = Math.min(deadline, now()+40000);
-      const guard=checkpoint('导航入口被引导层遮挡', {goal:'clear-overlay'});
-      while(found?.blocked && now()<end) {
-        await guard?.stalled({deadline:end,check:async()=>{
-          const current=await locate(original);
-          return current && !current.blocked && current.identity===original;
-        }});
-        await delay(300);
-        found=await locate(original);
-      }
-      assert.ok(found && !found.blocked && found.identity===original,'引导层未消失或原操作目标已变化，停止点击。');
-      guard?.passed();
-    }
-    // Only a semantic navigation target can be re-located before the first click.
-    if (!found?.element?.[elementKey] && semantic && locator.exception) {
-      const error=new Error('导航控件已改变，请核对当前页面。');
-      const check=async()=>{
-        found=await locate();
-        return Boolean(found?.element?.[elementKey] && !found.blocked);
-      };
-      if (!await locator.exception(error,{kind:'navigation-target',check})) throw error;
-    }
+    let original;
+    const found=await waitFor(async()=>{
+      const current=await locate(original);
+      if (current)original??=current.identity;
+      if (current && !current.blocked && current.identity===original && current.element?.[elementKey])return current;
+    },'导航入口被遮挡或原操作目标已变化',timeout(5000));
     const id = found?.element;
     assert.ok(id?.[elementKey], '作业控件已改变，请核对当前页面。');
     if (now() < deadline) {
@@ -389,10 +361,9 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     }
   }
 
-  async function readLearningUntil(state, ready, deadline, guard) {
+  async function readLearningUntil(state, ready, deadline) {
     try {
       while (!ready(state) && now() < deadline) {
-        await guard?.stalled({ deadline, progress: learningProgress(state) });
         await delay(Math.min(250, Math.max(0, deadline - now())));
         const remaining = deadline - now();
         if (remaining <= 0) break;
@@ -404,18 +375,11 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     return state;
   }
 
-  function learningProgress(page) {
-    return JSON.stringify([page.learningInitialLoading, page.learningLoading, page.learningPaging, page.learningFinished,
-      page.courses.length, page.lessons.length, page.groups.length, page.learningScrollTop]);
-  }
-
   async function waitForLearningList(state, courseDetail = false) {
     const ready = page => !page.learningInitialLoading && (courseDetail
       ? page.lessonListReady || page.lessons.length > 0 || page.groups.length > 0
       : page.learningEmpty || page.courses.some(card => card.name) || page.groups.length > 0);
-    const guard = checkpoint(courseDetail ? '课程详情首屏' : '学习首屏', { goal: 'list-loading' });
-    state = await readLearningUntil(state, ready, now() + learningDataTimeoutMs, guard);
-    if (ready(state)) guard?.passed();
+    state = await readLearningUntil(state, ready, now() + learningDataTimeoutMs);
     if (!ready(state)) {
       const list = courseDetail ? '课程讲次' : '学习任务';
       throw blocked(`${list}列表在 25 秒内未完成首屏加载${state.learningInitialLoading ? '，仍显示骨架或加载提示' : ''}。`);
@@ -436,7 +400,6 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
 
   async function searchLearningList(state, find, { courseDetail = false } = {}) {
     if (find(state) || state.learningEmpty) return state;
-    const guard = checkpoint(courseDetail ? '查找作业入口' : '查找学习课程', { scroll: true, goal: 'find-list-item' });
     const deadline = now() + learningSearchTimeoutMs;
     const renderDeadline = () => Math.min(deadline, now() + learningRenderTimeoutMs);
     const scroll = async fromTop => {
@@ -454,9 +417,8 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       while (now() < deadline) {
         state = await read(Math.max(1, deadline - now()));
         state = await readLearningUntil(state, page => find(page) || !page.learningLoading, renderDeadline());
-        if (find(state)) { guard?.passed(); return state; }
+        if (find(state)) return state;
         if (state.learningEmpty) return state;
-        if (await guard?.stalled({ deadline, progress: learningProgress(state) })) continue;
         hasUnloadedCards ||= Boolean(state.learningLoading);
         if (now() >= deadline) break;
 
@@ -631,9 +593,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       locator.note?.('历史原生播放入口未就绪，切换 H5 核对第一题');
     }
     const deadline = now() + 42_000;
-    const video = !entryOnly && canRecover && checkpoint('专属探索原生播放入口', {
-      goal: 'play-lesson-video', videoProbe: () => videoProbe(picked.lesson),
-    });
+    const allowNativeVideo = !entryOnly && canRecover;
     const target = context => /\/afterClass\/optional(?:[/?#]|$)/i.test(context.url ?? '') ||
       (!context.url && /进阶挑战|专属探索/.test(context.title ?? ''));
     let arrived;
@@ -667,11 +627,14 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
           (mode === 'full' ? Number.isInteger(topic.video) : Number.isInteger(topic.camera) && (mode !== 'early' || Number.isInteger(topic.video))))) {
         return { picked, state };
       }
-      if (video && await video.stalled({ deadline })) {
-        directPlayback = true;
-        return { picked, recovered: true, video };
+      if (allowNativeVideo && now()-start>5000) {
+        const probe=await videoProbe(picked.lesson);
+        if (probe.actions.length && await probe.execute('open-lesson-video')) {
+          directPlayback=true;
+          return {picked,recovered:true};
+        }
       }
-      if (!arrived && (!video || now() - start > 15_000)) break;
+      if (!arrived && (!allowNativeVideo || now() - start > 15_000)) break;
       await delay(350);
       if (arrived) {
         try { state = await read(3200); }
@@ -760,11 +723,9 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     }, `未找到当前讲次的「${exercise}」卡片。`, requiredPageTimeoutMs);
     assert.ok(!state.required.find(item => item.name === exercise)?.submitted, '指定的巩固练习已提交。');
     setStage('等待底部「拍照提交」可见且可点击', '可点击的「拍照提交」按钮');
-    const captureGuard = checkpoint('巩固练习拍照入口', { goal: 'capture-entry' });
     const ready = await waitFor(async () => {
       const page = await read();
-      if (sameLesson(state, page) && Number.isInteger(page.capture)) { captureGuard?.passed(); return page; }
-      if (sameLesson(state, page)) await captureGuard?.stalled({ progress: page.visibleCaptureButtons });
+      if (sameLesson(state, page) && Number.isInteger(page.capture)) return page;
     }, '未找到可点击的「拍照提交」按钮。', requiredPageTimeoutMs);
     const activeExercise = exercises.find(name => ready.captureLabel.includes(name)) ?? ready.required.find(item => !item.submitted)?.name;
     if (activeExercise !== exercise) {
@@ -779,11 +740,10 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   async function optionalTopic(courseName, mode, videoTimeoutSeconds = 180) {
     directPlayback = false;
     openingClock = undefined;
-    const { state, recovered, video, picked } = await openHomework('optional', courseName, '', mode);
+    const { state, recovered, picked } = await openHomework('optional', courseName, '', mode);
     if (recovered) {
       beginPage('专属探索视频', { timeout: (videoTimeoutSeconds + 25) * 1000, expected: '播放器时间控件' });
       openingClock = await waitFor(async () => playback(await nativeScreen()), '点击播放后未确认播放器时间控件。');
-      video.passed();
       return;
     }
     const found = state.optional.find(topic => topic.key &&
@@ -1158,25 +1118,20 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
 
         await delay(1200);
         let after = playback(await playerScreen());
-        if (!after && locator.exception) {
-          const error=new assert.AssertionError({message:'视频到片尾后没有停留在原视频页。',actual:after,expected:state,operator:'deepStrictEqual'});
-          const check=async()=>{
-            after=playback(await playerScreen());
-            return Boolean(sameEnd(after));
-          };
-          const reveal=async()=>{
-            // The same player was just seen at its end. Never tap on a different screen or a dialog.
-            const fresh=await playerScreen();
-            if (playback(fresh)) return 'visible';
-            const app=fresh.find(n=>n.type==='XCUIElementTypeApplication');
-            const previousApp=nodes.find(n=>n.type==='XCUIElementTypeApplication');
-            if (!app || !previousApp || !(app.width>app.height && app.height>0) || app.width!==previousApp.width ||
-                app.height!==previousApp.height || app.name!==previousApp.name || fresh.some(n=>/Button|Cell|Alert|Sheet|Keyboard|TextField|WebView/.test(n.type))) return false;
+        if (!after) {
+          // Local player verification only. It never hands a video or camera to the agent.
+          const fresh=await playerScreen();
+          after=playback(fresh);
+          const app=fresh.find(n=>n.type==='XCUIElementTypeApplication');
+          const previousApp=nodes.find(n=>n.type==='XCUIElementTypeApplication');
+          if (!after && app && previousApp && app.width>app.height && app.height>0 && app.width===previousApp.width &&
+              app.height===previousApp.height && app.name===previousApp.name &&
+              !fresh.some(n=>/Button|Cell|Alert|Sheet|Keyboard|TextField|WebView/.test(n.type))) {
             await revealPlayer(fresh);
             await delay(350);
-            return 'revealed';
-          };
-          if (!await locator.exception(error,{kind:'video-end',check,reveal})) throw error;
+            after=playback(await playerScreen());
+            locator.note?.('片尾控制栏隐藏，已在原播放器唤出并重新读取时间');
+          }
         }
         if (after?.duration===state.duration && state.atTrackEnd && !sameEnd(after)) return;
         assert.ok(sameEnd(after), '视频到片尾后没有停留在原视频页。');

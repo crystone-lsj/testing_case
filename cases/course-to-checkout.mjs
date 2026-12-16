@@ -1,14 +1,8 @@
-import { parentPaymentSpecialTest } from './test-accounts.mjs';
-import { loadCheckoutFixture } from '../requirements/parent-payment/checkout-fixture.mjs';
+import { enterCourse } from './cart-entries.mjs';
 
-export default {
-  id: 'course-to-checkout',
-  account: parentPaymentSpecialTest,
-  title: '首页选课、查看选课单并进入结算',
-  async run(app) {
-    const homeCards = await loadCheckoutFixture('homeCards', { optional: true });
-    const courseName = await app.courseSelection.addCourse(homeCards?.cards[0]);
-    await app.courseSelection.openCartFromDetail();
-    await app.courseSelection.verifyCourseAndCheckout(courseName);
-  },
-};
+export async function courseToCheckout(app,route,fixture) {
+  const name=await enterCourse(app,route,fixture);
+  const selected=await app.orderConfirmation.manageAndSelect(name);
+  await app.courseSelection.checkoutCart();
+  return selected;
+}

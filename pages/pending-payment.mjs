@@ -1,0 +1,104 @@
+import { observedRoute } from './poll.mjs';
+import assert from 'node:assert/strict';
+import { amount } from './order-confirmation.mjs';
+import { cleanCourse, paymentWeb } from './payment-web.mjs';
+
+const bundleId='com.student.learnwhat';
+// The native order table puts course rows before the amount/action row of EACH order.
+// Never combine a class from one order with an amount or button from a different one.
+export function pendingRows(tree) {
+  const labels=[...tree.matchAll(/<XCUIElementType(?:StaticText|Button)\b[^>]*>/g)]
+    .map(([tag])=>tag).filter(tag=>tag.includes('visible="true"'))
+    .map(tag=>(tag.match(/\blabel="([^"]+)"/)??tag.match(/\bname="([^"]+)"/))?.[1]?.replace(/&amp;/g,'&').replace(/\s+/g,'')).filter(Boolean);
+  if (!labels.includes('我的订单') || !labels.some(l=>['待付款','待支付'].includes(l)))return;
+  const rows=[];let content=[],price;
+  for(const label of labels){
+    if(/应付款|应付金额/.test(label)) {price=amount(label);continue;}
+    if(price===null && amount(label)!==null){price=amount(label);continue;}
+    if(['立即付款','立即支付','去支付','继续支付'].includes(label)) {
+      if(price>0)rows.push({labels:content,cents:price});
+      content=[];price=undefined;continue;
+    }
+    if(price===undefined)content.push(label);
+  }
+  if(rows.length)return rows;
+  if(labels.some(l=>/暂无待付|暂无待支付|还没有待付|还没有待支付/.test(l)))return [];
+}
+export function hasNewUnpaid(before,after,receipt) {
+  const matches=rows=>rows.filter(row=>row.cents===receipt.cents && receipt.courses.every(name=>row.labels.some(l=>cleanCourse(l)===cleanCourse(name)))).length;
+  return matches(after)>matches(before);
+}
+// Some native empty-state text is absent from the accessibility snapshot.
+// Only accept the exact pending status, never another tab's empty message.
+export function emptyOrderEvidence(tree,lines) {
+  const visible=[...tree.matchAll(/<XCUIElementType(\w+)\b[^>]*visible="true"[^>]*>/g)];
+  const labels=visible.map(([tag])=>(tag.match(/\blabel="([^"]+)"/)??tag.match(/\bname="([^"]+)"/))?.[1]??'');
+  if (!labels.includes('我的订单') || !labels.some(l=>/^待(付款|支付)$/.test(l)) ||
+      labels.some(l=>/立即付款|立即支付|去支付|继续支付|应付款|应付金额|取消订单/.test(l)) ||
+      visible.some(([,role])=>/Alert|Sheet|SecureTextField|Keyboard/.test(role)))return false;
+  const buttons=visible.filter(([tag,role],i)=>role==='Button' && labels[i]==='去选课' && !tag.includes('enabled="false"'));
+  if(buttons.length!==1)return false;
+  if(arguments.length===1)return true;
+  if(!Array.isArray(lines))return false;
+  const text=lines.filter(line=>line.confidence>=0.75).map(line=>line.label.replace(/\s/g,''));
+  return text.includes('我的订单') && text.some(t=>/^待(付款|支付)$/.test(t)) &&
+    text.some(t=>/^您还没有待(付款|支付)订单$/.test(t)) && text.includes('去选课') &&
+    !text.some(t=>/立即付款|立即支付|去支付|继续支付|应付款|应付金额|取消订单/.test(t));
+}
+
+export function createPendingPayment({request,mobile,now,openMyTab,find,command,beginPage,note,recognize}) {
+  const {wait}=paymentWeb(request,now);
+  async function open(beforeOrder=false) {
+    await openMyTab();
+    beginPage(beforeOrder?'下单前 · 记录待付款订单':'返回后 · 核对新增待付款订单',{timeout:65000,expected:'待付款列表或空状态'});
+    const entry=await find('待付款',undefined,true)??await find('待支付');
+    await command(entry,'click');
+    const source=()=>request('GET','/source',null,12000);
+    const courseViews=async()=> (await mobile('getContexts',{waitForWebviewMs:0},6000)).filter(v=>
+      v.id?.startsWith('WEBVIEW') && (!v.bundleId || v.bundleId===bundleId) && /\/parent\/classList\/?(?:[?#]|$)/.test(v.url));
+    let lastOCR=-Infinity;
+    return wait(async()=>{
+      const tree=await source();
+      const rows=pendingRows(tree);
+      if(rows!==undefined)return rows;
+      if(!recognize || !emptyOrderEvidence(tree) || Date.now()-lastOCR<2500)return;
+      lastOCR=Date.now();
+      if(!emptyOrderEvidence(tree,await recognize('ocr')))return;
+      note('原生树未返回订单空态文案，已由本地 OCR 核对待付款空态');
+      if (!beforeOrder)return [];
+      const existing=new Set((await courseViews()).map(view=>view.id));
+      return observedRoute([], '去选课','课程列表',async()=>{
+        if ((await mobile('activeAppInfo')).bundleId!==bundleId)return false;
+        return (await courseViews()).some(view=>!existing.has(view.id));
+      });
+    },beforeOrder?'未识别待支付列表或空态':'支付返回后未识别待支付列表或空态',24000);
+  }
+  async function returnHome() {
+    // Only after the original confirmation page has been verified, clear its navigation stack.
+    beginPage('返回学什么首页',{timeout:50000,expected:'已验证的测试账号首页'});
+    assert.equal((await mobile('activeAppInfo')).bundleId,bundleId,'学什么未处于前台');
+    await mobile('terminateApp',{bundleId});
+    await mobile('launchApp',{bundleId},30000);
+    await wait(async()=> (await mobile('activeAppInfo')).bundleId===bundleId,'未回到学什么');
+    await openMyTab();
+  }
+  return {
+    async snapshot() {
+      const rows=await open(true);
+      note(`下单前已记录 ${rows.length} 笔可见待付款订单`);
+      await returnHome();
+      return rows;
+    },
+    async verifyNew(previous,receipt) {
+      await returnHome();
+      const rows=await open();
+      if(!hasNewUnpaid(previous,rows,receipt)) {
+        await wait(async()=>{
+          const fresh=pendingRows(await request('GET','/source',null,12000));
+          return fresh && hasNewUnpaid(previous,fresh,receipt);
+        },'待支付列表未新增与本次课程、金额一致且可继续支付的订单',15000);
+      }
+      note('我的待支付列表已新增同课程、同金额的未付款订单');
+    },
+  };
+}

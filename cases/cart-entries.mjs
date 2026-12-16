@@ -1,57 +1,30 @@
-import { parentPaymentSpecialTest } from './test-accounts.mjs';
+// Each entry resolves to a course in the cart. Do not fall back to another homepage route.
+export const cartEntries = [
+  ['cart-from-home','选课首页购物车','home-cart'],
+  ['empty-cart-to-checkout','我的选课单','my-cart'],
+  ['home-course-sample','首页课程入口抽测（金刚位或学期卡片）','sample'],
+  ['short-course-list-from-home','短期班查看全部','short-list'],
+  ['short-course-detail-from-home','短期班直达详情','short-detail'],
+];
 
-const account = parentPaymentSpecialTest;
-
-export const cartFromHome = {
-  id: 'cart-from-home',
-  account,
-  title: '选课首页购物车进入选课单',
-  async run(app) {
-    await app.courseSelection.openCartFromHome();
-  },
-};
-
-export const shortCourseListFromHome = {
-  id: 'short-course-list-from-home',
-  account,
-  title: '短期班「查看全部」进入选课列表',
-  async run(app) {
-    await app.courseSelection.openShortCourseList();
-  },
-};
-
-export const shortCourseDetailFromHome = {
-  id: 'short-course-detail-from-home',
-  account,
-  title: '短期班首页课程卡片进入班级详情',
-  async run(app) {
-    await app.courseSelection.openShortCourseDetail();
-  },
-};
-
-async function addFromListAndCheckout(app) {
-  const courseName = await app.courseSelection.addCourseFromList({ requireNew: true });
-  await app.courseSelection.openCartFromDetail();
-  await app.courseSelection.verifyCourseAndCheckout(courseName);
+export async function enterCourse(app, route, fixture) {
+  const course=app.courseSelection;
+  switch (route.kind) {
+    case 'home-cart':
+    case 'my-cart':
+      if (route.kind==='home-cart') await course.openCartFromHome();
+      else await app.openCartFromMy();
+      if (!await course.cartIsEmpty()) return fixture.course;
+      await course.openListFromEmptyCart();
+      break;
+    case 'sample': await course.openSampleList(); break;
+    case 'short-list': await course.openShortCourseList(); break;
+    case 'short-detail': break;
+    default: throw Error('未知选课入口');
+  }
+  const name=route.kind==='short-detail'
+    ? await course.addShortCourse(fixture.course)
+    : await course.addCourseFromList({course:fixture.course});
+  await course.openCartFromDetail();
+  return name;
 }
-
-export const emptyCartToCheckout = {
-  id: 'empty-cart-to-checkout',
-  account,
-  title: '我的选课单空态去选课、加购并结算',
-  async run(app) {
-    await app.openCartFromMy();
-    await app.courseSelection.openListFromEmptyCart();
-    await addFromListAndCheckout(app);
-  },
-};
-
-export const emptyPendingToCheckout = {
-  id: 'empty-pending-to-checkout',
-  account,
-  title: '我的待付款空态去选课、加购并结算',
-  async run(app) {
-    await app.openListFromEmptyPendingOrders();
-    await addFromListAndCheckout(app);
-  },
-};

@@ -1,201 +1,255 @@
+import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import { setTimeout as delay } from 'node:timers/promises';
+import { paymentWeb, elementKey } from './payment-web.mjs';
 
-const elementKey = 'element-6066-11e4-a52e-4f735466cecf';
-const visible = '@visible="true"';
-export const xpathText = value => value.includes('"')
-  ? `concat(${value.split('"').map(part => `"${part}"`).join(`, '"', `)})`
-  : `"${value}"`;
-const label = value => `(@label=${xpathText(value)} or @name=${xpathText(value)})`;
-const control = (type, value) => `//XCUIElementType${type}[${visible} and ${label(value)}]`;
-const cartPage = `${control('Other', '选课单')}//XCUIElementTypeOther[${label('主要')}]`;
-const listCards = `//XCUIElementTypeWebView//XCUIElementTypeOther[${visible} and contains(@name,"文章")][.//XCUIElementTypeStaticText[${label('热报中')} or starts-with(@name,"剩余")]]`;
-const cartHeadings = `${cartPage}/XCUIElementTypeOther[${label('节标题')}]/XCUIElementTypeStaticText[1]`;
-const detailHeading = `${control('Other', '班级详情')}//XCUIElementTypeOther[${label('主要')}]/XCUIElementTypeOther[XCUIElementTypeStaticText][1]/XCUIElementTypeStaticText[1]`;
-const normalizeCourse = name => name.replace(/春季|暑期|暑假|秋季|寒假|\s+/g, '');
+export const xpathText = value => value.includes('"') ? `concat(${value.split('"').map(part=>`"${part}"`).join(`, '"', `)})` : `"${value}"`;
+const label = text => `(@label=${xpathText(text)} or @name=${xpathText(text)})`;
+const control = (type,text) => `//XCUIElementType${type}[@visible="true" and ${label(text)}]`;
+const cart='main.shopping-cart-page';
+const detail='.h5-class-detail-page';
+const cards='article.bx-course-card.is-clickable,article.course-card';
 
-export function createCourseSelection({ request, mobile, now=Date.now, checkpoint = () => {}, setStage, beginPage = () => {} }) {
-  const elements = value => request('POST', '/elements', { using: 'xpath', value }, 30_000);
-  const click = (element, destination, expected) => {
-    if (destination) beginPage(destination, { expected });
-    return request('POST', `/element/${element[elementKey]}/click`, {});
-  };
-  const text = element => request('GET', `/element/${element[elementKey]}/attribute/label`);
-  async function waitFor(check, message, timeout = 18_000) {
-    const deadline = now() + timeout;
-    const guard = /支付|付款码|判题|批改|提交|已拍|照片|拍照|相机|视频|倒计时|取消|地址|协议|优惠|回传|金额/.test(message) ? null : checkpoint(message);
-    do {
-      const value = await check();
-      if (value) { guard?.passed(); return value; }
-      await guard?.stalled({ deadline });
-      await delay(350);
-    } while (now() < deadline);
-    throw new Error(message);
+const subjects=/^(科学思维|思维|美育|演说家|数学|语文|英语|环球|科学|物理|化学|发明|通鉴|历史|宇宙|地理|自然|生物|礼法|道德与法治|编程)$/;
+const terms=/^(春季|暑期|暑假|秋季|寒假)课$/;
+export function sampleEntry(tree) {
+  const visible=[...tree.matchAll(/<XCUIElementType(Button|StaticText)\b[^>]*>/g)]
+    .filter(([tag])=>tag.includes('visible="true"') && !tag.includes('enabled="false"'))
+    .map(([tag,role])=>({role,name:(tag.match(/\blabel="([^"]+)"/)??tag.match(/\bname="([^"]+)"/))?.[1],y:Number(tag.match(/\by="(-?\d+)"/)?.[1])}));
+  const tabs=visible.filter(e=>e.role==='Button' && (terms.test(e.name) || e.name==='短期班'));
+  const term=tabs.find(e=>terms.test(e.name));
+  const tabTop=Math.min(...tabs.map(e=>e.y).filter(Number.isFinite));
+  const icon=visible.find(e=>subjects.test(e.name) && (!Number.isFinite(e.y) || e.y<tabTop));
+  if(icon)return {kind:'subject',name:icon.name};
+  if(term)return {kind:'term',name:term.name};
+}
+
+export function createCourseSelection({request,mobile,now=Date.now,setStage,beginPage=()=>{},note=console.log}) {
+  const web=paymentWeb(request,now);
+  const elements=value=>request('POST','/elements',{using:'xpath',value},15000);
+  const begin=(title,expected)=>beginPage(title,{expected,timeout:65000});
+  async function tap(selector,message,first=false) {
+    const target=await web.wait(async()=>{
+      const matches=await elements(selector);
+      assert.ok(first || matches.length<=1,`${message}，匹配项不唯一`);
+      return matches[0];
+    },message);
+    await web.click(target);
   }
-  async function one(selector) {
-    const matches = await elements(selector);
-    if (matches.length > 1) throw new Error(`页面上有 ${matches.length} 个相同控件，无法唯一定位。`);
-    return matches[0];
-  }
-  const tap = async (selector, message, destination, expected) => click(await waitFor(() => one(selector), message), destination, expected);
-
-  async function waitForList() {
-    await waitFor(async () => (await elements(listCards))[0], '未到达有可报名课程的选课列表。');
-  }
-
   async function openHome() {
-    await tap(control('Button', '选课'), '未找到底部「选课」。', '选课首页', '学科或短期班入口');
+    begin('选课首页','首页课程入口');
+    await tap(control('Button','选课'),'未找到底部「选课」');
   }
-
-  async function waitForCart() {
-    await waitFor(() => one(cartPage), '未进入新版选课单。');
-  }
-
   async function openCartFromHome() {
-    setStage('从「选课」首页打开购物车');
     await openHome();
-    await tap(['购物车', '选课单', 'home_shop_icon', 'home shop icon'].map(name => control('Button', name)).join(' | '),
-      '未找到首页购物车按钮，请核对当前首页和购物车的无障碍名称。', '选课单', '新版选课单');
-    await waitForCart();
+    await tap(['购物车','选课单','home_shop_icon','home shop icon'].map(t=>control('Button',t)).join(' | '),'未找到首页购物车');
   }
-
-  async function showAllShortCourses(viewAll) {
-    const visibleEntry = control('Button', '查看全部');
-    if (!await one(visibleEntry)) {
-      await mobile('scrollToElement', { elementId: viewAll[elementKey] }, 15_000);
-    }
-    await tap(visibleEntry, '滚动后未找到短期班的「查看全部」。', '短期班课程列表', '可报名课程');
+  async function cartIsEmpty() {
+    begin('选课单','空态或已有课程');
+    try {
+      await web.open(cart);
+      const state=await web.wait(()=>web.evaluate(()=>{
+        if(document.querySelector('.shopping-cart-page__empty')) return 'empty';
+        if(document.querySelector('.shopping-cart-page .subject-card')) return 'ready';
+      }),'选课单未加载');
+      return state==='empty';
+    } finally {await web.native();}
   }
-
-  async function openShortCourseList() {
-    setStage('从首页短期班打开全部课程');
-    await openHome();
-    await tap(control('Button', '短期班'), '首页未展示短期班。');
-    const viewAll = await waitFor(() => one(`//XCUIElementTypeButton[${label('查看全部')}]`),
-      '短期班未展示「查看全部」。');
-    await showAllShortCourses(viewAll);
-    await waitForList();
+  async function waitForList() {
+    begin('课程列表','课程卡片');
+    try {await web.open(cards);} finally {await web.native();}
   }
-
-  async function openShortCourseDetail() {
-    setStage('从首页短期班卡片打开课程详情');
-    await openHome();
-    await tap(control('Button', '短期班'), '首页未展示短期班。');
-    const card = await waitFor(async () => (await elements(
-      `//XCUIElementTypeCell[${visible}][.//XCUIElementTypeStaticText[${visible} and ${label('去查看')}]]`
-    ))[0], '短期班未展示可直接查看的课程卡片。');
-    await click(card, '班级详情', '班级详情标题');
-    await waitFor(() => one(control('StaticText', '班级详情')), '点击短期班卡片后未进入班级详情。');
-    await waitFor(() => one(detailHeading), '短期班班级详情未显示课程标题。');
-  }
-
-  async function openList(homeCard) {
-    setStage('从底部「选课」进入课程列表');
-    await openHome();
-    if (homeCard) {
-      await tap(`${control('StaticText', homeCard)}[ancestor::XCUIElementTypeCell]`,
-        '未找到指定首页课程卡片，请核对卡片文案和所在学期。', '选课列表', '可报名课程');
-      await waitForList();
-      return;
-    }
-    const subjects = ['演说家', '思维', '美育'];
-    const subjectNames = subjects.map(label).join(' or ');
-    const icons = `//*[@visible="true" and (${subjectNames}) and not(ancestor::XCUIElementTypeCell)`
-      + ' and (self::XCUIElementTypeStaticText or self::XCUIElementTypeButton)]';
-    const entry = await waitFor(async () => {
-      const [icon] = await elements(icons);
-      if (icon) return { icon };
-      if (await one(control('Button', '短期班'))) {
-        const viewAll = await one(`//XCUIElementTypeButton[${label('查看全部')}]`);
-        if (viewAll) return { viewAll };
-      }
-    }, '「选课」页没有找到学科入口或短期班的「查看全部」，请核对测试学员年级及首页内容。');
-    if (entry.icon) await click(entry.icon, '选课列表', '可报名课程');
-    else await showAllShortCourses(entry.viewAll);
-  }
-
-  async function returnToHome() {
-    await tap(control('Button', '返回'), '未找到课程列表的「返回」。', '返回选课首页', '底部选课导航');
-    await waitFor(() => one(control('Button', '选课')), '返回后未看到选课首页。');
-  }
-
   async function openListFromEmptyCart() {
-    await waitForCart();
-    setStage('点击空选课单的「去选课」');
-    await tap(`${cartPage}//XCUIElementTypeButton[${visible} and ${label('去选课')}]`,
-      '选课单未显示「去选课」，请使用空选课单测试学员。', '选课列表', '可报名课程');
+    setStage('点击选课单空态的去选课');
+    try {await web.open(cart);await web.tap('.shopping-cart-page__empty-action','去选课');}
+    finally {await web.native();}
     await waitForList();
   }
-
-  async function addCourseFromList({ requireNew = false } = {}) {
-    setStage('选择课程并加入选课单');
-    const firstCard = await waitFor(async () => (await elements(listCards))[0], '课程列表未显示可报名的课程。');
-    await click(firstCard, '班级详情', '班级详情标题');
-    const titleNode = await waitFor(() => one(detailHeading), '点击课程后没有读到班级详情标题。');
-    const name = await text(titleNode);
-    assert.ok(name?.trim(), '班级详情标题为空。');
-    const add = `${control('Button', '添加选课单')}[@enabled="true"]`;
-    const added = control('Button', '已添加选课单');
-    const action = await waitFor(async () => {
-      const button = await one(add);
-      if (button) return { button };
-      if (await one(added)) return { alreadyAdded: true };
-    }, '班级详情没有可用的「添加选课单」按钮。');
-    if (action.alreadyAdded) {
-      assert.ok(!requireNew, '当前班级已在选课单中，请用未加购的课程验证新增。');
-      console.log('该课程已在选课单中，继续核对后续流程');
-    } else {
-      await click(action.button);
-      await waitFor(async () => {
-        if (await one(added)) return true;
-        if (await one(control('StaticText', '选择购课类型'))) {
-          const remaining = `${control('Button', '购买剩余课次')} | //XCUIElementTypeButton[${visible} and starts-with(@name,"购买剩余课次")]`;
-          await tap(remaining, '购课类型弹窗没有「购买剩余课次」。');
-          await tap(control('Button', '确认'), '购课类型弹窗没有「确认」。');
-          return waitFor(() => one(added), '确认购课类型后，班级未显示「已添加选课单」。');
-        }
-      }, '点击「添加选课单」后，未看到加购成功状态。');
-      console.log('班级详情已显示「已添加选课单」');
+  async function openSampleList() {
+    await openHome();
+    setStage('查找首页当前展示的学科金刚位或学期标签');
+    // These optional entries share a single discovery window, not one timeout per label.
+    const deadline=now()+8500;
+    let entry,homeLoaded=false;
+    do {
+      const tree=await request('GET','/source',null,10000);
+      homeLoaded=/<XCUIElementType(?:Button|StaticText)\b(?=[^>]*visible="true")(?=[^>]*(?:label|name)="(?:搜索老师\/课程|短期班|home shop icon|home_shop_icon|邀请有礼)")/.test(tree);
+      entry=sampleEntry(tree);
+      if(entry)break;
+      await delay(400);
+    } while(now()<deadline);
+    if(!entry && !homeLoaded)throw Error('未确认选课首页已加载，无法判断可选入口是否存在');
+    if(!entry)throw Object.assign(Error('本轮首页未展示可用的课程金刚位或学期入口，跳过抽测。'),{code:'IOS_OPTIONAL_ABSENT'});
+    const {kind,name}=entry;
+    note(`本轮抽测${kind==='term'?'学期首张卡片':'金刚位'}「${name}」`);
+    if(kind==='term')return selectTerm(name);
+    setStage(`从金刚位「${name}」进入课程列表`);
+    await tap(`//*[@visible="true" and ${label(name)} and not(ancestor::XCUIElementTypeWebView) and not(ancestor::XCUIElementTypeCollectionView[.//XCUIElementTypeStaticText[starts-with(@label,"最早")]]) and (self::XCUIElementTypeStaticText or self::XCUIElementTypeButton)]`,'未找到抽中的学科入口',true);
+    await waitForList();
+  }
+  async function openTermList(term) {
+    await openHome();
+    return selectTerm(term);
+  }
+  async function selectTerm(term) {
+    setStage(`选择${term}并打开第一张课程卡片`);
+    await tap(control('Button',term),`未找到${term}标签`);
+    const selector=`//XCUIElementTypeCollectionView[@visible="true"][.//XCUIElementTypeStaticText[starts-with(@label,"最早")]]/XCUIElementTypeCell[@visible="true"]`;
+    await web.wait(async()=>{
+      const tabs=await elements(control('Button',term));
+      return tabs.length===1 && await request('GET',`/element/${tabs[0][elementKey]}/selected`);
+    },`未切换至${term}`);
+    await tap(selector,`未找到${term}第一张课程卡片`,true);
+    await waitForList();
+  }
+  async function shortCourses() {
+    await openHome();
+    setStage('进入短期班');
+    await tap(control('Button','短期班'),'未找到短期班');
+  }
+  async function openShortCourseList() {
+    await shortCourses();
+    if (!(await elements(control('Button','查看全部'))).length) {
+      const matches=await elements(`//XCUIElementTypeButton[${label('查看全部')}]`);
+      if(matches.length===1)await mobile('scrollToElement',{elementId:matches[0][elementKey]},15000);
     }
-    return name;
+    await tap(control('Button','查看全部'),'短期班未找到查看全部');
+    await waitForList();
+  }
+  const shortCards=`//XCUIElementTypeCell[@visible="true"][.//XCUIElementTypeStaticText[${label('去查看')}]]`;
+  const noAlternative=()=>Object.assign(Error('本次列表中的课程均需入学诊断，未加购或下单。'),{code:'IOS_TEST_BLOCKED'});
+  async function addShortCourse(course) {
+    await shortCourses();
+    const readCards=()=>web.wait(async()=>{
+      const cards=await elements(shortCards);
+      return cards.length && cards;
+    },'短期班未找到课程卡片');
+    let rows=await readCards();
+    let start=0;
+    if (course) {
+      const target=await elements(`${shortCards}[.//XCUIElementTypeStaticText[${label(course)}]]`);
+      assert.equal(target.length,1,'短期班未找到唯一的指定课程');
+      start=rows.findIndex(row=>row[elementKey]===target[0][elementKey]);
+      assert.ok(start>=0,'短期班列表发生变化');
+    }
+    const count=rows.length;
+    for(let offset=0;offset<count;offset++) {
+      await web.click(rows[(start+offset)%count]);
+      const added=await addFromDetail(offset===0?course:undefined);
+      if (added)return added;
+      rows=await readCards();
+      assert.equal(rows.length,count,'返回后短期班列表发生变化');
+    }
+    throw noAlternative();
   }
 
-  async function addCourse(homeCard) {
-    await openList(homeCard);
-    return addCourseFromList({ requireNew: Boolean(homeCard) });
+  // Re-read the list on each return. WebDriver element IDs from the previous page are stale.
+  async function listRows() {
+    return web.wait(async()=>{
+      const items=await web.evaluate(css=>[...document.querySelectorAll(css)]
+        .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden')
+        .map(el=>({el,name:el.querySelector('.bx-course-card__title,.course-card__title')?.textContent.trim()})),cards);
+      return items.length && items.every(row=>row.name) && items;
+    },'未读取到课程列表标题');
+  }
+  async function addCourseFromList({course}={}) {
+    let order,initial;
+    for (;;) {
+      let selected;
+      try {
+        await web.open(cards);
+        const rows=await listRows();
+        const titles=rows.map(row=>row.name);
+        if (!order) {
+          initial=titles;
+          const first=course?titles.indexOf(course):0;
+          assert.ok(first>=0,'列表中找不到指定课程');
+          if(course)assert.equal(titles.lastIndexOf(course),first,'列表中出现同名课程，请核对测试数据');
+          order=titles.map((_,i)=>(first+i)%titles.length);
+        } else {
+          assert.deepEqual(titles.slice(0,initial.length),initial,'返回后课程列表顺序发生变化，停止选课');
+        }
+        if (!order.length)throw noAlternative();
+        const index=order.shift();
+        selected=rows[index];
+        if (order.length<initial.length-1) note(`已返回课程列表，改选第 ${index+1} 门课`);
+        setStage(`打开课程列表第 ${index+1} 门课`);
+        await web.click(selected.el);
+      } finally {await web.native();}
+      const added=await addFromDetail(selected.name);
+      if (added) return added;
+    }
   }
 
+  async function cancelDiagnosisAndReturn(name) {
+    setStage('取消入学诊断提示');
+    const cancel=await web.wait(()=>web.evaluate(()=>{
+      const visible=el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
+      const dialogs=[...document.querySelectorAll('.bx-confirm-dialog,[role="dialog"],.van-dialog')].filter(visible);
+      if(dialogs.length!==1 || !dialogs[0].innerText.includes('诊断'))return null;
+      const matches=[...dialogs[0].querySelectorAll('button')].filter(el=>visible(el) && !el.disabled && /^(取消|放弃诊断)$/.test(el.textContent.trim()));
+      return matches.length===1?matches[0]:null;
+    }),'未找到入学诊断弹窗中唯一的「取消」按钮');
+    await web.click(cancel);
+    await web.wait(()=>web.evaluate(expected=>{
+      const page=document.querySelector('.h5-class-detail-page');
+      return document.visibilityState!=='hidden' && page?.getClientRects().length &&
+        page.querySelector('.summary-title')?.textContent.trim()===expected &&
+        ![...document.querySelectorAll('.bx-confirm-dialog,[role="dialog"],.van-dialog')].some(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden');
+    },name),'取消诊断后未确认弹窗关闭并停留在原课程详情');
+    setStage('点击课程详情左上角返回');
+    await web.tap(`${detail} .app-nav-bar .back-btn`);
+    begin('返回课程列表','重新读取课程并选择其他课程');
+    note('已取消入学诊断并点击课程详情返回按钮');
+  }
+  async function addFromDetail(expected) {
+    begin('班级详情','添加至选课单并验证购物车角标');
+    try {
+      await web.open(`${detail} .class-detail-footer`);
+      const read=()=>web.evaluate(()=>{
+        const footer=document.querySelector('.class-detail-footer');
+        const buttons=[...(footer?.querySelectorAll('button')??[])];
+        const diagnosis=buttons.find(el=>/^诊断后(?:添加(?:选课单)?|报名)$/.test(el.textContent.trim())&&!el.disabled);
+        const action=buttons.find(el=>/^(添加选课单|加入选课单|添加至选课单)$/.test(el.textContent.trim())&&!el.disabled);
+        return {name:document.querySelector('.summary-title')?.textContent.trim(),count:Number(footer?.querySelector('.footer-tool__cart-count')?.textContent??0),
+          action,diagnosis,added:buttons.some(el=>el.textContent.trim()==='已添加选课单'),popup:!!document.querySelector('.purchase-type-popup')};
+      });
+      const before=await web.wait(async()=>{const s=await read();return s.name && (s.action||s.diagnosis||s.added) && s;},'未读到课程名称或加购入口');
+      assert.ok(!before.added,'当前班级已在选课单，请为本入口准备新的可加购班级');
+      if(expected) assert.equal(before.name.replace(/\s/g,''),expected.replace(/\s/g,''),'列表和详情课程不一致');
+      if(before.diagnosis) {
+        setStage('点击「诊断后添加」');
+        await web.click(before.diagnosis);
+        await cancelDiagnosisAndReturn(before.name);
+        return null;
+      }
+      setStage('点击添加选课单并核对购物车角标');
+      await web.click(before.action);
+      const result=await web.wait(async()=>{const s=await read();return (s.added||s.popup)&&s;},'未看到加购反馈');
+      if(result.popup&&!result.added){
+        const option=await web.evaluate(()=>[...document.querySelectorAll('.purchase-type-popup button')].find(el=>el.textContent.trim().startsWith('购买剩余课次')));
+        assert.ok(option,'未找到购买剩余课次选项');await web.click(option);
+        await web.tap('.purchase-type-popup button','确认');
+      }
+      await web.wait(async()=>{const s=await read();return s.name===before.name && s.added && s.count===before.count+1;},'加购后未显示已添加，或购物车角标未增加 1');
+      console.log(`购物车角标 ${before.count} → ${before.count+1}`);
+      return before.name;
+    } finally {await web.native();}
+  }
   async function openCartFromDetail() {
-    setStage('从班级详情打开选课单');
-    await tap(control('Button', '选课单'), '班级详情没有「选课单」购物车入口。', '选课单', '新版选课单');
-    await waitForCart();
+    try {
+      await web.open(`${detail} .class-detail-footer`);
+      await web.tap('.class-detail-footer button:has(.footer-tool__cart-icon)');
+    } finally {await web.native();}
+    assert.equal(await cartIsEmpty(),false,'加购后选课单仍为空');
   }
-
-  async function verifyCourseAndCheckout(courseName) {
-    setStage('核对刚选的课程及初始勾选状态');
-    const expected = normalizeCourse(courseName);
-    const matches = await waitFor(async () => {
-      const titles = await Promise.all((await elements(cartHeadings)).map(text));
-      return titles.some(name => normalizeCourse(name ?? '') === expected);
-    }, '选课单中未找到班级详情对应的课程。');
-    assert.ok(matches);
-    const unchecked = `${cartPage}//XCUIElementTypeSwitch[@enabled="true" and @value="0"]`;
-    assert.equal((await elements(unchecked)).length, 0, '选课单中有可结算课段未默认选中。');
-    console.log('已在选课单核对课程和默认勾选状态');
-
-    return checkoutCart();
-  }
-
   async function checkoutCart() {
-    await waitForCart();
-    setStage('从选课单进入结算');
-    const checkout = `${cartPage}//XCUIElementTypeButton[${visible} and @enabled="true" and ${label('去结算')}]`;
-    await tap(checkout, '选课单没有可用的「去结算」。', '确认订单', '确认订单标题');
-    await waitFor(() => one(control('StaticText', '确认订单')), '点击「去结算」后未进入「确认订单」。', 25_000);
-    console.log('已进入「确认订单」');
-    return '确认订单';
+    setStage('选课单去结算');
+    try {
+      await web.open(cart);
+      await web.tap('.shopping-cart-page__checkout:not(:disabled)','去结算');
+      begin('确认订单','课程、地址、优惠和渠道');
+    } finally {await web.native();}
   }
-
-  return { openCartFromHome, openShortCourseList, openShortCourseDetail, openList, waitForList, returnToHome, openListFromEmptyCart,
-    addCourse, addCourseFromList, openCartFromDetail, waitForCart, verifyCourseAndCheckout, checkoutCart };
+  return {openCartFromHome,cartIsEmpty,waitForList,openListFromEmptyCart,openSampleList,openTermList,openShortCourseList,
+    addShortCourse,addCourseFromList,addFromDetail,openCartFromDetail,checkoutCart};
 }

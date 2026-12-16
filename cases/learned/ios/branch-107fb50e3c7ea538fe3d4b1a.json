@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "branch",
+  "suite": "parent-payment",
+  "source": "cart-from-home",
+  "anchor": "5de04e11fb35fa84a27e659e",
+  "steps": [
+    {
+      "action": "click_element",
+      "surface": "native",
+      "before": "30bd313efe5092f540b7d9bb",
+      "target": "2632412188e09b6e03c631fc",
+      "after": "45051a88fbf5bf8e4449adfb"
+    }
+  ],
+  "expect": {
+    "type": "destination",
+    "topic": "课程列表",
+    "destination": "45051a88fbf5bf8e4449adfb"
+  },
+  "key": "107fb50e3c7ea538fe3d4b1a"
+}

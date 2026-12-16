@@ -1,3 +1,5 @@
+import { poll } from './pages/poll.mjs';
+import { createPendingPayment } from './pages/pending-payment.mjs';
 import { dismissCaptureWarning, handleSystemPermission } from './pages/system-permissions.mjs';
 import { createAfterClassHomework } from './pages/after-class-homework.mjs';
 import { createCourseSelection } from './pages/course-selection.mjs';
@@ -5,7 +7,7 @@ import { createOrderConfirmation } from './pages/order-confirmation.mjs';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export function createApp({ now=Date.now, locator, firstStudent = false, request, mobile, nativeRequest, checkpoint = () => {}, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createApp({ now=Date.now, locator, firstStudent = false, request, mobile, nativeRequest, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
   const button = 'XCUIElementTypeButton';
   const page = () => request('GET', `/source`, null, 30_000);
   const hasLoginForm = tree => /(?:name|label)="(?:验证码登录|密码登录)"/.test(tree)
@@ -17,29 +19,25 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
   const hasConsentPrompt = tree => /(?:name|label)="同意并打开"/.test(tree);
   const hasFirstLaunchPrivacy = tree => /(?:name|label)="感谢您选择学什么App"/.test(tree)
     && visibleNodes(tree, '同意并进入', button).length > 0;
-  async function waitForPage(predicate, message, { allowPermissions = false } = {}) {
-    const guard = allowPermissions ? null : checkpoint(message);
-    for (let attempt = 0; attempt < 18; attempt++) {
-      if (allowPermissions && (await readStartupAlert()).handled) continue;
-      const tree = await page();
-      if (allowPermissions && await dismissCaptureWarning(tree, request)) continue;
-      if (predicate(tree)) { guard?.passed(); return tree; }
-      if (attempt < 17) await guard?.stalled({ tree, progress: tree });
-      await delay(500);
-    }
-    throw new Error(message);
+  const wait=poll(request,now,500);
+  async function waitForPage(predicate,message,{allowPermissions=false}={}) {
+    return wait(async()=>{
+      if(allowPermissions && (await readStartupAlert()).handled)return;
+      const tree=await page();
+      if(allowPermissions && await dismissCaptureWarning(tree,request))return;
+      return predicate(tree) && tree;
+    },message,18000);
   }
-  async function find(label, type, optional = false, requireHittable = false) {
+  async function find(label,type,optional=false,requireHittable=false) {
     const value = `visible == 1 AND ${requireHittable ? 'hittable == 1 AND ' : ''}${type ? `type == "${type}" AND ` : ''}(label == "${label}" OR name == "${label}" OR value == "${label}")`;
-    for (let attempt = 0; attempt < (optional ? 1 : 12); attempt++) {
-      const locate = predicate => request('POST', `/elements`, { using: '-ios predicate string', value: predicate });
+    const search=async()=>{
+      const locate = predicate => request('POST', '/elements', { using: '-ios predicate string', value: predicate });
       let elements = await locate(value);
       if (elements.length > 1) elements = await locate(`hittable == 1 AND (${value})`);
       if (elements.length === 1) return elements[0]['element-6066-11e4-a52e-4f735466cecf'];
       if (elements.length > 1) throw new Error(`Expected one ${label} control, found ${elements.length}`);
-      if (!optional) await delay(500);
-    }
-    if (!optional) throw new Error(`Missing ${label} control`);
+    };
+    return optional?search():wait(search,`Missing ${label} control`,8000);
   }
   const command = (id, action, data = {}) => request('POST', `/element/${id}/${action}`, data);
   const tap = async (label, type, destination, pageOptions) => {
@@ -66,7 +64,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     return true;
   }
   async function openMyTab(initialPage) {
-    const guard = checkpoint('打开我的页');
     let tree = initialPage;
     let opened = false;
     for (let attempt = 0; attempt < 12; attempt++) {
@@ -76,7 +73,7 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
         tree = undefined;
         continue;
       }
-      if ((opened || hasVisibleMyTab(tree)) && (visibleNodes(tree, '点击登录').length || visibleNodes(tree, '我的订单').length)) { guard?.passed(); return tree; }
+      if ((opened || hasVisibleMyTab(tree)) && (visibleNodes(tree, '点击登录').length || visibleNodes(tree, '我的订单').length)) { return tree; }
       if (!opened) {
         const mine = await find('我的', undefined, true);
         if (mine) {
@@ -85,7 +82,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
           opened = true;
         }
       }
-      if (attempt < 11) await guard?.stalled({ tree, progress: tree });
       tree = undefined;
       await delay(500);
     }
@@ -131,7 +127,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     const isAppReady = tree => hasLoginForm(tree) || hasVisibleMyTab(tree) || hasSchoolEntry(tree) || hasOrders(tree)
       || (allowStudentPicker && hasStudentPicker(tree));
     let initialPage;
-    const guard = checkpoint('启动首页');
     let lastLaunchPage = '';
     let acceptedPrivacy = false;
     let readySamples = 0;
@@ -173,11 +168,9 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       }
       readySamples = !privacyBlocksApp && !alert && isAppReady(tree) ? readySamples + 1 : 0;
       if (readySamples >= 2) {
-        guard?.passed();
         initialPage = tree;
         break;
       }
-      if (!privacyBlocksApp && !alert && !readySamples && attempt < 23) await guard?.stalled({ tree, progress: tree });
       await delay(600);
     }
     if (!initialPage) {
@@ -351,19 +344,16 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
 
     setStage('Verify pending payment results');
     const emptyMessage = '您还没有待付款订单';
-    const guard = checkpoint('核对待付款列表');
     const hadPayButton = visibleNodes(before, '立即支付').length > 0;
     for (let attempt = 0; attempt < 6; attempt++) {
       const tree = await page();
       if (hasOrders(tree)) {
         if (visibleNodes(tree, emptyMessage).length > 0) {
           console.log(`待付款页已显示「${emptyMessage}」`);
-          guard?.passed();
           return;
         }
         if (!hadPayButton && visibleNodes(tree, '立即支付').length > 0) {
           console.log('待付款页已显示「立即支付」');
-          guard?.passed();
           return;
         }
         // Some visible order content is marked hidden in the accessibility snapshot.
@@ -371,12 +361,10 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
           const text = await readScreenText();
           if (text.replace(/\s+/g, '').includes(emptyMessage)) {
             console.log(`已从真机画面确认待付款页显示「${emptyMessage}」`);
-            guard?.passed();
             return;
           }
         }
       }
-      if (attempt < 5) await guard?.stalled({ tree, progress: tree });
       await delay(650);
     }
     throw new Error('点击「待付款」后，未看到该标签对应的空状态或新出现的支付入口。');
@@ -410,9 +398,11 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     await courseSelection.waitForList();
   }
 
-  const courseSelection = createCourseSelection({ now, request, mobile, checkpoint, setStage, beginPage });
-  const orderConfirmation = createOrderConfirmation({ now, request, mobile, checkpoint, setStage, beginPage, observePage });
-  const afterClassHomework = createAfterClassHomework({ now, locator, request, mobile, nativeRequest, checkpoint, setStage, beginPage, observePage });
+  const note=locator?.note??console.log;
+  const courseSelection = createCourseSelection({ now, request, mobile, setStage, beginPage, note });
+  const orderConfirmation = createOrderConfirmation({ now, request, mobile, setStage, beginPage, note });
+  const pendingPayment = createPendingPayment({ now, request, mobile, openMyTab, find, command, beginPage, note, recognize:locator?.recognize });
+  const afterClassHomework = createAfterClassHomework({ now, locator, request, mobile, nativeRequest, setStage, beginPage, observePage });
   return { prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
-    openCartFromMy, openListFromEmptyPendingOrders, courseSelection, orderConfirmation, afterClassHomework };
+    openCartFromMy, openListFromEmptyPendingOrders, courseSelection, orderConfirmation, pendingPayment, afterClassHomework };
 }
