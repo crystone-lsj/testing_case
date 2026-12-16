@@ -14,7 +14,7 @@ const cartHeadings = `${cartPage}/XCUIElementTypeOther[${label('节标题')}]/XC
 const detailHeading = `${control('Other', '班级详情')}//XCUIElementTypeOther[${label('主要')}]/XCUIElementTypeOther[XCUIElementTypeStaticText][1]/XCUIElementTypeStaticText[1]`;
 const normalizeCourse = name => name.replace(/春季|暑期|暑假|秋季|寒假|\s+/g, '');
 
-export function createCourseSelection({ request, mobile, checkpoint = () => {}, setStage, beginPage = () => {} }) {
+export function createCourseSelection({ request, mobile, now=Date.now, checkpoint = () => {}, setStage, beginPage = () => {} }) {
   const elements = value => request('POST', '/elements', { using: 'xpath', value }, 30_000);
   const click = (element, destination, expected) => {
     if (destination) beginPage(destination, { expected });
@@ -22,14 +22,14 @@ export function createCourseSelection({ request, mobile, checkpoint = () => {}, 
   };
   const text = element => request('GET', `/element/${element[elementKey]}/attribute/label`);
   async function waitFor(check, message, timeout = 18_000) {
-    const deadline = Date.now() + timeout;
+    const deadline = now() + timeout;
     const guard = /支付|付款码|判题|批改|提交|已拍|照片|拍照|相机|视频|倒计时|取消|地址|协议|优惠|回传|金额/.test(message) ? null : checkpoint(message);
     do {
       const value = await check();
       if (value) { guard?.passed(); return value; }
       await guard?.stalled({ deadline });
       await delay(350);
-    } while (Date.now() < deadline);
+    } while (now() < deadline);
     throw new Error(message);
   }
   async function one(selector) {

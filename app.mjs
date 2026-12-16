@@ -5,7 +5,7 @@ import { createOrderConfirmation } from './pages/order-confirmation.mjs';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export function createApp({ locator, firstStudent = false, request, mobile, nativeRequest, checkpoint = () => {}, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createApp({ now=Date.now, locator, firstStudent = false, request, mobile, nativeRequest, checkpoint = () => {}, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
   const button = 'XCUIElementTypeButton';
   const page = () => request('GET', `/source`, null, 30_000);
   const hasLoginForm = tree => /(?:name|label)="(?:验证码登录|密码登录)"/.test(tree)
@@ -410,9 +410,9 @@ export function createApp({ locator, firstStudent = false, request, mobile, nati
     await courseSelection.waitForList();
   }
 
-  const courseSelection = createCourseSelection({ request, mobile, checkpoint, setStage, beginPage });
-  const orderConfirmation = createOrderConfirmation({ request, mobile, checkpoint, setStage, beginPage, observePage });
-  const afterClassHomework = createAfterClassHomework({ locator, request, mobile, nativeRequest, checkpoint, setStage, beginPage, observePage });
+  const courseSelection = createCourseSelection({ now, request, mobile, checkpoint, setStage, beginPage });
+  const orderConfirmation = createOrderConfirmation({ now, request, mobile, checkpoint, setStage, beginPage, observePage });
+  const afterClassHomework = createAfterClassHomework({ now, locator, request, mobile, nativeRequest, checkpoint, setStage, beginPage, observePage });
   return { prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
     openCartFromMy, openListFromEmptyPendingOrders, courseSelection, orderConfirmation, afterClassHomework };
 }

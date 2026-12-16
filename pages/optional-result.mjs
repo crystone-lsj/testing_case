@@ -58,11 +58,12 @@ export function optionalResultGuard({ before, topic, read, tap, locator = {}, cl
     lastCheck = clock();
     const match = await probe(false).catch(() => undefined);
     if (!match) return;
-    note(`专属探索「${title}」· ${match.method} · 已停止等待判题，不重复提交`);
+    note(`专属探索「${title}」· ${match.method} · 属于已知业务反馈，停止等待判题，不由 AI 重拍或提交`);
     try { await locator.preserve?.(); } catch { note('未能保留识别失败现场'); }
-    let outcome = '保留弹窗';
+    let outcome = !match.close ? '未确认原讲次或唯一关闭按钮，保留弹窗' : '缺少讲次或题目标识，保留弹窗';
     if (match.close && topic.key && before.classId && before.lessonId) {
       try {
+        outcome = '复核时关闭按钮变化，保留弹窗';
         const fresh = await probe(true);
         if (fresh?.close && same(fresh.close, match.close)) {
           await tap(fresh.close);

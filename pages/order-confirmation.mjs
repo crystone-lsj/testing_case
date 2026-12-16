@@ -49,7 +49,7 @@ function amount(text) {
   return match ? Math.round(Number(match[1].replaceAll(',', '')) * 100) : null;
 }
 
-export function createOrderConfirmation({ request, mobile, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createOrderConfirmation({ request, mobile, now=Date.now, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
   const switchContext = name => request('POST', '/context', { name }, 25_000);
   const read = async () => {
     const state = await request('POST', '/execute/sync', { script: `return (${readCheckout.toString()})();`, args: [] }, 20_000);
@@ -57,14 +57,14 @@ export function createOrderConfirmation({ request, mobile, checkpoint = () => {}
     return state;
   };
   async function waitFor(check, message, timeout = 15_000) {
-    const deadline = Date.now() + timeout;
+    const deadline = now() + timeout;
     const guard = /支付|付款码|判题|批改|提交|已拍|照片|拍照|相机|视频|倒计时|取消|地址|协议|优惠|回传|金额/.test(message) ? null : checkpoint(message);
     do {
       const result = await check();
       if (result) { guard?.passed(); return result; }
       await guard?.stalled({ deadline });
       await delay(450);
-    } while (Date.now() < deadline);
+    } while (now() < deadline);
     throw new Error(message);
   }
   const waitForCheckout = (check, message) => waitFor(async () => {

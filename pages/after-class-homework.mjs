@@ -101,6 +101,8 @@ function readHomework(getLearningScrollContainer, resolve) {
     || /(?:^|\/)learningIndex\/?$/i.test(path) || /^learningIndex$/i.test(document.title.trim());
   const scroll = learning ? getLearningScrollContainer() : undefined;
   return {
+    blockingGuide: nodes('[role="dialog"],dialog[open],.van-dialog,.van-popup,.guide-modal,.guide-popup,.guide-mask').some(el =>
+      inViewport(el) && getComputedStyle(el).opacity !== '0' && /新手|导览|指引|引导|功能介绍|使用说明|功能上线|功能升级|更新说明|新功能|欢迎体验|小贴士|体验提示|温馨提示|操作提示/.test(text(el))),
     learning, allCourses, allCoursesButton: action(header[headerMatch.index]), allCoursesMethod: headerMatch.method,
     learningScrollTop: scroll?.scrollTop,
     learningBottom: scroll ? scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 2 : true,
@@ -136,6 +138,7 @@ function nativeNodes(tree) {
   return [...tree.matchAll(/<(XCUIElementType\w+)\b([^>]+)>/g)].map(([, type, body]) => {
     const attr = key => body.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1];
     return { type, name: decode(attr('name')), label: decode(attr('label')), visible: attr('visible') === 'true',
+      selected: attr('selected') === 'true' || /\bSelected\b/.test(attr('traits') ?? ''),
       enabled: attr('enabled') !== 'false', x: Number(attr('x')), y: Number(attr('y')),
       width: Number(attr('width')), height: Number(attr('height')) };
   }).filter(node => node.visible);
@@ -194,9 +197,10 @@ function timerValue(text) {
   return text.split(':').reduce((seconds, part) => seconds * 60 + Number(part), 0);
 }
 
-export function createAfterClassHomework({ locator = {}, request, mobile, nativeRequest, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createAfterClassHomework({ locator = {}, request, mobile, nativeRequest, now=Date.now, checkpoint = () => {}, setStage, beginPage = () => {}, observePage = () => {} }) {
   let webview;
   let directPlayback = false;
+  let openingClock;
   const nativeScreen = async () => nativeNodes(await nativeRequest('/source'));
   const directTap = node => nativeRequest('/wda/tap', { x: Math.round(node.x + node.width / 2), y: Math.round(node.y + node.height / 2) });
   async function switchContext(name, timeout = 12_000) {
@@ -213,14 +217,14 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     return mobile('tap', { x: Math.round(node.x + node.width / 2), y: Math.round(node.y + node.height / 2) });
   };
   async function waitFor(check, message, timeout = 20_000) {
-    const deadline = Date.now() + timeout;
+    const deadline = now() + timeout;
     const guard = /支付|付款码|判题|批改|提交|已拍|照片|拍照|相机|视频|倒计时|取消|地址|协议|优惠|回传|金额/.test(message) ? null : checkpoint(message);
     do {
       const value = await check();
       if (value) { guard?.passed(); return value; }
       await guard?.stalled({ deadline });
       await delay(300);
-    } while (Date.now() < deadline);
+    } while (now() < deadline);
     throw new Error(message);
   }
   const waitButton = (pattern, message) => waitFor(async () => {
@@ -243,10 +247,10 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     return state;
   };
   async function web(check, message, timeout = 20_000, prefer = /afterClass/i, targetContext, inspectResult) {
-    const start = Date.now();
-    const remaining = limit => Math.max(1, Math.min(limit, start + timeout - Date.now()));
+    const start = now();
+    const remaining = limit => Math.max(1, Math.min(limit, start + timeout - now()));
     const seen = new Map();
-    const guard = /未打开学习页|未打开课程|等待巩固练习 WebView|未打开专属探索/.test(message)
+    const guard = !inspectResult && !/支付|付款|提交|判题|批改|相机|拍照|播放器|验证码|登录/.test(message)
       ? checkpoint(message, { goal: 'webview' }) : null;
     let readPage = false;
     let lastError;
@@ -254,14 +258,14 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       try {
         const state = await read(remaining(20_000));
         readPage = true;
-        if (check(state)) { guard?.passed(); return state; }
+        if ((!guard || !state.blockingGuide) && check(state)) { guard?.passed(); return state; }
         return undefined;
       } catch (error) {
         if (error.webdriverError === 'invalid session id') throw error;
         lastError = error;
       }
     };
-    while (Date.now() - start < timeout) {
+    while (now() - start < timeout) {
       await inspectResult?.();
       let checked;
       if (webview && !targetContext) {
@@ -285,7 +289,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       for (const context of candidates) {
         const url = (context.url ?? '').replace(/\?[^#]*/g, '').replace(/#.*$/, '');
         seen.set(context.id, [context.title, url].filter(Boolean).join(' ') || context.id);
-        if (Date.now() - start >= timeout) break;
+        if (now() - start >= timeout) break;
         if (context.id === checked || (targetContext && !targetContext(context))) continue;
         try {
           setStage('切换 WebView', message);
@@ -301,31 +305,85 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
         setStage('读取 WebView 页面', message);
         const state = await readCandidate();
         if (state) {
-          console.log(`已连接 WebView ${seen.get(context.id)}（${((Date.now() - start) / 1000).toFixed(1)} 秒）`);
+          console.log(`已连接 WebView ${seen.get(context.id)}（${((now() - start) / 1000).toFixed(1)} 秒）`);
           return state;
         }
       }
       // Never dismiss a prompt in a background WebView while looking for the target.
       const current = candidates.find(context => context.id === webview);
       if (readPage && current && (targetContext ? targetContext(current) : preferred(current))) {
-        await guard?.stalled({ deadline: start + timeout, progress: [...seen.values()].join() });
+        await guard?.stalled({ deadline: start + timeout, progress: [...seen.values()].join(),
+          check:async()=>{const fresh=await read(remaining(4000));return !fresh.blockingGuide && check(fresh);} });
       }
       await delay(600);
     }
+    if (guard && lastError && /TimeoutError|AbortError/.test(lastError.name)) await guard.stalled({deadline:start+timeout});
     await inspectResult?.();
     const status = seen.size === 0 ? 'Appium 未发现可用 WebView'
       : `${readPage ? '已读取 WebView，但页面内容未匹配' : '已发现 WebView，但无法读取页面'}（${[...seen.values()].join('、')}）`;
     const error = lastError ? `。最近错误 ${lastError.name}${lastError.webdriverError ? ` / ${lastError.webdriverError}` : ''}` : '';
-    const failure = new Error(`${message}。${status}，耗时 ${((Date.now() - start) / 1000).toFixed(1)} 秒${error}`);
+    const failure = new Error(`${message}。${status}，耗时 ${((now() - start) / 1000).toFixed(1)} 秒${error}`);
     if (!seen.size || !readPage) failure.code = 'WEBVIEW_UNAVAILABLE';
     throw failure;
   }
-  async function clickAction(index, deadline = Infinity, navigate) {
+  async function clickAction(index, deadline = Infinity, navigate, semantic = null) {
     assert.ok(Number.isInteger(index), '未找到可点击的作业控件。');
-    const timeout = limit => Math.max(1, Math.min(limit, deadline - Date.now()));
-    const id = await exec(`return ${readPage}.actions[arguments[0]] || null;`, [index], timeout(20_000));
+    const timeout = limit => Math.max(1, Math.min(limit, deadline - now()));
+    const locate = (original = null) => exec(`
+      const page = ${readPage};
+      const [index, semantic, expected] = arguments;
+      const identityOf = target => {
+        const card = target.closest('.course-card,.lesson-card,.lesson-item,.optional-card,.pad-optional-card');
+        return JSON.stringify([location.pathname, page.classId, page.lessonId, card?.id,
+          card?.querySelector('.course-title,.lesson-title,.pad-optional-card__index,.lesson-card__class-name')?.textContent,
+          card?.querySelector('.lesson-card__lesson')?.textContent,
+          target.closest('.accessory-group__row')?.querySelector('.accessory-group__label')?.textContent,
+          target.tagName, target.getAttribute('aria-label'), target.textContent.trim().slice(0,128)]);
+      };
+      let target;
+      if (semantic === 'all-courses') target = page.actions[page.allCoursesButton];
+      else if (semantic?.course) {
+        const cards=page.courses.filter(card=>card.name===semantic.course && Number.isInteger(card.open));
+        if (cards.length===1) target=page.actions[cards[0].open];
+      } else if (expected) {
+        const matches=page.actions.filter(item=>identityOf(item)===expected);
+        if(matches.length===1) target=matches[0];
+      } else target=page.actions[index];
+      if (!target) return null;
+      const rect=target.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.x+rect.width/2, rect.y+rect.height/2);
+      const cover=hit?.closest('[role="dialog"],[aria-modal="true"],dialog[open],.van-dialog,.van-popup,.guide-modal,.guide-popup,.guide-mask,.school-popup');
+      const blocked=page.blockingGuide || Boolean(cover && !cover.contains(target));
+      return { blocked, identity: identityOf(target), element: blocked ? null : target };
+    `, [index,semantic,original], timeout(20000));
+    let found = await locate();
+    if (found?.blocked) {
+      const original = found.identity;
+      const end = Math.min(deadline, now()+40000);
+      const guard=checkpoint('导航入口被引导层遮挡', {goal:'clear-overlay'});
+      while(found?.blocked && now()<end) {
+        await guard?.stalled({deadline:end,check:async()=>{
+          const current=await locate(original);
+          return current && !current.blocked && current.identity===original;
+        }});
+        await delay(300);
+        found=await locate(original);
+      }
+      assert.ok(found && !found.blocked && found.identity===original,'引导层未消失或原操作目标已变化，停止点击。');
+      guard?.passed();
+    }
+    // Only a semantic navigation target can be re-located before the first click.
+    if (!found?.element?.[elementKey] && semantic && locator.exception) {
+      const error=new Error('导航控件已改变，请核对当前页面。');
+      const check=async()=>{
+        found=await locate();
+        return Boolean(found?.element?.[elementKey] && !found.blocked);
+      };
+      if (!await locator.exception(error,{kind:'navigation-target',check})) throw error;
+    }
+    const id = found?.element;
     assert.ok(id?.[elementKey], '作业控件已改变，请核对当前页面。');
-    if (Date.now() < deadline) {
+    if (now() < deadline) {
       navigate?.();
       await request('POST', `/element/${id[elementKey]}/click`, {}, timeout(15_000));
     }
@@ -333,15 +391,15 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
 
   async function readLearningUntil(state, ready, deadline, guard) {
     try {
-      while (!ready(state) && Date.now() < deadline) {
+      while (!ready(state) && now() < deadline) {
         await guard?.stalled({ deadline, progress: learningProgress(state) });
-        await delay(Math.min(250, Math.max(0, deadline - Date.now())));
-        const remaining = deadline - Date.now();
+        await delay(Math.min(250, Math.max(0, deadline - now())));
+        const remaining = deadline - now();
         if (remaining <= 0) break;
         state = await read(remaining);
       }
     } catch (error) {
-      if (!['TimeoutError', 'AbortError'].includes(error.name) || Date.now() < deadline - 1) throw error;
+      if (!['TimeoutError', 'AbortError'].includes(error.name) || now() < deadline - 1) throw error;
     }
     return state;
   }
@@ -356,7 +414,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       ? page.lessonListReady || page.lessons.length > 0 || page.groups.length > 0
       : page.learningEmpty || page.courses.some(card => card.name) || page.groups.length > 0);
     const guard = checkpoint(courseDetail ? '课程详情首屏' : '学习首屏', { goal: 'list-loading' });
-    state = await readLearningUntil(state, ready, Date.now() + learningDataTimeoutMs, guard);
+    state = await readLearningUntil(state, ready, now() + learningDataTimeoutMs, guard);
     if (ready(state)) guard?.passed();
     if (!ready(state)) {
       const list = courseDetail ? '课程讲次' : '学习任务';
@@ -373,18 +431,18 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       const before = scroll.scrollTop;
       const distance = Math.max(1, Math.round((scroll.clientHeight || window.innerHeight) * 0.8));
       scroll.scrollTop = arguments[0] ? 0 : Math.min(maxTop, Math.max(0, before) + distance);
-    `, [fromTop], Math.max(1, deadline - Date.now()));
+    `, [fromTop], Math.max(1, deadline - now()));
   }
 
   async function searchLearningList(state, find, { courseDetail = false } = {}) {
     if (find(state) || state.learningEmpty) return state;
     const guard = checkpoint(courseDetail ? '查找作业入口' : '查找学习课程', { scroll: true, goal: 'find-list-item' });
-    const deadline = Date.now() + learningSearchTimeoutMs;
-    const renderDeadline = () => Math.min(deadline, Date.now() + learningRenderTimeoutMs);
+    const deadline = now() + learningSearchTimeoutMs;
+    const renderDeadline = () => Math.min(deadline, now() + learningRenderTimeoutMs);
     const scroll = async fromTop => {
       await scrollLearningPage(fromTop, deadline);
       // Let scroll-driven lazy loading and pagination start before reading the new viewport.
-      await delay(Math.min(250, Math.max(0, deadline - Date.now())));
+      await delay(Math.min(250, Math.max(0, deadline - now())));
     };
     let hasUnloadedCards = false;
     const finishSearch = () => {
@@ -393,19 +451,19 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     };
     try {
       await scroll(true);
-      while (Date.now() < deadline) {
-        state = await read(Math.max(1, deadline - Date.now()));
+      while (now() < deadline) {
+        state = await read(Math.max(1, deadline - now()));
         state = await readLearningUntil(state, page => find(page) || !page.learningLoading, renderDeadline());
         if (find(state)) { guard?.passed(); return state; }
         if (state.learningEmpty) return state;
         if (await guard?.stalled({ deadline, progress: learningProgress(state) })) continue;
         hasUnloadedCards ||= Boolean(state.learningLoading);
-        if (Date.now() >= deadline) break;
+        if (now() >= deadline) break;
 
         const collapsed = courseDetail && !state.learningLoading && state.lessons.find(lesson => lesson.open !== null);
         if (collapsed) {
           await clickAction(collapsed.open, deadline);
-          await delay(Math.min(250, Math.max(0, deadline - Date.now())));
+          await delay(Math.min(250, Math.max(0, deadline - now())));
           continue;
         }
 
@@ -420,10 +478,10 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
             throw blocked(`已滑到学习列表底部，${state.learningPaging ? '下一页仍在加载' : '尚未确认列表已加载完'}。`);
           }
         }
-        if (Date.now() < deadline) await scroll(false);
+        if (now() < deadline) await scroll(false);
       }
     } catch (error) {
-      if (!['TimeoutError', 'AbortError'].includes(error.name) || Date.now() < deadline - 1) throw error;
+      if (!['TimeoutError', 'AbortError'].includes(error.name) || now() < deadline - 1) throw error;
     }
     throw blocked('滚动查找达到 30 秒，尚未检查完整个列表。');
   }
@@ -434,7 +492,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   async function openLearning() {
     setStage('从「学习」打开课后作业');
     await native();
-    const started = Date.now();
+    const started = now();
     const learning = await waitFor(async () => {
       const controls = await request('POST', '/elements', {
         using: '-ios predicate string',
@@ -460,7 +518,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     beginPage('学习', { timeout: 80_000, expected: '学习任务列表' });
     if (typeof learning === 'string') await request('POST', `/element/${learning}/click`, {});
     else await tap(learning);
-    console.log(`已点击「学习」（定位和点击共 ${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
+    console.log(`已点击「学习」（定位和点击共 ${((now() - started) / 1000).toFixed(1)} 秒）`);
     if (!useNativeList) {
       try {
         return await web(candidate => Number.isInteger(candidate.allCoursesButton) && !candidate.allCourses, '未打开学习页', 20000, /learningIndex|学习/i);
@@ -477,7 +535,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     setStage('从学习页打开「全部课程」');
     if (learning.native) return accessible.allCourses();
     if (learning.allCoursesMethod && learning.allCoursesMethod !== 'text') locator.note?.(`全部课程 · H5 ${learning.allCoursesMethod}`);
-    await clickAction(learning.allCoursesButton, Infinity, () => beginPage('全部课程', { timeout: 80_000, expected: '全部课程列表' }));
+    await clickAction(learning.allCoursesButton, Infinity, () => beginPage('全部课程', { timeout: 80_000, expected: '全部课程列表' }), 'all-courses');
     const state = await web(page => page.allCourses, '未打开全部课程', 25_000, /totalSession|全部课程/i);
     return waitForLearningList(state);
   }
@@ -496,9 +554,19 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     }
     if (!current.allCourses || cards.length !== 1) throw blocked(`全部课程中找到 ${cards.length} 个「${courseName}」，需要唯一匹配，请核对当前学员。`);
     console.log(`全部课程 → ${courseName}`);
-    await clickAction(cards[0].open, Infinity, () => beginPage('课程详情', { timeout: 80_000, expected: '讲次列表' }));
-    const detail = await web(page => page.courseDetail && page.courses.some(card => card.name === courseName),
-      `未打开课程「${courseName}」的讲次列表`, 25_000, /lessonDetail|课程详情/i);
+    await clickAction(cards[0].open, Infinity, () => beginPage('课程详情', { timeout: 80_000, expected: '讲次列表' }), {course:courseName});
+    let detail;
+    try {
+      detail = await web(page => page.courseDetail && page.courses.some(card => card.name === courseName),
+        `未打开课程「${courseName}」的讲次列表`, 25_000, /lessonDetail|课程详情/i,
+        context => /lessonDetail|课程详情/i.test(`${context.url ?? ''} ${context.title ?? ''}`));
+    } catch(error) {
+      if (!nativeRequest || error.webdriverError==='invalid session id') throw error;
+      const nodes=await nativeScreen();
+      if (!isLessonList(nodes,courseName) || !nodes.some(n=>n.type===labelType && [n.name,n.label].includes(courseName))) throw error;
+      locator.note?.('WDA 已核对指定课程标题及讲次列表，沿用原生控件');
+      return {native:true,courseDetail:true};
+    }
     return waitForLearningList(detail, true);
   }
 
@@ -555,14 +623,14 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     const entryOnly = mode === 'entry' || mode === 'native-entry';
     const canRecover = (mode === 'full' || entryOnly) && nativeRequest;
     if (mode === 'native-entry' && nativeRequest) {
-      const until = Date.now() + 6500;
+      const until = now() + 6500;
       do {
         if ((await videoProbe(picked.lesson)).actions.length) return { picked, route: 'native' };
         await delay(350);
-      } while (Date.now() < until);
+      } while (now() < until);
       locator.note?.('历史原生播放入口未就绪，切换 H5 核对第一题');
     }
-    const deadline = Date.now() + 42_000;
+    const deadline = now() + 42_000;
     const video = !entryOnly && canRecover && checkpoint('专属探索原生播放入口', {
       goal: 'play-lesson-video', videoProbe: () => videoProbe(picked.lesson),
     });
@@ -577,9 +645,9 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       console.log(`专属探索 WebView 读取未完成，独立核对 iPad 上的播放入口。${error.message}`);
     }
     setStage('核对专属探索题卡及入口', '对应讲次的题号和可用入口');
-    const start = Date.now();
+    const start = now();
     let state = arrived;
-    while (Date.now() < deadline) {
+    while (now() < deadline) {
       if (entryOnly) {
         const first = state?.optional?.[0];
         if (state?.optionalRoute && first?.key && Number.isInteger(first.video)) {
@@ -589,8 +657,8 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
           if (/第\s*\d+\s*题/.test(first.title)) assert.match(first.title, /第\s*1\s*题/);
           return { picked, state, route: 'web' };
         }
-        if (nativeRequest && (!arrived || Date.now() - start > 2000) && (await videoProbe(picked.lesson)).actions.length) return { picked, route: 'native' };
-        if (!arrived && Date.now() - start > 12_000) break;
+        if (nativeRequest && (!arrived || now() - start > 2000) && (await videoProbe(picked.lesson)).actions.length) return { picked, route: 'native' };
+        if (!arrived && now() - start > 12_000) break;
         await delay(350);
         if (arrived) state = await read(3200);
         continue;
@@ -603,7 +671,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
         directPlayback = true;
         return { picked, recovered: true, video };
       }
-      if (!arrived && (!video || Date.now() - start > 15_000)) break;
+      if (!arrived && (!video || now() - start > 15_000)) break;
       await delay(350);
       if (arrived) {
         try { state = await read(3200); }
@@ -634,7 +702,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       await clickAction(fresh.optional[0].video, Infinity, begin);
       await native();
     }
-    await waitFor(async () => playback(await (directPlayback ? nativeScreen() : screen())), '未进入原生播放器');
+    openingClock = await waitFor(async () => playback(await (directPlayback ? nativeScreen() : screen())), '未进入原生播放器');
   }
 
   async function videoProbe(lesson) {
@@ -710,10 +778,11 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
 
   async function optionalTopic(courseName, mode, videoTimeoutSeconds = 180) {
     directPlayback = false;
+    openingClock = undefined;
     const { state, recovered, video, picked } = await openHomework('optional', courseName, '', mode);
     if (recovered) {
       beginPage('专属探索视频', { timeout: (videoTimeoutSeconds + 25) * 1000, expected: '播放器时间控件' });
-      await waitFor(async () => playback(await nativeScreen()), '点击播放后未确认播放器时间控件。');
+      openingClock = await waitFor(async () => playback(await nativeScreen()), '点击播放后未确认播放器时间控件。');
       video.passed();
       return;
     }
@@ -884,7 +953,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       return { entry, courseCard };
     };
     const move = async fromTop => {
-      await scrollLearningPage(fromTop, Date.now() + learningRenderTimeoutMs);
+      await scrollLearningPage(fromTop, now() + learningRenderTimeoutMs);
       await delay(250);
     };
     const waitLearning = async () => {
@@ -892,7 +961,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       await readLearningUntil(previous, page => eligibleActions(page).entry || eligibleActions(page).courseCard ||
         page.learningEmpty || (!page.learningLoading && !page.learningInitialLoading && !page.learningPaging &&
           (!previous.learningBottom || page.learningFinished || page.courses.length !== previous.courses.length)),
-        Date.now() + learningRenderTimeoutMs);
+        now() + learningRenderTimeoutMs);
     };
 
     async function search() {
@@ -902,9 +971,9 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
       const page = state.courseDetail ? '课程详情' : '学习';
       if (lastPage !== page) {
         lastPage = page;
-        searchDeadline = Date.now() + 65_000;
+        searchDeadline = now() + 65_000;
       }
-      if (Date.now() >= searchDeadline) throw blocked(`「${page}」查找作业入口超时。`);
+      if (now() >= searchDeadline) throw blocked(`「${page}」查找作业入口超时。`);
       if (state.learningInitialLoading || state.learningLoading) {
         return { page, status: '卡片仍在渲染', actions: [action('wait-learning', '最多等待 5 秒，检查学习列表是否加载', waitLearning)] };
       }
@@ -1020,7 +1089,20 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     const ordered = clocks.sort((left, right) => left.x - right.x);
     const current = timerValue(ordered[0].label || ordered[0].name);
     const duration = timerValue(ordered.at(-1).label || ordered.at(-1).name);
-    if (duration > 0 && current <= duration) return { current, duration };
+    if (!(duration > 0 && current <= duration)) return;
+    const state={ current, duration };
+    // iOS truncates the last clock update. At completion it selects the play button
+    // but may leave the current-time label one second behind the duration.
+    if (duration-current===1 && current>0 && clocks.length===2) {
+      const [left,right]=ordered;
+      const pause=named(nodes,/^after[ ._]class[ ._]pause[ ._]button(?:\.png)?$/i);
+      const thumbs=nodes.filter(n=>n.type===buttonType && !n.enabled && !n.name && !n.label && n.width>0 && n.height>0 &&
+        Math.abs(n.y+n.height/2-(right.y+right.height/2))<=n.height/2 &&
+        Math.abs(n.x+n.width/2-right.x)<=Math.max(2,n.width*0.2));
+      if (pause.length===1 && pause[0].selected && pause[0].x<left.x && thumbs.length===1 &&
+          !nodes.some(n=>/播放失败|加载失败/.test(n.label || n.name) || /ActivityIndicator|Alert|Sheet/.test(n.type))) state.atTrackEnd=true;
+    }
+    return state;
   }
 
   async function revealPlayer(nodes) {
@@ -1033,19 +1115,36 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   async function playVideo({ early = false, timeoutSeconds }) {
     const playerScreen = directPlayback ? nativeScreen : screen;
     setStage(early ? '播放中点击「去拍照」' : '验证视频自然播完并停留在视频页');
-    const first = await waitFor(async () => playback(await playerScreen()), '没有读到原生讲解播放器的时间控件。');
+    const first = (!early && openingClock) || await waitFor(async () => playback(await playerScreen()), '没有读到原生讲解播放器的时间控件。');
+    openingClock=undefined;
+    if (!early) console.log('允许手动拖动进度条，松手后等待视频播完。');
     let progressed = false;
     let previous = first.current;
+    let previousTime = now();
+    const atEnd = state => state && (state.current===state.duration || state.atTrackEnd===true);
+    let hiddenSince;
+    let lastReveal = -Infinity;
     await waitFor(async () => {
       const nodes = await playerScreen();
       const state = playback(nodes);
       if (!state) {
         assert.equal(named(nodes, /^(拍照上传|去看讲解)$/).length, 0, '视频未保持在原播放器页面。');
+        // Allow a gesture or a transient control-bar animation to finish before tapping.
+        if (!early) {
+          hiddenSince ??= now();
+          if (now()-hiddenSince<550 || now()-lastReveal<3000 || nodes.some(n=>/Button|Cell|Alert|Sheet|Keyboard|TextField|WebView/.test(n.type))) return;
+          lastReveal=now();
+        }
         await revealPlayer(nodes);
         return;
       }
+      hiddenSince=undefined;
+      if (!early && state.current-previous > (now()-previousTime)/1000*2+3) {
+        locator.note?.(`检测到视频进度跳变 ${previous} → ${state.current} 秒，继续核对片尾`);
+      }
       progressed ||= state.current > previous;
       previous = state.current;
+      previousTime=now();
       if (early && progressed && state.current < state.duration) {
         const photo = named(nodes, playerPhoto).filter(tappable);
         if (photo.length === 1) {
@@ -1054,10 +1153,34 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
           return true;
         }
       }
-      if (!early && progressed && state.current === state.duration) {
+      if (!early && progressed && atEnd(state)) {
+        const sameEnd = next => next?.duration===state.duration && atEnd(next);
+
         await delay(1200);
-        const after = playback(await playerScreen());
-        assert.deepEqual(after, state, '视频到片尾后没有停留在原视频页。');
+        let after = playback(await playerScreen());
+        if (!after && locator.exception) {
+          const error=new assert.AssertionError({message:'视频到片尾后没有停留在原视频页。',actual:after,expected:state,operator:'deepStrictEqual'});
+          const check=async()=>{
+            after=playback(await playerScreen());
+            return Boolean(sameEnd(after));
+          };
+          const reveal=async()=>{
+            // The same player was just seen at its end. Never tap on a different screen or a dialog.
+            const fresh=await playerScreen();
+            if (playback(fresh)) return 'visible';
+            const app=fresh.find(n=>n.type==='XCUIElementTypeApplication');
+            const previousApp=nodes.find(n=>n.type==='XCUIElementTypeApplication');
+            if (!app || !previousApp || !(app.width>app.height && app.height>0) || app.width!==previousApp.width ||
+                app.height!==previousApp.height || app.name!==previousApp.name || fresh.some(n=>/Button|Cell|Alert|Sheet|Keyboard|TextField|WebView/.test(n.type))) return false;
+            await revealPlayer(fresh);
+            await delay(350);
+            return 'revealed';
+          };
+          if (!await locator.exception(error,{kind:'video-end',check,reveal})) throw error;
+        }
+        if (after?.duration===state.duration && state.atTrackEnd && !sameEnd(after)) return;
+        assert.ok(sameEnd(after), '视频到片尾后没有停留在原视频页。');
+        locator.note?.(`已复核片尾 ${after.current}/${after.duration} 秒${after.atTrackEnd?'，播放按钮已切换、滑块已到末端':''}，仍停留在原播放器`);
         return true;
       }
     }, early ? '没有在播放过程中找到可点击的「去拍照」。' : '未观察到视频自然到达片尾。',
