@@ -19,6 +19,7 @@ export async function enterCourse(app, route, fixture) {
       break;
     case 'sample': await course.openSampleList(); break;
     case 'short-list': await course.openShortCourseList(); break;
+    case 'current-list':
     case 'short-detail': break;
     default: throw Error('未知选课入口');
   }

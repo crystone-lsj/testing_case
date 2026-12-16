@@ -26,7 +26,7 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
     },'确认订单未正确回填所选地址');
   }
   async function createAddress(data) {
-    begin('新增地址','选择地区并保存测试收货信息');
+    begin('新增地址','选择地区并保存测试收货信息',{pageId:'address-form',intent:'write'});
     await tap('.address-page__add');
     await web.unique('.address-form-page__save:disabled');
     await tap('.address-form__region');
@@ -46,7 +46,9 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
       const input=await web.unique(css);
       await request('POST',`/element/${input[elementKey]}/value`,{text:value});
     }
-    await tap('.address-form-page__save:not(:disabled)');
+    const save=()=>tap('.address-form-page__save:not(:disabled)');
+    if(request.once)await request.once('save-address',save);
+    else await save();
     await wait(async()=>{
       const s=await read();
       return s.loaded && s.addressText.includes('海淀区') && s.addressText.endsWith(data.detail) && s.contact.includes(data.name) && s.contact.endsWith(data.phone.slice(-4));

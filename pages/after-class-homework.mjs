@@ -653,7 +653,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   }
 
   async function startExplanation(question, seconds) {
-    const begin = () => beginPage('专属探索视频', { timeout: (seconds + 25) * 1000, expected: '播放器时间控件' });
+    const begin = () => beginPage('专属探索视频', { pageId:'lesson-video',phase:'manual',timeout: (seconds + 25) * 1000, expected: '播放器时间控件' });
     if (question.route === 'native') {
       const probe = await videoProbe(question.picked.lesson);
       begin();
@@ -742,7 +742,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     openingClock = undefined;
     const { state, recovered, picked } = await openHomework('optional', courseName, '', mode);
     if (recovered) {
-      beginPage('专属探索视频', { timeout: (videoTimeoutSeconds + 25) * 1000, expected: '播放器时间控件' });
+      beginPage('专属探索视频', { pageId:'lesson-video',phase:'manual',timeout: (videoTimeoutSeconds + 25) * 1000, expected: '播放器时间控件' });
       openingClock = await waitFor(async () => playback(await nativeScreen()), '点击播放后未确认播放器时间控件。');
       return;
     }
@@ -753,7 +753,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     console.log(`专属探索 ${found.title}`);
     await clickAction(mode === 'direct' ? found.camera : found.video, Infinity, () => beginPage(
       mode === 'direct' ? '专属探索相机' : '专属探索视频',
-      { timeout: mode === 'direct' ? 75_000 : (mode === 'early' ? 50_000 : (videoTimeoutSeconds + 25) * 1000),
+      { pageId:mode==='direct'?'camera':'lesson-video',phase:'manual',timeout: mode === 'direct' ? 75_000 : (mode === 'early' ? 50_000 : (videoTimeoutSeconds + 25) * 1000),
         expected: mode === 'direct' ? '拍照界面和快门' : '视频播放器时间控件' }));
     await native();
     if (mode === 'direct') await waitCamera();
@@ -809,10 +809,11 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     await waitFor(async () => named(await screen(), confirmTitle, labelType).length, '巩固练习提交时没有二次确认。');
   }
 
+  const submitOnce=(key,button)=>request.once?request.once(key,()=>tap(button)):tap(button);
   async function confirmRequiredSubmission() {
     const submit = await waitButton('已拍全，直接提交', '二次确认未显示直接提交按钮。');
-    beginPage('巩固练习提交结果', { timeout: 185_000, expected: '返回原讲次，随拍未含题目时显示未提交' });
-    await tap(submit);
+    beginPage('巩固练习提交结果', { pageId:'submit-required',phase:'submission',intent:'write',timeout: 185_000, expected: '返回原讲次，随拍未含题目时显示未提交' });
+    await submitOnce('submit-required',submit);
   }
 
   async function submitRequired({ continueShooting = false } = {}) {
@@ -995,8 +996,8 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     assert.equal(badgeCount(nodes, button), 1, '专属探索提交前应保留一张照片。');
     assert.equal(named(nodes, '重拍').length, 1, '单张模式未显示「重拍」。');
     // In retake mode the same native shutter button becomes the submit checkmark.
-    beginPage('专属探索提交结果', { timeout: 185_000, expected: '同一讲次同一道题的判题结果' });
-    await tap(button);
+    beginPage('专属探索提交结果', { pageId:'submit-optional',phase:'submission',intent:'write',timeout: 185_000, expected: '同一讲次同一道题的判题结果' });
+    await submitOnce('submit-optional',button);
     await waitFor(async () => {
       const current = await screen();
       assert.equal(named(current, confirmTitle, labelType).length, 0, '专属探索提交不应出现二次确认。');

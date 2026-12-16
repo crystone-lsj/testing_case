@@ -24,18 +24,23 @@ export function paymentWeb(request,now=Date.now) {
     },`未找到可见的 ${selector} 页面`);
   }
   async function find(selector,exactText) {
-    return evaluate((css,expected)=>{
+    return evaluate((css,expected,viewport)=>{
       if(document.visibilityState==='hidden')return [];
-      return [...document.querySelectorAll(css)].filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden' &&
-        (expected===undefined || el.textContent.trim()===expected));
-    },selector,...(exactText===undefined?[]:[exactText]));
+      return [...document.querySelectorAll(css)].filter(el=>{
+        if(!el.getClientRects().length || getComputedStyle(el).visibility==='hidden' ||
+          (expected!=null && el.textContent.trim()!==expected))return false;
+        if(!viewport)return true;
+        const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+        return x>=0 && x<innerWidth && y>=0 && y<innerHeight && el.contains(document.elementFromPoint(x,y));
+      });
+    },selector,exactText??null,Boolean(request.searchable?.()));
   }
   async function unique(selector,exactText) {
     return wait(async()=>{
       const matches=await find(selector,exactText);
       assert.ok(matches.length<=1,`无法唯一定位 ${selector}`);
       return matches[0];
-    },`页面未找到 ${selector}`);
+    },`页面未找到 ${exactText??selector}`,18000,{target:{surface:'web',selector:selector.replaceAll(':not(:disabled)',''),text:exactText}});
   }
   return {wait,evaluate,open,find,native,unique,click,tap:async(css,label)=>click(await unique(css,label))};
 }

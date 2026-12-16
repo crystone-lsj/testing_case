@@ -18,5 +18,12 @@
     "topic": "课程列表",
     "destination": "45051a88fbf5bf8e4449adfb"
   },
-  "key": "107fb50e3c7ea538fe3d4b1a"
+  "key": "107fb50e3c7ea538fe3d4b1a",
+  "status": "NAVIGATION_VERIFIED",
+  "history": [
+    {
+      "status": "NAVIGATION_VERIFIED",
+      "at": "2026-12-16T08:04:04.572Z"
+    }
+  ]
 }

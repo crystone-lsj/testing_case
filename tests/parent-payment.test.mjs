@@ -77,14 +77,14 @@ test('missing optional address and plan do not block the coupon branch or order'
   await run();assert.equal(notes.length,3);
 });
 
-function checkoutHarness({agreement=false,back=order,external=wechat,paymentText=order.paymentText}={}) {
+function checkoutHarness({methods=fixtures.map(f=>({name:f.method})),paymentError=false,agreement=false,back=order,external=wechat,paymentText=order.paymentText}={}) {
   const clicks=[],frames=[external,appId];let phase='ready';let channel='';let clock=0;
   const request=async(method,path,body)=>{
     if (path==='/context')return;
     if (path==='/contexts') return ['NATIVE_APP','WEBVIEW_1'];
     if(path==='/execute/sync') {
       const {script,args}=body;
-      if(script.includes('function readCheckout'))return phase==='returned'?back:{...order,paymentText,method:channel,agreed:agreement,payEnabled:agreement};
+      if(script.includes('function readCheckout'))return phase==='returned'?back:{...order,methods,paymentError,paymentText,method:channel,agreed:agreement,payEnabled:agreement};
       if(script.includes('exactText') || script.includes('css,expected')) return [{[elementKey]:args[1]??'submit'}];
       if(script.includes('document.visibilityState'))return true;
     }
@@ -221,4 +221,23 @@ test('立即付款 is clicked once inside 学什么, followed by manual return a
   }
   assert.deepEqual(assertReceipt({...order,paymentText:'立即付款',totalText:'¥88.00'},group,8800),receipt);
   assert.throws(()=>assertReceipt({...order,paymentText:'立即付款',totalText:'¥0.00'},group));
+});
+
+test('single rendered payment method replaces preferred channel and validates the actual external app',async()=>{
+  for(const [preferred,actual] of [[fixtures[0],fixtures[1]],[fixtures[1],fixtures[0]]]){
+    const options={methods:[{name:actual.method}],external:actual.bundleId};
+    const {page,clicks}=checkoutHarness(options);
+    assert.deepEqual(await page.launchUnpaid({...preferred,enabled:fixtures},group),receipt);
+    assert.deepEqual(clicks,[actual.method,'我已阅读并同意','submit']);
+    const blocked=checkoutHarness(options);
+    await assert.rejects(blocked.page.launchUnpaid(preferred,group),{code:'IOS_TEST_BLOCKED'});
+    assert.deepEqual(blocked.clicks,[]);
+  }
+});
+test('zero-price and error states stop before any payment operation',async()=>{
+  for(const options of [{methods:[],paymentText:'确认报名'},{methods:[],paymentError:true}]){
+    const {page,clicks}=checkoutHarness(options);
+    await assert.rejects(page.launchUnpaid(fixtures[0],group),/报名|加载失败/);
+    assert.deepEqual(clicks,[]);
+  }
 });

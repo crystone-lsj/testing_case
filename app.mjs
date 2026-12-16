@@ -37,7 +37,7 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       if (elements.length === 1) return elements[0]['element-6066-11e4-a52e-4f735466cecf'];
       if (elements.length > 1) throw new Error(`Expected one ${label} control, found ${elements.length}`);
     };
-    return optional?search():wait(search,`Missing ${label} control`,8000);
+    return optional?search():wait(search,`Missing ${label} control`,8000,{target:{surface:'native',text:label}});
   }
   const command = (id, action, data = {}) => request('POST', `/element/${id}/${action}`, data);
   const tap = async (label, type, destination, pageOptions) => {

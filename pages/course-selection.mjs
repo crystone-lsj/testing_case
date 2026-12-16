@@ -32,7 +32,7 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
       const matches=await elements(selector);
       assert.ok(first || matches.length<=1,`${message}，匹配项不唯一`);
       return matches[0];
-    },message);
+    },message,18000,{target:{surface:'native',text:message}});
     await web.click(target);
   }
   async function openHome() {
@@ -223,14 +223,15 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
         return null;
       }
       setStage('点击添加选课单并核对购物车角标');
-      await web.click(before.action);
-      const result=await web.wait(async()=>{const s=await read();return (s.added||s.popup)&&s;},'未看到加购反馈');
+      if(request.once)await request.once('add-course',()=>web.click(before.action));
+      else await web.click(before.action);
+      const result=await web.wait(async()=>{const s=await read();return (s.added||s.popup)&&s;},'未看到加购反馈',18000,{assertion:true});
       if(result.popup&&!result.added){
         const option=await web.evaluate(()=>[...document.querySelectorAll('.purchase-type-popup button')].find(el=>el.textContent.trim().startsWith('购买剩余课次')));
         assert.ok(option,'未找到购买剩余课次选项');await web.click(option);
         await web.tap('.purchase-type-popup button','确认');
       }
-      await web.wait(async()=>{const s=await read();return s.name===before.name && s.added && s.count===before.count+1;},'加购后未显示已添加，或购物车角标未增加 1');
+      await web.wait(async()=>{const s=await read();return s.name===before.name && s.added && s.count===before.count+1;},'加购后未显示已添加，或购物车角标未增加 1',18000,{assertion:true});
       console.log(`购物车角标 ${before.count} → ${before.count+1}`);
       return before.name;
     } finally {await web.native();}

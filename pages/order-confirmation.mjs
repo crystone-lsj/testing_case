@@ -30,6 +30,10 @@ function readCheckout() {
     success:!!document.querySelector('.payment-success-page') || /支付成功|付款成功/.test(document.title),
     courses:[...root?.querySelectorAll('.order-course-card__title-row strong')??[]].map(text),
     paymentText:text(pay),totalText:text(root?.querySelector('.order-summary__total-money')),payEnabled:visible(pay)&&!pay.matches(':disabled,[aria-disabled="true"]'),
+    paymentLoading:root?.querySelector('.order-pay-methods')?.getAttribute('aria-busy')==='true',
+    paymentError:!!root?.querySelector('.order-pay-methods__error'),
+    methods:[...root?.querySelectorAll('button.order-pay-method')??[]].filter(visible)
+      .map(el=>({name:text(el.querySelector('strong')),disabled:el.matches(':disabled,[aria-disabled="true"]')})),
     method:text(root?.querySelector('.order-pay-method--active strong')),
     agreed:root?.querySelector('.order-confirm-page__agreement-input')?.checked??null,
     hasAddress:!!root?.querySelector('.order-confirm-page__address-card,.order-confirm-page__add-address'),
@@ -54,7 +58,7 @@ export async function waitForUnpaidReturn({active,wait,method,bundleId,timeoutSe
 export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=()=>{},setStage,note=console.log}) {
   const web=paymentWeb(request,now);
   const {wait,evaluate,tap}=web;
-  const begin=(title,expected)=>beginPage(title,{timeout:90000,expected});
+  const begin=(title,expected,options={})=>beginPage(title,{timeout:90000,expected,...options});
   const read=()=>evaluate(readCheckout);
   const openOrder=async()=>{
     await web.open(`${order} .order-confirm-page__pay`);
@@ -75,7 +79,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     }
   }
   async function manageAndSelect(name) {
-    begin('选课单管理与勾选','管理模式可切换、仅勾选本次课程');
+    begin('选课单管理与勾选','管理模式可切换、仅勾选本次课程',{pageId:'cart-selection',intent:'select'});
     const selector='.shopping-cart-page__manage-entry';
     const choices=()=>evaluate(()=>[...document.querySelectorAll('main.shopping-cart-page .lesson-row__check')].map(el=>({
       el,course:el.closest('.subject-card')?.querySelector('.subject-card__title-tags__name')?.textContent.trim(),
@@ -90,7 +94,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
       assert.ok(target>=0,'选课单内没有可管理的目标班级');
       const original=rows[target].selected;
       await web.click(rows[target].el);
-      await wait(async()=> (await choices())[target]?.selected===!original,'管理模式未切换班级选中状态');
+      await wait(async()=> (await choices())[target]?.selected===!original,'管理模式未切换班级选中状态',18000,{assertion:true});
       await tap(selector,'退出管理');
       await web.unique('.shopping-cart-page__checkout');
       const initial=await choices();
@@ -103,7 +107,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
         if(current[i].selected===(i===index))continue;
         assert.ok(current[i].enabled,'有无法取消的其他课段，停止结算');
         await web.click(current[i].el);
-        await wait(async()=> (await choices())[i]?.selected===(i===index),'课段勾选没有生效');
+        await wait(async()=> (await choices())[i]?.selected===(i===index),'课段勾选没有生效',18000,{assertion:true});
       }
       const selected=(await choices()).filter(r=>r.selected).map(r=>r.course);
       assert.deepEqual(selected,[initial[index].course],'结算前课程选择不一致');
@@ -111,42 +115,63 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     } finally {await web.native();}
   }
   const exerciseOptions=checkoutOptions({web,request,read,openOrder,begin,note});
-  async function launchUnpaid(fixture,courses) {
-    const {method,bundleId,timeoutSeconds,payableCents}=fixture;
-    begin('确认订单','切换支付方式、勾选协议并核对金额');
-    for(const name of [method==='微信支付'?'支付宝支付':'微信支付',method]) {
+  async function selectMethods(preferred,enabled) {
+    begin('确认订单','核对本单可用渠道，按实际展示选择',{pageId:'order-confirmation',intent:'select'});
+    const available=await wait(async()=>{
+      const state=await read();
+      if(!state.loaded || state.paymentLoading)return;
+      if(state.paymentError)throw Object.assign(Error('支付方式加载失败，未发起订单'),{code:'ERR_ASSERTION'});
+      if(/确认报名/.test(state.paymentText) || amount(state.paymentText)===0)
+        throw Object.assign(Error('当前为报名或零元订单，无法验证外部支付跳转'),{code:'IOS_TEST_BLOCKED'});
+      const names=state.methods.filter(m=>!m.disabled && ['微信支付','支付宝支付'].includes(m.name)).map(m=>m.name);
+      assert.equal(new Set(names).size,names.length,'支付渠道控件重复，无法唯一定位');
+      return names.length && names;
+    },'未找到可用的微信或支付宝渠道，未发起订单',15000,
+      {target:{surface:'web',selector:'button.order-pay-method',scope:'main.order-confirm-page',group:true}});
+    const allowed=available.filter(name=>!enabled || enabled.some(c=>c.method===name));
+    if(!allowed.length)throw Object.assign(Error('本单可用渠道未在本地启用，未发起订单'),{code:'IOS_TEST_BLOCKED'});
+    const selected=allowed.includes(preferred)?preferred:allowed[0];
+    note(`本单可用渠道 ${available.join('、')}，本次使用${selected}${available.length===1?'，跳过双渠道切换':''}`);
+    for(const name of [...available.filter(n=>n!==selected),selected]) {
       setStage(`选择${name}`);
       await tap('.order-pay-method:not(:disabled) strong',name);
-      await wait(async()=> (await read()).method===name,`未选中${name}`);
+      await wait(async()=> (await read()).method===name,`未选中${name}`,18000,{assertion:true});
     }
+    return selected;
+  }
+  async function launchUnpaid(fixture,courses) {
+    const method=await selectMethods(fixture.method,fixture.enabled??[fixture]);
+    const {bundleId,timeoutSeconds}=fixture.enabled?.find(c=>c.method===method)??fixture;
+    const {payableCents}=fixture;
     setStage('勾选服务协议，复核课程、应付金额和渠道');
     const current=await read();
     assert.notEqual(current.agreed,null,'确认订单缺少服务协议勾选框');
     if(!current.agreed)await tap('.order-confirm-page__agreement-text > span','我已阅读并同意');
     const ready=await wait(async()=>{
       const s=await read();return s.loaded && s.agreed && s.method===method && s.payEnabled && s;
-    },'协议、渠道或确认支付按钮状态不正确');
+    },'协议、渠道或确认支付按钮状态不正确',18000,{assertion:true});
     const receipt=assertReceipt(ready,courses,payableCents);
     const active=async()=> (await mobile('activeAppInfo'))?.bundleId;
-    beginPage(`学什么内发起订单 · ${method}`,{timeout:(timeoutSeconds+45)*1000,expected:'跳到指定渠道并由测试人员返回'});
+    beginPage(`学什么内发起订单 · ${method}`,{pageId:'payment-handoff',phase:'handoff',intent:'manual',timeout:(timeoutSeconds+45)*1000,expected:'跳到指定渠道并由测试人员返回'});
     const submit=await web.unique(`${order} .order-confirm-page__pay:not(:disabled)`);
     const final=await read();
     assertReceipt(final,courses,receipt.cents);
     assert.ok(final.agreed && final.method===method && final.payEnabled,'确认支付前状态已变化');
     try {
       setStage(`在学什么点击「${final.paymentText.match(/^(立即付款|立即支付|确认支付)/)[0]}」，等待跳转${method}`);
-      await web.click(submit);
+      if(request.once)await request.once('place-order',()=>web.click(submit));
+      else await web.click(submit);
       await web.native();
       await waitForUnpaidReturn({active,wait,method,bundleId,timeoutSeconds,setStage});
     } catch (error) {
       // A late external switch is possible even when the submit command timed out.
       throw Object.assign(Error(`支付跳转或人工返回未确认，停止本轮，禁止重复下单。${error.message}`),{code:'IOS_PAYMENT_HANDOFF'});
     }
-    begin('人工返回确认订单','核对原班级和应付金额');
+    begin('人工返回确认订单','核对原班级和应付金额',{pageId:'returned-order',phase:'assertion'});
     const returned=await openOrder();
     assertReceipt(returned,courses,receipt.cents);
     note(`已从${method}返回确认订单，班级和应付金额一致`);
     return receipt;
   }
-  return {withOrder,manageAndSelect,exerciseOptions,launchUnpaid};
+  return {withOrder,manageAndSelect,exerciseOptions,selectMethods,launchUnpaid};
 }
