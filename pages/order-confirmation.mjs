@@ -115,9 +115,9 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     } finally {await web.native();}
   }
   const exerciseOptions=checkoutOptions({web,request,read,openOrder,begin,note});
-  async function selectMethods(preferred,enabled) {
+  async function inspectChannels() {
     begin('确认订单','核对本单可用渠道，按实际展示选择',{pageId:'order-confirmation',intent:'select'});
-    const available=await wait(async()=>{
+    return wait(async()=>{
       const state=await read();
       if(!state.loaded || state.paymentLoading)return;
       if(state.paymentError)throw Object.assign(Error('支付方式加载失败，未发起订单'),{code:'ERR_ASSERTION'});
@@ -128,6 +128,9 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
       return names.length && names;
     },'未找到可用的微信或支付宝渠道，未发起订单',15000,
       {target:{surface:'web',selector:'button.order-pay-method',scope:'main.order-confirm-page',group:true}});
+  }
+  async function selectMethods(preferred,enabled) {
+    const available=await inspectChannels();
     const allowed=available.filter(name=>!enabled || enabled.some(c=>c.method===name));
     if(!allowed.length)throw Object.assign(Error('本单可用渠道未在本地启用，未发起订单'),{code:'IOS_TEST_BLOCKED'});
     const selected=allowed.includes(preferred)?preferred:allowed[0];
@@ -173,5 +176,5 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     note(`已从${method}返回确认订单，班级和应付金额一致`);
     return receipt;
   }
-  return {withOrder,manageAndSelect,exerciseOptions,selectMethods,launchUnpaid};
+  return {withOrder,manageAndSelect,exerciseOptions,inspectChannels,selectMethods,launchUnpaid};
 }
