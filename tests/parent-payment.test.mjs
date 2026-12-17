@@ -51,7 +51,9 @@ test('an old order, a different price or a pay button on a different course cann
   assert.deepEqual(empty,[]);assert.ok(hasNewUnpaid(empty,old,receipt));assert.ok(!hasNewUnpaid(old,old,receipt));
   assert.ok(!hasNewUnpaid(empty,pending('春季数学','应付款：¥99','立即支付','语文','应付款：¥88','立即支付'),receipt));
   assert.equal(pending('春季数学','实付款：¥88','支付成功'),undefined);
-  assert.equal(pending('春季数学','应付款：¥88'),undefined);
+  const unavailable=pending('春季数学','应付款：¥88');
+  assert.equal(unavailable.length,1);assert.equal(unavailable[0].payable,false);
+  assert.ok(!hasNewUnpaid(empty,unavailable,receipt));
 });
 const order={loaded:true,courses:group,paymentText:'立即支付 ¥88.00'};
 test('reject paid, zero-price, unrelated course, amount mismatch and certification flows',()=>{

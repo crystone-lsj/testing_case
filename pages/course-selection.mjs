@@ -281,6 +281,7 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
         return null;
       }
       setStage('点击添加选课单并核对购物车角标');
+      request.captureSnapshot?.('cart-before',{count:before.count});
       if(request.once)await request.once('add-course',()=>web.click(before.action),{verify:true,object:before.code});
       else await web.click(before.action);
       const added=s=>s.name===before.name && s.code===before.code && s.added && s.count===before.count+1;
@@ -313,6 +314,7 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
         result=await feedback(true,true);
       }
       if(result.dialog || !added(result))throw feedbackError('提示处理后未能确认加购，禁止重复操作');
+      request.captureSnapshot?.('cart-after',{count:before.count+1});
       request.resolveWrite?.('add-course','confirmed',before.code);
       await request.feedbackPassed?.('add-course');
       console.log(`购物车角标 ${before.count} → ${before.count+1}`);

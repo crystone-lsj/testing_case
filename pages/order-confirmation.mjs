@@ -164,6 +164,8 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     assert.ok(final.agreed && final.method===method && final.payEnabled,'确认支付前状态已变化');
     try {
       setStage(`在学什么点击「${final.paymentText.match(/^(立即付款|立即支付|确认支付)/)[0]}」，等待跳转${method}`);
+      request.captureSnapshot?.('checkout',{channel:method,cents:receipt.cents,count:courses.length});
+      if(request.createdOrder)receipt.submittedAt=Date.now();
       if(request.once)await request.once('place-order',()=>web.click(submit),{verify:true});
       else await web.click(submit);
       await web.native();
@@ -175,6 +177,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     begin('人工返回确认订单','核对原班级和应付金额',{pageId:'returned-order',phase:'assertion'});
     const returned=await openOrder();
     assertReceipt(returned,courses,receipt.cents);
+    request.captureSnapshot?.('returned-order',{channel:method,cents:receipt.cents,count:courses.length});
     note(`已从${method}返回确认订单，班级和应付金额一致`);
     return receipt;
   }

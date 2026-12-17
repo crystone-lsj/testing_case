@@ -1,32 +1,23 @@
-import {inspectOrders,orderPage,compareOrders} from './order-evidence.mjs';
+import {setTimeout as delay} from 'node:timers/promises';
+import {orderViewport,orderCheck} from '../verification/parent-payment.mjs';
+import {inspectOrders,orderPage,compareOrders,nativeOrderLines,visualOrders} from './order-evidence.mjs';
 import assert from 'node:assert/strict';
-import { amount } from './order-confirmation.mjs';
 import { cleanCourse, paymentWeb } from './payment-web.mjs';
 
 const bundleId='com.student.learnwhat';
 // The native order table puts course rows before the amount/action row of EACH order.
 // Never combine a class from one order with an amount or button from a different one.
-export function pendingRows(tree) {
-  const labels=[...tree.matchAll(/<XCUIElementType(?:StaticText|Button)\b[^>]*>/g)]
-    .map(([tag])=>tag).filter(tag=>tag.includes('visible="true"'))
-    .map(tag=>(tag.match(/\blabel="([^"]+)"/)??tag.match(/\bname="([^"]+)"/))?.[1]?.replace(/&amp;/g,'&').replace(/\s+/g,'')).filter(Boolean);
+export function pendingRows(tree,orderKey) {
+  const lines=nativeOrderLines(tree);
+  const labels=lines.map(line=>line.label.replace(/\s+/g,''));
   if (!labels.includes('我的订单') || !labels.some(l=>['待付款','待支付'].includes(l)))return;
-  const rows=[];let content=[],price;
-  for(const label of labels){
-    if(/应付款|应付金额/.test(label)) {price=amount(label);continue;}
-    if(price===null && amount(label)!==null){price=amount(label);continue;}
-    if(['立即付款','立即支付','去支付','继续支付'].includes(label)) {
-      if(price>0)rows.push({labels:content,cents:price});
-      content=[];price=undefined;continue;
-    }
-    if(price===undefined)content.push(label);
-  }
+  const rows=visualOrders(lines,{plainTitles:true,orderKey});
   if(rows.length)return rows;
   if(labels.some(l=>/暂无待付|暂无待支付|还没有待付|还没有待支付/.test(l)))return [];
 }
 export function hasNewUnpaid(before,after,receipt) {
   const matches=rows=>rows.filter(row=>row.cents===receipt.cents && receipt.courses.every(name=>row.labels.some(l=>cleanCourse(l)===cleanCourse(name)))).length;
-  return matches(after)>matches(before);
+  return matches(after.filter(row=>row.payable!==false))>matches(before);
 }
 // Some native empty-state text is absent from the accessibility snapshot.
 // Only accept the exact pending status, never another tab's empty message.
@@ -53,7 +44,7 @@ export function createPendingPayment({request,mobile,now,openMyTab,find,command,
     beginPage(beforeOrder?'下单前 · 记录待付款订单':'返回后 · 核对新增待付款订单',{
       pageId:'pending-orders',stepId:beforeOrder?'pending-orders-before':'pending-orders-after',
       phase:beforeOrder?'precondition':'assertion',intent:'observe',
-      expectedState:beforeOrder?'list-or-empty':'new-unpaid',timeout:65000,expected:'待付款列表或空状态',
+      expectedState:beforeOrder?'list-or-empty':'new-unpaid',timeout:155000,expected:'待付款列表或空状态',
     });
     const entry=await find('待付款',undefined,true)??await find('待支付');
     await command(entry,'click');
@@ -63,7 +54,8 @@ export function createPendingPayment({request,mobile,now,openMyTab,find,command,
       const tree=await source();
       const layers={
         native:()=>{
-          const rows=pendingRows(tree);
+          if(request.scanList && !orderPage(tree))return;
+          const rows=pendingRows(tree,request.orderKey);
           if(rows!==undefined)return {status:'MATCHED',value:rows,state:rows.length?'list':'empty'};
         },
         ocr:async()=>{
@@ -91,10 +83,76 @@ export function createPendingPayment({request,mobile,now,openMyTab,find,command,
     await wait(async()=> (await mobile('activeAppInfo')).bundleId===bundleId,'未回到学什么');
     await openMyTab();
   }
+  const scan=(stopWhen,rewind=false)=>request.scanList({
+    allowedPage:orderPage,extract:frame=>orderViewport(frame,request.orderKey),stopWhen,rewind,
+  });
+  async function verifySnapshots(previous,receipt,firstRows){
+    const before=Array.isArray(previous)?{rows:previous,complete:previous.length===0}:previous;
+    let latest,after,created;
+    const session=request.verificationSession({
+      strategies:{'find-new-order':async()=>{
+        // Reuse the observation made when entering the page. A positive match
+        // on this screen needs neither a second read nor a scroll to either end.
+        let rows=firstRows;
+        firstRows=undefined;
+        const retry=rows===undefined;
+        if(retry){
+          const tree=await request('GET','/source',null,12000);
+          if(orderPage(tree))rows=pendingRows(tree,request.orderKey);
+        }
+        const found=items=>orderCheck(before,{rows:items,complete:false},receipt,undefined,created).status==='PASS';
+        if(rows && !rows.length){
+          after={rows,complete:true,reason:'empty',moves:0,views:1};
+        }else{
+          // Only consult transaction evidence when it can disambiguate a card.
+          if(!created && (!before.complete || rows?.some(row=>row.identity)))
+            created=await request.createdOrder?.(receipt.submittedAt);
+          after=rows && found(rows)?{rows,complete:false,reason:'target-found',moves:0,views:1}:await scan(found,retry);
+          if(!created && after.rows.some(row=>row.identity))created=await request.createdOrder?.(receipt.submittedAt);
+        }
+        request.captureSnapshot?.('orders-after',{...after,count:after.rows.length});
+        return {after,created};
+      }},
+      verify:(current,prior)=>orderCheck(before,current.after,receipt,prior,current.created),
+    });
+    async function recheck(){
+      latest=await session.run('find-new-order');
+      note(`订单匹配 ${latest.beforeMatches} → ${latest.afterMatches}，${latest.status} · ${latest.reason}`);
+      return latest;
+    }
+    await recheck();
+    if(latest.status==='PASS')return;
+    await delay(1000);
+    await recheck();
+    if(latest.status==='PASS')return;
+    const matched=await request.reviewAssertion?.({allowedPage:orderPage,recheck,
+      sourceHints:[['ios','GSNewOrderPayStateTableViewCell.m 应付款'],['ios','GSNewCourseOrderDetailView.m Items.count'],
+        ['ios','GSCourseOrderViewController.m TotalPageCount'],['h5','ShortClassName'],['cases','function orderMarks']],
+      assess:frame=>{
+        const result=inspectOrders({...frame,previous:before.rows,receipt,baselineComplete:before.complete});
+        const visible={rows:pendingRows(frame.tree,request.orderKey)??[],complete:false};
+        const check=orderCheck(before,visible,receipt,undefined,created);
+        const conflict=/^(identity-|order-fields-)/.test(latest.reason) || /^(identity-|order-fields-)/.test(check.reason);
+        return {summary:{...result.summary,original:compareOrders(after.rows,receipt),check:latest},
+          proof:!conflict && (check.status==='PASS' || before.complete && result.proof)};
+      },
+    });
+    if(matched){note('断言复核通过：重新采集后已核实新增同课程、同金额的待付款订单');return;}
+    const failed=latest.status==='FAIL';
+    if(latest.reason==='order-fields-mismatch')assert.fail('本次订单编号匹配，但课程或应付金额与确认订单不符');
+    throw Object.assign(Error(failed?'完整复查后待付款列表未新增同课程、同金额且可继续支付的订单':
+      `待付款订单证据不足，无法证明新增（${latest.reason}）`),{code:failed?'ERR_ASSERTION':'EVIDENCE_INCOMPLETE'});
+  }
   return {
     async snapshot({enterCourseList=false}={}) {
       const rows=await open(true,!enterCourseList);
-      note(`下单前已记录 ${rows.length} 笔可见待付款订单`);
+      let baseline=rows;
+      if(rows.length && !enterCourseList && request.scanList && request.verificationSession){
+        baseline=await scan();
+        if(!baseline.complete)baseline=await scan();
+        note(`下单前订单快照 ${baseline.rows.length} 笔，${baseline.complete?'完整':'不完整 · '+baseline.reason}`);
+      }else note(`下单前已记录 ${rows.length} 笔可见待付款订单`);
+      request.captureSnapshot?.('orders-before',Array.isArray(baseline)?{count:baseline.length,complete:baseline.length===0}:{...baseline,count:baseline.rows.length});
       if(enterCourseList && rows.length===0){
         const courseEntry=await find('去选课','XCUIElementTypeButton');
         beginPage('待付款空态去选课',{pageId:'pending-empty-course-entry',intent:'navigate',timeout:30000,expected:'课程列表'});
@@ -104,10 +162,17 @@ export function createPendingPayment({request,mobile,now,openMyTab,find,command,
       try {await returnHome();}
       catch(error){throw Object.assign(Error('记录订单后未能恢复首页',{cause:error}),{code:'RESTORE_FAILED'});}
       if(enterCourseList)throw Object.assign(Error('当前已有待付款订单，空态入口用例跳过'),{code:'IOS_OPTIONAL_ABSENT'});
-      return rows;
+      return baseline;
     },
     async verifyNew(previous,receipt) {
       await returnHome();
+      if(request.scanList && request.verificationSession){
+        const firstRows=await open();
+        await verifySnapshots(previous,receipt,firstRows);
+        request.resolveWrite?.('place-order','confirmed');
+        return;
+      }
+      // Compatibility for standalone pages and runners before the scan API.
       let rows;
       try {
         rows=await open();

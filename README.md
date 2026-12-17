@@ -13,7 +13,15 @@
 
 ## 从需求生成用例与脚本
 
-在 Codex 打开本仓库，使用 `$prd-figma-ios-tests`，提供 PRD 链接和 Figma 对应 Frame。技能会整理测试要点、生成用例，并为证据和定位已确认的场景接入现有真机套件。也可以提供本地 PRD 和设计截图。流程和用例模板在 [技能目录](.agents/skills/prd-figma-ios-tests/SKILL.md)。
+在 Codex 打开本用例仓库，调用 `$prd-figma-ios-tests`。每次生成或更新时，技能都会重新检索本地 iOS 和 H5 工作区，结合飞书 PRD 与 Figma Frame 或本地资料，产出测试计划和 Appium 脚本。[技能说明及模板](.agents/skills/prd-figma-ios-tests/SKILL.md) 提供命令行用法。
+
+```text
+$prd-figma-ios-tests 把 iOS 目录 /path/to/ios 和 H5 目录 /path/to/h5 保存为默认源码路径。
+$prd-figma-ios-tests 根据这次的 PRD 和 Figma 更新课后作业用例和脚本，沿用默认源码路径。
+$prd-figma-ios-tests 本次 H5 使用 /path/to/another-h5，结合附件新增回归用例和脚本。
+```
+
+默认路径与「配置测试资料.command」共用，已有配置可直接使用。临时路径只影响本次生成。用例仓库与运行器分开存放时，另提供测试工具目录。源码目录应指向已检出的本地工程。
 
 本轮需求的规则、手测步骤、脚本范围和运行前置条件见 [家长端缴费回归](requirements/parent-payment/test-plan.md)。
 
