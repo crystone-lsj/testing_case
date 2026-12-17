@@ -9,7 +9,7 @@ export function unpaidCase([id,title,kind],index) {
     prepare:()=>loadUnpaidFixture(id,channel),
     agentTools:app=>paymentTools(app,{kind},undefined,true),
     async run(app,fixture) {
-      const previous=await app.pendingPayment.snapshot();
+      const previous=await app.pendingPayment.snapshot({enterCourseList:kind==='pending-empty'});
       await finishUnpaid(app,fixture,previous,{kind});
     },
   };
@@ -19,7 +19,7 @@ function paymentTools(app,route,previous,agent=false) {
   let name,courses,receipt;
   const order=app.orderConfirmation;
   return [
-    ...(previous===undefined?[{action:'snapshot-unpaid',expect:'pending-orders-before',run:async()=>{previous=await app.pendingPayment.snapshot();},
+    ...(previous===undefined?[{action:'snapshot-unpaid',expect:'pending-orders-before',run:async()=>{previous=await app.pendingPayment.snapshot({enterCourseList:route.kind==='pending-empty'});},
       summarize:()=>previous.length?'existing-orders':'empty-orders'}]:[]),
     {action:`select-${route.kind}`,expect:'course-in-cart',run:async fixture=>{name=await enterCourse(app,route,fixture);}},
     {action:'manage-cart',expect:'only-target-selected',run:async()=>{courses=await order.manageAndSelect(name);}},

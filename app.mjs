@@ -1,3 +1,4 @@
+import {passwordLogin} from './pages/password-login.mjs';
 import { poll } from './pages/poll.mjs';
 import { createPendingPayment } from './pages/pending-payment.mjs';
 import { dismissCaptureWarning, handleSystemPermission } from './pages/system-permissions.mjs';
@@ -7,7 +8,7 @@ import { createOrderConfirmation } from './pages/order-confirmation.mjs';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export function createApp({ now=Date.now, locator, firstStudent = false, request, mobile, nativeRequest, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
+export function createApp({ now=Date.now, locator, firstStudent = false, preferFirstStudent = false, request, mobile, nativeRequest, phone, password, readScreenText, setStage, beginPage = () => {}, observePage = () => {} }) {
   const button = 'XCUIElementTypeButton';
   const page = () => request('GET', `/source`, null, 30_000);
   const hasLoginForm = tree => /(?:name|label)="(?:验证码登录|密码登录)"/.test(tree)
@@ -26,7 +27,7 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       const tree=await page();
       if(allowPermissions && await dismissCaptureWarning(tree,request))return;
       return predicate(tree) && tree;
-    },message,18000);
+    },message,18000,{waitForTransition:allowPermissions});
   }
   async function find(label,type,optional=false,requireHittable=false) {
     const value = `visible == 1 AND ${requireHittable ? 'hittable == 1 AND ' : ''}${type ? `type == "${type}" AND ` : ''}(label == "${label}" OR name == "${label}" OR value == "${label}")`;
@@ -45,11 +46,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     if (destination) beginPage(destination, pageOptions);
     return command(id, 'click');
   };
-  async function fill(id, value) {
-    await command(id, 'click');
-    await command(id, 'clear');
-    await command(id, 'value', { text: value });
-  }
   const hasSchoolEntry = tree => /学校(?:及|和)?班级信息|学校信息/.test(tree) && /请完善|去完善|完善信息/.test(tree);
   const isPastLogin = tree => hasStudentPicker(tree) || hasSchoolEntry(tree) || hasOrders(tree)
     || (!hasLoginForm(tree) && hasVisibleMyTab(tree));
@@ -116,8 +112,9 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       const [target] = candidates;
       await mobile('tap', { x: metric(target, 'x') + metric(target, 'width') / 2, y: midY(target) }, 30_000);
     }
-    await waitForPage(next => !hasGradeSheet(next), '点击收起后，「设置年级」仍然可见。');
+    const closed=await waitForPage(next => !hasGradeSheet(next), '点击收起后，「设置年级」仍然可见。');
     console.log('已收起「设置年级」，保留当前年级');
+    return closed;
   }
 
   const readStartupAlert = () => handleSystemPermission({ request, mobile, setStage });
@@ -129,9 +126,10 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     let initialPage;
     let lastLaunchPage = '';
     let acceptedPrivacy = false;
-    let readySamples = 0;
+    let readySamples = 0, nextTree=initialTree;
     for (let attempt = 0; attempt < 24; attempt++) {
-      const tree = (attempt === 0 && initialTree) || await page();
+      const tree = nextTree || await page();
+      nextTree=undefined;
       lastLaunchPage = tree;
       if (await dismissCaptureWarning(tree, request)) {
         readySamples = 0;
@@ -162,12 +160,12 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       }
       if (!privacyBlocksApp && !alert && hasGradeSheet(tree)) {
         setStage('收起默认年级弹窗');
-        await closeGradeSheet(tree);
+        nextTree=await closeGradeSheet(tree);
         readySamples = 0;
         continue;
       }
       readySamples = !privacyBlocksApp && !alert && isAppReady(tree) ? readySamples + 1 : 0;
-      if (readySamples >= 2) {
+      if (readySamples >= 2 || readySamples && (!acceptedPrivacy || hasLoginForm(tree) || hasStudentPicker(tree))) {
         initialPage = tree;
         break;
       }
@@ -183,7 +181,8 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
   }
 
   async function selectStudent() {
-    setStage(firstStudent ? '选择第一位学员' : '随机选择测试学员');
+    const chooseFirst=firstStudent || preferFirstStudent;
+    setStage(chooseFirst ? '选择第一位学员' : '随机选择测试学员');
     if (await find('确认绑定', button, true)) throw new Error('The app requires an order binding before opening the order list');
     const labels = await request('POST', `/elements`, {
       using: 'xpath',
@@ -200,34 +199,21 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
     const fullWidth = Math.max(...cards.map(card => card.width));
     const studentCards = cards.filter(card => card.width === fullWidth);
     studentCards.sort((a, b) => a.y - b.y || a.x - b.x);
-    const choice = firstStudent ? 0 : randomInt(studentCards.length);
-    console.log(`${firstStudent ? '固定' : '随机'}选择第 ${choice + 1} 张可见学员卡片，共 ${studentCards.length} 张`);
+    const choice = chooseFirst ? 0 : randomInt(studentCards.length);
+    console.log(`${chooseFirst ? '固定' : '随机'}选择第 ${choice + 1} 张可见学员卡片，共 ${studentCards.length} 张`);
     beginPage('选定学员后的首页', { expected: '已进入所选学员的首页' });
     await command(studentCards[choice].id, 'click');
-    await waitForPage(tree => !hasStudentPicker(tree) && (hasSchoolEntry(tree) || hasOrders(tree) || hasVisibleMyTab(tree) || hasGradeSheet(tree)), 'Selecting the test student did not return to the app', { allowPermissions: true });
+    return waitForPage(tree => !hasStudentPicker(tree) && (hasSchoolEntry(tree) || hasOrders(tree) || hasVisibleMyTab(tree) || hasGradeSheet(tree)), 'Selecting the test student did not return to the app', { allowPermissions: true });
   }
 
-  async function loginWithPassword() {
-    if (!phone || !password) throw new Error('未登录，请先配置用例对应的测试账号和密码。');
-    setStage('Enter the test account in the password login form');
-    console.log('进入登录页，使用测试账号进行密码登录');
-    await readStartupAlert();
-    let passwordField = await find('请输入密码', 'XCUIElementTypeSecureTextField', true);
-    if (!passwordField) {
-      await readStartupAlert();
-      await tap('密码登录', button);
-      passwordField = await find('请输入密码', 'XCUIElementTypeSecureTextField');
-    }
-    const phoneField = await find('请输入手机号', 'XCUIElementTypeTextField', true)
-      ?? await find('请输入手机号');
-    await fill(phoneField, phone);
-    await fill(passwordField, password);
-    await tap('登录', button, '处理登录结果', { timeout: 90_000, expected: '学员列表或已登录首页' });
-
+  async function loginWithPassword(tree) {
+    await passwordLogin({tree,phone,password,request,find,beginPage,setStage,now,note,readStartupAlert,
+      review:locator?.reviewLogin,authorize:locator?.startupDecision});
     setStage('Wait for password login to finish');
     let afterLogin = await waitForPage(tree => hasConsentPrompt(tree) || isPastLogin(tree) || hasGradeSheet(tree), 'Password login did not reach the student picker or main app', { allowPermissions: true });
     if (hasConsentPrompt(afterLogin)) {
-      await tap('同意并打开', button);
+      beginPage('处理登录协议',{pageId:'login-consent',phase:'startup',timeout:30000});
+      await tap('同意并打开', button, '核对协议后的登录结果',{timeout:90000,phase:'startup'});
       afterLogin = await waitForPage(tree => !hasConsentPrompt(tree) && (isPastLogin(tree) || hasGradeSheet(tree)), 'Password login did not reach the student picker or main app', { allowPermissions: true });
     }
     return afterLogin;
@@ -260,7 +246,7 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
           locator?.note?.('退出登录响应超时，已复核登录页，继续选择第一位学员');
         }
       }
-      const guest = hasLoginForm(tree) ? null : await find('点击登录', undefined, true);
+      const guest = hasLoginForm(tree) || (!visibleNodes(tree,'点击登录').length && visibleNodes(tree,'我的订单').length) ? null : await find('点击登录', undefined, true);
       if (!guest && !hasLoginForm(tree)) {
         if (visibleNodes(tree, '点击登录').length) throw new Error('「点击登录」仍然可见，但无法定位。');
         console.log('已登录，继续运行用例');
@@ -269,16 +255,16 @@ export function createApp({ now=Date.now, locator, firstStudent = false, request
       if (guest) {
         setStage('打开登录页');
         // The profile label is inside a view that handles taps with a gesture recognizer.
-        beginPage('登录页', { expected: '验证码或密码登录表单' });
+        beginPage('登录页', { timeout:30000,phase:'startup',pageId:'login-entry',expected: '验证码或密码登录表单' });
         await command(guest, 'click');
         tree = await waitForPage(hasLoginForm, '点击「点击登录」后未进入登录页。', { allowPermissions: true });
       }
     }
-    if (hasLoginForm(tree)) tree = await loginWithPassword();
-    if (hasStudentPicker(tree)) await selectStudent();
-    await waitForAppReady();
+    if (hasLoginForm(tree)) tree = await loginWithPassword(tree);
+    if (hasStudentPicker(tree)) tree=await selectStudent();
+    tree=await waitForAppReady({initialTree:tree});
     setStage('核对登录结果');
-    await openMyTab();
+    await openMyTab(tree);
     if (await find('点击登录', undefined, true)) throw new Error('登录后「我的」页仍显示「点击登录」。');
     console.log('已确认登录，继续运行用例');
   }

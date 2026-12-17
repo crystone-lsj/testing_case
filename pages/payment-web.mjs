@@ -21,7 +21,7 @@ export function paymentWeb(request,now=Date.now) {
         }
         await native();
       }
-    },`未找到可见的 ${selector} 页面`);
+    },`未找到可见的 ${selector} 页面`,18000,{waitForTransition:true});
   }
   async function find(selector,exactText) {
     return evaluate((css,expected,viewport)=>{

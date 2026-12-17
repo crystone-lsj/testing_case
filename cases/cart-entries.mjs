@@ -5,6 +5,7 @@ export const cartEntries = [
   ['home-course-sample','首页课程入口抽测（金刚位或学期卡片）','sample'],
   ['short-course-list-from-home','短期班查看全部','short-list'],
   ['short-course-detail-from-home','短期班直达详情','short-detail'],
+  ['pending-empty-to-checkout','待付款空态去选课','pending-empty'],
 ];
 
 export async function enterCourse(app, route, fixture) {
@@ -19,6 +20,7 @@ export async function enterCourse(app, route, fixture) {
       break;
     case 'sample': await course.openSampleList(); break;
     case 'short-list': await course.openShortCourseList(); break;
+    case 'pending-empty': await course.waitForList(); break;
     case 'current-list':
     case 'short-detail': break;
     default: throw Error('未知选课入口');

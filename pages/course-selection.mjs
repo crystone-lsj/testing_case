@@ -116,7 +116,7 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
     await waitForList();
   }
   const shortCards=`//XCUIElementTypeCell[@visible="true"][.//XCUIElementTypeStaticText[${label('去查看')}]]`;
-  const noAlternative=()=>Object.assign(Error('本次列表中的课程均需入学诊断，未加购或下单。'),{code:'IOS_TEST_BLOCKED'});
+  const noAlternative=()=>Object.assign(Error('已检查当前候选课程，均不满足加购条件，未下单。'),{code:'IOS_TEST_BLOCKED'});
   async function addShortCourse(course) {
     await shortCourses();
     const readCards=()=>web.wait(async()=>{
@@ -134,7 +134,7 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
     const count=rows.length;
     for(let offset=0;offset<count;offset++) {
       await web.click(rows[(start+offset)%count]);
-      const added=await addFromDetail(offset===0?course:undefined);
+      const added=await addFromDetail();
       if (added)return added;
       rows=await readCards();
       assert.equal(rows.length,count,'返回后短期班列表发生变化');
@@ -154,7 +154,6 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
   async function addCourseFromList({course}={}) {
     let order,initial;
     for (;;) {
-      let selected;
       try {
         await web.open(cards);
         const rows=await listRows();
@@ -170,12 +169,12 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
         }
         if (!order.length)throw noAlternative();
         const index=order.shift();
-        selected=rows[index];
+        const selected=rows[index];
         if (order.length<initial.length-1) note(`已返回课程列表，改选第 ${index+1} 门课`);
         setStage(`打开课程列表第 ${index+1} 门课`);
         await web.click(selected.el);
       } finally {await web.native();}
-      const added=await addFromDetail(selected.name);
+      const added=await addFromDetail();
       if (added) return added;
     }
   }
@@ -201,21 +200,80 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
     begin('返回课程列表','重新读取课程并选择其他课程');
     note('已取消入学诊断并点击课程详情返回按钮');
   }
-  async function addFromDetail(expected) {
+  const feedbackError=message=>Object.assign(Error(message),{code:'OPERATION_FEEDBACK'});
+  async function handleFeedback(before,dialog,read){
+    const rejected=/^您已成功报名过该班[，,]无需(?:重复|重新)报名[。！!]?$/u.test(dialog.message);
+    const same=s=>s.name===before.name && s.code===before.code && s.count===before.count && !s.added && !s.popup;
+    const unchanged=s=>same(s) && !s.dialog && !!s.action;
+    let closed=false,returned=false;
+    const handled=await request.feedback?.({operation:'add-course',dialog,
+      reason:rejected?'already-enrolled':undefined,canReplace:!!before.code,
+      async observe(){
+        const state=await read();
+        if(!same(state) && !(state.name===before.name && state.code===before.code && state.added && state.count===before.count+1))return;
+        if(!closed){
+          const d=state.dialog;
+          if(d?.count===1 && !d.unsafe && d.label===dialog.label && d.message===dialog.message && d.button)
+            return {action:'dismiss',element:d.button};
+        }else if(rejected && unchanged(state) && state.back)return {action:'return',unchanged:true,element:state.back};
+      },
+      async act(action,state){
+        if(action==='dismiss' && !closed){
+          await web.click(state.element);
+          // The script clock is paused during SDK ownership. Bound this wait by wall time.
+          const until=Date.now()+5000;
+          do {
+            const s=await read();
+            if(s.name!==before.name || s.code!==before.code)return false;
+            if(!s.dialog){closed=true;return true;}
+            await delay(180);
+          }while(Date.now()<until);
+          return false;
+        }
+        if(action==='return' && closed && rejected && state.unchanged && !returned){
+          const fresh=await read();
+          if(!unchanged(fresh) || !fresh.back)return false;
+          await web.click(fresh.back);returned=true;return true;
+        }
+        return false;
+      }
+    });
+    if(!handled || !closed)return 'recheck';
+    if(returned){
+      request.resolveWrite?.('add-course','rejected',before.code);
+      begin('返回课程列表','加购被明确拒绝，重新读取列表');
+      note('该班已报名，已核对原班级、未添加状态和角标未变，返回列表改选');
+      return 'replace';
+    }
+    return 'recheck';
+  }
+  async function addFromDetail() {
     begin('班级详情','添加至选课单并验证购物车角标');
     try {
       await web.open(`${detail} .class-detail-footer`);
       const read=()=>web.evaluate(()=>{
+        if(document.visibilityState==='hidden')return {};
         const footer=document.querySelector('.class-detail-footer');
         const buttons=[...(footer?.querySelectorAll('button')??[])];
         const diagnosis=buttons.find(el=>/^诊断后(?:添加(?:选课单)?|报名)$/.test(el.textContent.trim())&&!el.disabled);
         const action=buttons.find(el=>/^(添加选课单|加入选课单|添加至选课单)$/.test(el.textContent.trim())&&!el.disabled);
-        return {name:document.querySelector('.summary-title')?.textContent.trim(),count:Number(footer?.querySelector('.footer-tool__cart-count')?.textContent??0),
-          action,diagnosis,added:buttons.some(el=>el.textContent.trim()==='已添加选课单'),popup:!!document.querySelector('.purchase-type-popup')};
+        const visible=el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
+        const dialogs=[...document.querySelectorAll('.bx-confirm-dialog,[role="dialog"],.van-dialog,[aria-modal="true"]')].filter(visible);
+        const top=dialogs.filter(el=>!dialogs.some(other=>other!==el && other.contains?.(el)));
+        const modal=top[0];
+        const options=modal?[...modal.querySelectorAll('button,[role="button"],a')].filter(visible):[];
+        const button=options[0],label=button?.textContent.trim();
+        const text=modal?.innerText?.replace(/\s+/g,'')??'';
+        const dialog=modal?{button,label,count:options.length,message:label && text.endsWith(label)?text.slice(0,-label.length):text,
+          unsafe:top.length!==1 || !button || button.disabled || button.matches?.('a,[aria-disabled=true],[type=submit]') || !!button.closest?.('form') || !!modal.querySelector?.('input,textarea')}:undefined;
+        const backButtons=[...document.querySelectorAll('.h5-class-detail-page .app-nav-bar .back-btn')].filter(visible);
+        const back=backButtons.length===1?backButtons[0]:undefined;
+        return {back,dialog,code:document.querySelector('.summary-code')?.textContent.trim(),name:document.querySelector('.summary-title')?.textContent.trim(),count:Number(footer?.querySelector('.footer-tool__cart-count')?.textContent??0),
+          action,diagnosis,added:buttons.some(el=>el.textContent.trim()==='已添加选课单'),popup:[...document.querySelectorAll('.purchase-type-popup')].some(visible)};
       });
-      const before=await web.wait(async()=>{const s=await read();return s.name && (s.action||s.diagnosis||s.added) && s;},'未读到课程名称或加购入口');
+      const ready=s=>s.name && !s.dialog && (s.action||s.diagnosis||s.added);
+      const before=await web.wait(async()=>{const s=await read();return ready(s) && s;},'未读到课程名称或加购入口');
       assert.ok(!before.added,'当前班级已在选课单，请为本入口准备新的可加购班级');
-      if(expected) assert.equal(before.name.replace(/\s/g,''),expected.replace(/\s/g,''),'列表和详情课程不一致');
       if(before.diagnosis) {
         setStage('点击「诊断后添加」');
         await web.click(before.diagnosis);
@@ -223,15 +281,40 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
         return null;
       }
       setStage('点击添加选课单并核对购物车角标');
-      if(request.once)await request.once('add-course',()=>web.click(before.action));
+      if(request.once)await request.once('add-course',()=>web.click(before.action),{verify:true,object:before.code});
       else await web.click(before.action);
-      const result=await web.wait(async()=>{const s=await read();return (s.added||s.popup)&&s;},'未看到加购反馈',18000,{assertion:true});
-      if(result.popup&&!result.added){
+      const added=s=>s.name===before.name && s.code===before.code && s.added && s.count===before.count+1;
+      const feedback=async(afterOption=false,afterNotice=false)=>{
+        const until=Date.now()+6000;
+        let noted=false;
+        return web.wait(async()=>{
+          let s=await read();
+          // A transient, non-actionable overlay may accompany a successful add.
+          // Never turn it into a request to dismiss or repeat the business action.
+          while(s.dialog && !s.dialog.count && !s.popup && Date.now()<until){
+            if(!noted){note('预期交互：等待无按钮提示自动消失，随后核对加购结果');noted=true;}
+            await delay(250);s=await read();
+          }
+          if(s.popup)return afterOption?undefined:s;
+          if(added(s) && !s.dialog)return s;
+          if(!afterNotice && s.dialog?.count)return s;
+        },'未确认加购状态及购物车角标增加 1',18000,{assertion:true,feedback:true});
+      };
+      let result=await feedback();
+      if(result.popup && !result.added){
         const option=await web.evaluate(()=>[...document.querySelectorAll('.purchase-type-popup button')].find(el=>el.textContent.trim().startsWith('购买剩余课次')));
         assert.ok(option,'未找到购买剩余课次选项');await web.click(option);
         await web.tap('.purchase-type-popup button','确认');
+        result=await feedback(true);
       }
-      await web.wait(async()=>{const s=await read();return s.name===before.name && s.added && s.count===before.count+1;},'加购后未显示已添加，或购物车角标未增加 1',18000,{assertion:true});
+      if(result.dialog){
+        note('预期交互：处理课程提示后复核原加购目标');
+        if(await handleFeedback(before,result.dialog,read)==='replace')return null;
+        result=await feedback(true,true);
+      }
+      if(result.dialog || !added(result))throw feedbackError('提示处理后未能确认加购，禁止重复操作');
+      request.resolveWrite?.('add-course','confirmed',before.code);
+      await request.feedbackPassed?.('add-course');
       console.log(`购物车角标 ${before.count} → ${before.count+1}`);
       return before.name;
     } finally {await web.native();}

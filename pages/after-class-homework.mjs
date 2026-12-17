@@ -809,7 +809,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     await waitFor(async () => named(await screen(), confirmTitle, labelType).length, '巩固练习提交时没有二次确认。');
   }
 
-  const submitOnce=(key,button)=>request.once?request.once(key,()=>tap(button)):tap(button);
+  const submitOnce=(key,button)=>request.once?request.once(key,()=>tap(button),{verify:true}):tap(button);
   async function confirmRequiredSubmission() {
     const submit = await waitButton('已拍全，直接提交', '二次确认未显示直接提交按钮。');
     beginPage('巩固练习提交结果', { pageId:'submit-required',phase:'submission',intent:'write',timeout: 185_000, expected: '返回原讲次，随拍未含题目时显示未提交' });
@@ -888,6 +888,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
   async function checkRequiredResult(before, exercise) {
     await checkRequiredReturn(before);
     await backFromUnrecognized(before, exercise);
+    request.resolveWrite?.('submit-required','confirmed');
   }
 
   function createRequiredPilot({ course, requiredExercise }) {
@@ -1010,6 +1011,7 @@ export function createAfterClassHomework({ locator = {}, request, mobile, native
     '没有回到同一讲次的原专属探索题，或本次判题结果尚未加载。', 120_000, /afterClass\/optional/i,
       context => /\/afterClass\/optional(?:[/?#]|$)/i.test(context.url ?? '') || (!context.url && /进阶挑战|专属探索|批改中/.test(context.title ?? '')), inspectResult);
     assert.equal(result.optional.find(item => item.key === topic.key).wrong, true, '随拍照片的题目应判错。');
+    request.resolveWrite?.('submit-optional','confirmed');
   }
 
   async function cancelCamera({ empty = false } = {}) {

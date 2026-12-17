@@ -16,7 +16,7 @@ export function assertReceipt(state,courses,cents) {
   const total=amount(state.paymentText)??amount(state.totalText);
   assert.ok(/^(立即付款|立即支付|确认支付)(?:\s*[¥￥]\s*[\d,]+(?:\.\d{1,2})?)?$/.test(state.paymentText) && total>0,'仅验证正金额的外部支付跳转，禁止零元报名或签约');
   if(cents!==undefined)assert.equal(total,cents,'支付金额与预期不符');
-  return {courses:state.courses,cents:total};
+  return {courses:state.courses,cents:total,...(state.subjectTags?{subjectTags:state.subjectTags}:{})};
 }
 function readCheckout() {
   const root=document.querySelector('main.order-confirm-page');
@@ -29,6 +29,7 @@ function readCheckout() {
     loaded:document.visibilityState!=='hidden' && !!visible(pay),
     success:!!document.querySelector('.payment-success-page') || /支付成功|付款成功/.test(document.title),
     courses:[...root?.querySelectorAll('.order-course-card__title-row strong')??[]].map(text),
+    subjectTags:[...root?.querySelectorAll('.order-course-card__title-row strong')??[]].map(node=>text(node.parentElement?.querySelector('.subject-tag'))),
     paymentText:text(pay),totalText:text(root?.querySelector('.order-summary__total-money')),payEnabled:visible(pay)&&!pay.matches(':disabled,[aria-disabled="true"]'),
     paymentLoading:root?.querySelector('.order-pay-methods')?.getAttribute('aria-busy')==='true',
     paymentError:!!root?.querySelector('.order-pay-methods__error'),
@@ -49,10 +50,10 @@ export async function waitForUnpaidReturn({active,wait,method,bundleId,timeoutSe
     const current=await active();
     if (current===bundleId)return true;
     if (['com.tencent.xin','com.alipay.iphoneclient'].includes(current))throw Error('跳转到错误的支付渠道');
-  },'未检测到目标支付 App，禁止重复发起订单',30000);
+  },'未检测到目标支付 App，禁止重复发起订单',30000,{waitForTransition:true});
   setStage(`等待人工从${method}不付款返回学什么`);
   console.log(`\n【请人工操作】已进入${method}。请在该 App 内取消付款，手动返回学什么。脚本将等待 ${timeoutSeconds} 秒。\n`);
-  await wait(async()=>await active()===appBundle,'等待人工不付款返回学什么超时',timeoutSeconds*1000);
+  await wait(async()=>await active()===appBundle,'等待人工不付款返回学什么超时',timeoutSeconds*1000,{waitForTransition:true});
 }
 
 export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=()=>{},setStage,note=console.log}) {
@@ -163,7 +164,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
     assert.ok(final.agreed && final.method===method && final.payEnabled,'确认支付前状态已变化');
     try {
       setStage(`在学什么点击「${final.paymentText.match(/^(立即付款|立即支付|确认支付)/)[0]}」，等待跳转${method}`);
-      if(request.once)await request.once('place-order',()=>web.click(submit));
+      if(request.once)await request.once('place-order',()=>web.click(submit),{verify:true});
       else await web.click(submit);
       await web.native();
       await waitForUnpaidReturn({active,wait,method,bundleId,timeoutSeconds,setStage});

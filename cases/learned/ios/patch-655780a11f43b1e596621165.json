@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "patch",
+  "suite": "parent-payment",
+  "source": "home-course-sample",
+  "anchor": "00b779aef373063a5145f371",
+  "steps": [
+    {
+      "action": "scroll_page",
+      "surface": "web",
+      "before": "3957cf826efb14d59957563a",
+      "after": "f7a4a1a175dafc39dd164f4b",
+      "direction": "down"
+    }
+  ],
+  "expect": {
+    "type": "predicate"
+  },
+  "status": "NAVIGATION_VERIFIED",
+  "origin": "runtime",
+  "history": [
+    {
+      "status": "NAVIGATION_VERIFIED",
+      "at": "2026-12-17T07:20:19.261Z"
+    }
+  ],
+  "key": "655780a11f43b1e596621165"
+}

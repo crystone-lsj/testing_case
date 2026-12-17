@@ -47,12 +47,13 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
       await request('POST',`/element/${input[elementKey]}/value`,{text:value});
     }
     const save=()=>tap('.address-form-page__save:not(:disabled)');
-    if(request.once)await request.once('save-address',save);
+    if(request.once)await request.once('save-address',save,{verify:true});
     else await save();
     await wait(async()=>{
       const s=await read();
       return s.loaded && s.addressText.includes('海淀区') && s.addressText.endsWith(data.detail) && s.contact.includes(data.name) && s.contact.endsWith(data.phone.slice(-4));
     },'新增地址未回填到确认订单');
+    request.resolveWrite?.('save-address','confirmed');
     note('新增地址并核对回填成功');
   }
   async function addresses(data) {

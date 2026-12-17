@@ -7,6 +7,7 @@
     "empty-cart-to-checkout":"从我的选课单进入缴费流程，优先支付宝",
     "home-course-sample":"从实际出现的学科或学期卡片抽测一个入口，完成缴费回归",
     "short-course-list-from-home":"短期班查看全部进入列表后完成缴费验证",
-    "short-course-detail-from-home":"由短期班卡片直达课程详情后完成缴费验证"
+    "short-course-detail-from-home":"由短期班卡片直达课程详情后完成缴费验证",
+    "pending-empty-to-checkout":"从待付款空态进入课程列表，待课程卡片加载后完成缴费验证"
   }
 }

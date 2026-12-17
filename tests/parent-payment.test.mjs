@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import suite from '../cases/parent-payment.mjs';
 import { assertReceipt,createOrderConfirmation,waitForUnpaidReturn } from '../pages/order-confirmation.mjs';
-import { pendingRows,hasNewUnpaid } from '../pages/pending-payment.mjs';
+import { createPendingPayment,pendingRows,hasNewUnpaid } from '../pages/pending-payment.mjs';
 import { checkoutOptions } from '../pages/checkout-options.mjs';
 import { elementKey } from '../pages/payment-web.mjs';
 
@@ -15,11 +15,11 @@ function fakeApp(empty=true){
   const events=[];
   const action=(name,result)=>async(...args)=>{events.push(name);return result;};
   const app={
-    pendingPayment:{snapshot:action('before',['existing']),async verifyNew(previous,current){
-      assert.deepEqual(previous,['existing']);assert.deepEqual(current,receipt);events.push('pending');
+    pendingPayment:{async snapshot({enterCourseList}={}){events.push('before');return enterCourseList?[]:['existing'];},async verifyNew(previous,current){
+      assert.deepEqual(previous,events.includes('pending-list')?[]:['existing']);assert.deepEqual(current,receipt);events.push('pending');
     }},openCartFromMy:action('my'),
     courseSelection:{openCartFromHome:action('home'),cartIsEmpty:action('empty?',empty),openListFromEmptyCart:action('empty-list'),
-      openSampleList:action('sample'),openShortCourseList:action('all-short'),
+      openSampleList:action('sample'),waitForList:action('pending-list'),openShortCourseList:action('all-short'),
       addShortCourse:async()=>{events.push('short-detail','add-detail');return group[0];},addCourseFromList:action('add',group[0]),
       openCartFromDetail:action('detail-cart'),checkoutCart:action('checkout')},
     orderConfirmation:{manageAndSelect:action('manage',group),async withOrder(courses,run){assert.deepEqual(courses,group);events.push('confirm');return run();},
@@ -27,7 +27,7 @@ function fakeApp(empty=true){
   };
   return {app,events};
 }
-const routes=['home','my','sample','all-short','short-detail'];
+const routes=['home','my','sample','all-short','short-detail','pending-list'];
 test('all registered routes end at the same unpaid order assertion',async()=>{
   assert.equal(suite.cases.length,routes.length);
   assert.equal(new Set(suite.cases.map(c=>c.id)).size,routes.length);
@@ -186,9 +186,9 @@ test('management changes a checkbox, exits without deleting and selects only the
   assert.deepEqual(clicks,['管理','1','退出管理','0']);assert.deepEqual(selected,[false,true]);
 });
 
-test('course detail must match the list and increase the cart badge by exactly one',async()=>{
+test('different list and detail titles are allowed; the cart badge must increase by exactly one',async()=>{
   const {createCourseSelection}=await import('../pages/course-selection.mjs');
-  for(const [name,count,expected] of [['秋季数学',1,true],['秋季数学',0,false],['秋季数学',2,false],['春季数学',1,false]]) {
+  for(const [name,count,expected] of [['秋季数学',1,true],['秋季数学',0,false],['秋季数学',2,false],['【线下】一年级寒假S',1,true]]) {
     const clicks=[];let clock=0;
     const request=async(method,path,body)=>{
       if(path==='/context')return;
@@ -204,8 +204,8 @@ test('course detail must match the list and increase the cart badge by exactly o
     const page=createCourseSelection({now:()=>clock+=20000,request,setStage(){}});
     const result=page.addCourseFromList();
     if(expected)assert.equal(await result,name);
-    else await assert.rejects(result,/课程不一致|购物车角标/);
-    assert.deepEqual(clicks,name==='秋季数学'?['list','add']:['list']);
+    else await assert.rejects(result,/购物车角标/);
+    assert.deepEqual(clicks,['list','add']);
   }
 });
 
@@ -239,5 +239,23 @@ test('zero-price and error states stop before any payment operation',async()=>{
     const {page,clicks}=checkoutHarness(options);
     await assert.rejects(page.launchUnpaid(fixtures[0],group),/报名|加载失败/);
     assert.deepEqual(clicks,[]);
+  }
+});
+
+test('pending empty checkout clicks once and skips with existing orders',async()=>{
+  const ordersTree=tags(['我的订单','待付款']);
+  for(const empty of [true,false]){
+    const clicks=[],commands=[];
+    const page=createPendingPayment({openMyTab:async()=>{},beginPage(){},note(){},find:async label=>label,
+      command:async id=>clicks.push(id),
+      request:async()=>ordersTree+(empty?tags(['您还没有待付款订单']):tags(['春季数学','共1个课程 应付款：¥88.00','立即支付'])),
+      mobile:async command=>{commands.push(command);return {bundleId:appId};}});
+    if(empty){
+      assert.deepEqual(await page.snapshot({enterCourseList:true}),[]);
+      assert.deepEqual(clicks,['待付款','去选课']);assert.deepEqual(commands,[]);
+    } else {
+      await assert.rejects(page.snapshot({enterCourseList:true}),{code:'IOS_OPTIONAL_ABSENT'});
+      assert.deepEqual(clicks,['待付款']);assert.ok(commands.includes('launchApp'));
+    }
   }
 });
