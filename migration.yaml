@@ -1,0 +1,73 @@
+# 迁移台账。数组顺序是原套件执行顺序，batch 仅表示开发顺序。
+baseline:
+  runner: 5495b70d0dacb7a73a1c84b8fc356a4cc9428da7
+  cases: 279dbda3940e116040cc6609af1f5c0a5d91ef11
+target: "flows/{suite}/{id}.yaml"
+platform_defaults: {ios: pending_migration, android: pending_review}
+exploration:
+  - {id: hw-02-entry, target: exploration/hw-02-entry.yaml, data: hw-02 专属探索, expect: 只验证入口, effects: 不提交}
+gaps:
+  - {source: requirements/transfer-guide, status: unregistered}
+  - {source: cases/learned/ios, status: review_before_promotion}
+  - {source: regressions/agent/ios, status: review_before_promotion}
+
+# effects 是迁移审查项，不授予执行权限。每条数据要求与所在套件的共用条件叠加。
+suites:
+  smoke:
+    source: cases/ios-startup.mjs
+    cases:
+      - {id: ios-startup, batch: A, data: 测试 IPA 与学员账号, expect: 安装、隐私和系统授权、学员及登录态正确，失败阻断业务, effects: 安装、授权、受控登录}
+  orders:
+    source: cases/{open-orders,pending-orders}.mjs
+    cases:
+      - {id: open-orders, batch: A, data: 已登录订单账号, expect: 从我的进入订单列表，识别订单或明确空态, effects: 只读}
+      - {id: pending-orders, batch: A, data: 空与非空待付款数据, expect: 正确切到待付款并区分数据与空态, effects: 只读}
+  parent-payment:
+    source: requirements/parent-payment/test-plan.md
+    data: 可报名课程、有效报价、已授权且实际可用的渠道；遇诊断取消后核原课并逐层返回换课，无数据阻塞
+    expect: 对照下单前快照，仅勾目标，核地址优惠、课程、金额与渠道；人工不付款返回，找到本次新增同课同额待付款及可用支付入口
+    effects: 需要时加购、管理勾选、可能新增地址，脚本只下单一次，保留订单，禁止清车和取消旧单
+    cases:
+      - {id: pending-empty-to-checkout, batch: D, data: 先跑，已有待付款时跳过, expect: 待付款空态去选课并加载列表，优先支付宝, effects: 共用下单流程}
+      - {id: cart-from-home, batch: D, data: 空与非空选课单, expect: 首页购物车，空时去选课，非空直接管理，优先微信, effects: 共用下单流程}
+      - {id: empty-cart-to-checkout, batch: D, data: 空与非空选课单, expect: 我的选课单，空时去选课，非空直接管理，优先支付宝, effects: 共用下单流程}
+      - {id: home-course-sample, batch: D, data: 学科或学期入口可见, expect: 优先学科否则学期首卡，抽一条列表，优先微信, effects: 共用下单流程}
+      - {id: short-course-list-from-home, batch: D, data: 短期班全部课程, expect: 查看全部进入短期班列表，优先支付宝, effects: 共用下单流程}
+      - {id: short-course-detail-from-home, batch: D, data: 首页短期班卡片, expect: 卡片直达班级详情，优先微信, effects: 共用下单流程}
+  parent-payment-checkout-branches:
+    source: requirements/parent-payment-checkout-branches/test-plan.md
+    data: 专用测试账号；秋季课科学思维场景按模式、年级、简称识别全名
+    checkout_only:
+      data: 指定模式首课、单课段、报价和可用支付渠道
+      expect: 核详情、选课单、确认订单的班级和金额；人工不付款返回，核实本次新增同课同额待付款
+      effects: 按需加购、只勾目标、脚本下单一次、仅取消已确认归属的新单
+    cases:
+      - {id: h5-home-icons, batch: B, data: 科学思维金刚位, expect: 指定入口进入对应 H5 课程列表并返回主导航, effects: 只读}
+      - {id: h5-autumn, batch: B, data: 秋季课首卡, expect: 从首卡进入对应 H5 课程列表并返回主导航, effects: 只读}
+      - {id: h5-short, batch: B, data: 短期班全部课程, expect: 短期班 H5 课程列表并返回主导航, effects: 只读}
+      - {id: h5-home-cart, batch: C, data: 可清理购物车, expect: 首页购物车空态去选课进入列表并返回, effects: 非空时全选删除}
+      - {id: h5-pending, batch: C, data: 可取消的购课订单, expect: 待付款空态去选课进入列表并返回, effects: 专项逐笔取消旧购课订单}
+      - {id: science-mode-return, batch: B, data: 线上线下均有课, expect: 在线切线下，详情返回保留模式与首课, effects: 只读}
+      - {id: science-service, batch: B, data: 线下课普通客服入口, expect: 详情底部进入独立客服并返回原课程全名与班号, effects: 不发消息}
+      - {id: science-diagnosis, batch: B, data: 美育可诊断班级, expect: 放弃诊断后弹窗消失且原课程全名与班号一致, effects: 不提交诊断}
+      - {id: science-diagnosis-service, batch: A, ios: draft, data: 美育动态查找可诊断班级, expect: 弹窗进入独立客服，返回原课程全名与班号且弹窗消失, effects: 不发消息}
+      - {id: science-navigation, batch: B, data: 有导航入口的线下课, expect: 原生地图有驾车、公交、步行，返回原课程全名与班号, effects: 不启动外部地图}
+      - {id: science-cart-detail, batch: C, data: 可加购线下班, expect: 选课单打开原班详情，返回后目标仍在, effects: 按需加购}
+      - {id: science-replace, batch: C, data: 同卡同类型不同班, expect: 原班消失且新班出现，允许其他课程共存, effects: 加购及换班}
+      - {id: h5-my-cart, batch: C, data: 可清理选课单, expect: 我的选课单空态去选课进入列表并返回, effects: 非空时全选删除}
+      - {id: science-offline, batch: D, checkout: true, data: 线下面授, expect: 线下首课完成结算与订单核对, effects: 专项下单流程}
+      - {id: science-online, batch: D, checkout: true, data: 在线网课和有效地址, expect: 地址专项之前核在线首课地址与订单, effects: 专项下单流程}
+      - {id: science-coupon, batch: D, checkout: true, data: 线下课含可用券和无入口两组, expect: 进入原生券页返回核金额，无入口单列未覆盖, effects: 专项下单流程}
+      - {id: science-address, batch: D, checkout: true, data: 在线课及可删除的原地址, expect: 新增、默认、切换后使用新增地址结算, effects: 专项下单流程及新增设默认、仅删除原选中地址}
+  after-class-homework:
+    source: requirements/after-class-homework/test-plan.md
+    data: 每个提交场景独立未提交作业；拍照需相机授权
+    cases:
+      - {id: hw-02, batch: B, data: 专属探索视频及时限, expect: 自然播放结束, effects: 播放进度}
+      - {id: hw-04, batch: B, data: 未提交巩固练习, expect: 拍一张取消再打开空相机取消，均保留未提交, effects: 拍照不提交}
+      - {id: hw-07, batch: B, data: 未提交巩固练习, expect: 上限 20 张，取消后仍未提交, effects: 拍照不提交}
+      - {id: hw-08, batch: B, data: 同一专属探索题目及视频, expect: 视频中与题目页均限一张，取消后未提交, effects: 播放及拍照不提交}
+      - {id: hw-01, batch: C, data: 必做巩固练习, expect: 拍照提交并核原练习结果, effects: 提交一次}
+      - {id: hw-05, batch: C, data: 必做巩固练习, expect: 二次确认选择继续拍并核最终结果, effects: 提交一次}
+      - {id: hw-03, batch: C, data: 专属探索视频, expect: 播放中拍照提交并核原题, effects: 提交一次}
+      - {id: hw-06, batch: C, data: 专属探索题目, expect: 从题目页直接拍照提交并核原题, effects: 提交一次}

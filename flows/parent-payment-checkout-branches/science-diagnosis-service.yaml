@@ -1,0 +1,41 @@
+# M0 业务草案。platforms 只表示设计范围，执行状态由迁移台账记录。
+id: science-diagnosis-service
+platforms: [ios, android]
+requires: [ui_tree, tap, back, screenshot, scroll]
+rules: [diagnosis.service.entry, diagnosis.return.same_class]
+source: requirements/parent-payment-checkout-branches/test-plan.md
+allow: [navigate, scroll, back]
+forbid: [send_message, submit_diagnosis, add_to_cart, restart_app]
+fixture:
+  id: eligible_art_course
+  search: [marked_courses, remaining_loaded_courses, alternate_mode]
+  visit_each_class_once: true
+  on_exhausted: blocked
+checkpoints:
+  - id: list
+    action: open_art_subject_from_home
+    expect: art_course_list
+  - id: detail
+    require: list
+    action: open_eligible_diagnosis_course
+    expect: art_course_requires_diagnosis
+    bind: {original: [course_title, class_code]}
+  - id: dialog
+    require: detail
+    action: request_diagnosis
+    expect: diagnosis_dialog_visible
+  - id: service
+    require: dialog
+    action: enter_customer_service
+    via: diagnosis_dialog_service_button
+    expect: service_ready
+  - id: returned
+    require: service
+    action: back_to_original_class
+    expect: [same_course_and_class_as_original, diagnosis_dialog_absent]
+
+# 非执行数据：后续真机与断言测试的验收样本
+acceptance:
+  eligible: [first_marked, later_course, alternate_mode]
+  blocked: [no_eligible_course]
+  reject: [footer_service, title_only, same_title_wrong_class, remaining_dialog]
