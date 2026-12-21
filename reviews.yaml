@@ -1,0 +1,7 @@
+# 从 M2 已发布的 science-diagnosis-service 路径建立基线。不是对新草案的评审。
+published:
+  diagnosis.eligible: 6e68a30677d6dbe7505ec1b80046089759f54178b3680eb3480872ef7215ec26
+  diagnosis.later: c22abdad789fef1c0b055b4e4c7bd0d79311d2bbf5cb330effa13085d77d2180
+  diagnosis.alternate: 56d9cf3620b9b051bcbad4052e80fa983b3593ccf9a2854319482658d1311ae1
+  diagnosis.dialog: 88cfc6d0e7e48e92e9b9c0865a99a2188950d5ad3b9db3ce86ce3bbf0530c530
+reviewed: {}

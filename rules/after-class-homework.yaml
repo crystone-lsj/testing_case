@@ -1,0 +1,117 @@
+title: 课后作业拍照
+scope: 拍照
+platforms: [ios, android]
+sources:
+  student: 登录时选择
+  camera: 拍照提交用例使用
+  practice: "| 巩固练习 |"
+  single: "| 专属探索题目页直接"
+  exception: HW-03 和 HW-06 仍要求
+  isolation: 进入「课后作业回归」
+  selection: 巩固练习的拍照用例
+  fallback: 在 `cases/test-accounts.local.mjs`
+common: [student, selection]
+branches:
+  - id: photo.practice
+    case: hw-01
+    kind: 正向
+    refs: [practice, camera]
+    fixture: practice
+    variants: {review: 温故知新, classroom: 课堂落实, self: 自我巩固}
+    action: 从{入口}拍一张无关照片，在二次确认选择已拍全直接提交
+    expect: 预览正确；原讲次对应练习仍未提交；逐层返回原课程讲次列表
+    write: submit_once
+  - id: photo.continue
+    case: hw-05
+    kind: 重复
+    refs: [practice, camera]
+    fixture: practice
+    action: 确认弹窗先继续拍，核原状态后再提交并最终确认一次
+    expect: 可继续拍且未提前提交；只提交一次；原练习仍未提交，返回原课程讲次列表
+    write: submit_once
+  - id: photo.video
+    case: hw-03
+    kind: 正向
+    refs: [single, camera]
+    fixture: video
+    action: 记录题号，在讲解进度推进且未结束时去拍照，提交一张无关照片
+    expect: 只留一张，无二次确认；原讲次原题显示本次结果且判错
+    write: submit_once
+  - id: photo.direct
+    case: hw-06
+    kind: 正向
+    refs: [single, camera]
+    fixture: topic
+    action: 从题目旁直接拍摄无关照片并提交
+    expect: 视频未播放，只留一张，无二次确认；原讲次原题显示本次结果且判错
+    write: submit_once
+  - id: photo.cancel
+    case: hw-04
+    kind: 返回
+    refs: [camera]
+    variants: {practice: 巩固练习, video: 视频播放中, topic: 专属探索题目页}
+    action: 从{入口}拍照，提交前取消，核对对应入口，重新进入
+    expect: 同一题原提交状态不变，仍可拍照
+    inspect:
+      practice: openRequiredCamera
+      video: playVideo
+      topic: openOptionalCamera
+  - id: photo.limit
+    case: hw-07
+    kind: 边界
+    refs: [practice]
+    fixture: practice
+    variants: {nineteen: 第19张可保留, twenty: 第20张可保留, overflow: 第21张被拒绝}
+    action: 连拍至对应边界，核对保留数量，取消返回
+    expect: "{入口}；不得超过20张，原练习未提交"
+  - id: photo.retake
+    case: hw-08
+    kind: 重复
+    refs: [single]
+    variants: {video: 视频播放中, topic: 专属探索题目页}
+    action: 从{入口}拍照，单张预览后重拍，再取消
+    expect: 旧照片被替换，仅保留新照片一张；原题仍未提交
+  - id: photo.unrecognized_video
+    case: hw-03
+    kind: 中断
+    refs: [exception]
+    fixture: video
+    action: 视频中提交一次后出现未能识别到题目
+    expect: 保留失败和现场；唯一可关闭时只关闭并核对原讲次题号，禁止重拍重交
+    write: submit_once
+  - id: photo.unrecognized_direct
+    case: hw-06
+    kind: 中断
+    refs: [exception]
+    fixture: topic
+    action: 题目页提交一次后出现未能识别到题目
+    expect: 保留失败和现场；唯一可关闭时只关闭并核对原讲次题号，禁止重拍重交
+    write: submit_once
+  - id: photo.missing
+    case: hw-01
+    kind: 数据
+    refs: [fallback]
+    fixture: missing
+    action: 指定课程缺失或重名时检查课程选择
+    expect: 阻塞，不切换到其他课程
+    compare:
+      source: student
+      contains: 不切换到其他课程
+      other: fallback
+      alternative: 找不到指定课程时
+      reason: 测试计划规定指定课程缺失时阻塞，配置说明允许回退查找；需确认课程选择规则
+  - id: photo.unknown
+    case: hw-05
+    kind: 中断
+    refs: [isolation]
+    fixture: practice
+    action: 最终确认后提交回执不明
+    expect: 只读复核，未确认前禁止重拍或重复提交
+    write: submit_once
+  - id: photo.permission
+    case: hw-01
+    kind: 拒绝
+    refs: [camera]
+    fixture: denied
+    action: 拒绝相机权限后应如何提示及返回
+    inferred: true

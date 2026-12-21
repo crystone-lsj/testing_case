@@ -1,0 +1,81 @@
+title: 美育诊断客服
+scope: 诊断
+default_case: science-diagnosis-service
+platforms: [ios, android]
+sources:
+  search: 诊断专项从
+  identity: 列表为简称
+  service: 诊断客服专项
+  return: 客服、诊断和导航返回
+# 只有已发布且能由运行器逐项证明的路径可映射。反例须有独立结果。
+branches:
+  - id: diagnosis.eligible
+    kind: 数据
+    refs: [search, identity]
+    fixture: art
+    action: 从选课进入美育，优先查找带诊断标记的课程
+    expect: 详情全名和班号与列表匹配，诊断入口可用
+    proof: eligible
+  - id: diagnosis.later
+    kind: 数据
+    refs: [search]
+    fixture: later
+    action: 核实首课无诊断后返回列表，继续查找后续课程
+    expect: 后续课程命中，完整走完客服往返
+    proof: later_course
+  - id: diagnosis.alternate
+    kind: 数据
+    refs: [search]
+    fixture: other
+    action: 当前模式未找到时切换授课模式，重新查找
+    expect: 在另一模式命中并完成往返
+    proof: alternate_mode
+  - id: diagnosis.none
+    kind: 边界
+    refs: [search]
+    fixture: empty
+    action: 按查找预算检查两种模式
+    expect: 缺少适用数据记为阻塞，不能通过
+  - id: diagnosis.abandon
+    case: science-diagnosis
+    kind: 返回
+    refs: [search, return]
+    fixture: art
+    action: 在诊断弹窗选择放弃诊断
+    expect: 弹窗消失，回到原课程全名和原班号
+  - id: diagnosis.dialog
+    kind: 正向
+    refs: [service, return]
+    fixture: art
+    action: 从诊断弹窗进入客服，核对加载完成后返回
+    expect: 独立客服标题及输入框可用；不发消息，返回原班且弹窗消失
+    proof: dialog
+  - id: diagnosis.footer
+    kind: 拒绝
+    refs: [service]
+    fixture: art
+    action: 复核从详情底部客服进入的轨迹
+    expect: 不满足诊断弹窗入口，拒绝通过
+  - id: diagnosis.title
+    kind: 拒绝
+    refs: [service]
+    fixture: art
+    action: 复核仅有客服标题且输入框未就绪的观察结果
+    expect: 不判加载完成，保留原断言
+    compare:
+      source: service
+      contains: 或原生客服标题
+      rejects: title_only
+      reason: 需求允许仅核对原生客服标题，已发布用例拒绝仅标题；保留标题和输入框检查，待业务确认
+  - id: diagnosis.wrong_class
+    kind: 拒绝
+    refs: [return]
+    fixture: art
+    action: 复核返回同名不同班的轨迹
+    expect: 班号不一致必须失败
+  - id: diagnosis.overlay
+    kind: 拒绝
+    refs: [service]
+    fixture: art
+    action: 复核返回后诊断遮罩仍存在的轨迹
+    expect: 弹窗未消失不得通过

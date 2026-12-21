@@ -4,6 +4,7 @@ platforms: [ios, android]
 requires: [ui_tree, tap, back, screenshot, scroll, dom]
 rules: [diagnosis.service.entry, diagnosis.return.same_class]
 source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines: [诊断专项从, 列表为简称, 诊断客服专项, 客服、诊断和导航返回]
 allow: [navigate, scroll, back]
 forbid: [send_message, submit_diagnosis, add_to_cart, restart_app]
 fixture:
