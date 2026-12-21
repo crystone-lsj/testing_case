@@ -1,0 +1,19 @@
+schema: 1
+revision: ios-1
+app: com.student.learnwhat
+# 只允许端侧已审核的导航角色。候选序号来自本次 DOM 观察。
+bindings:
+  open_profile: {page: home, role: 'tab:我的', action: tap}
+  select_home: {page: mine, role: 'tab:选课', action: tap}
+  open_all_orders: {page: mine, role: 'orders:all', action: tap}
+  leave_orders: {page: orders, role: '返回', action: back, parent: mine}
+  open_art_subject_from_home: {page: home, role: 'subject:美育', action: tap}
+  course_card: {page: list, role: 'web:candidate_{index}', action: tap}
+  next_cards: {page: list, role: 'web:scroll', action: scroll, direction: down}
+  mode_online: {page: list, role: 'mode:在线网课', action: tap}
+  mode_offline: {page: list, role: 'mode:线下面授', action: tap}
+  request_diagnosis: {page: detail, role: 'web:diagnose', action: tap}
+  enter_customer_service: {page: detail, role: 'web:dialog_service', action: tap}
+  back_to_original_class: {page: service, role: 'visual:back', action: back, parent: detail}
+  leave_detail: {page: detail, role: 'web:back', action: back, parent: list}
+  leave_list: {page: list, role: 'web:back', action: back, parent: home}

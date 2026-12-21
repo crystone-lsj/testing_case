@@ -16,11 +16,11 @@ suites:
   smoke:
     source: cases/ios-startup.mjs
     cases:
-      - {id: ios-startup, batch: A, data: 测试 IPA 与学员账号, expect: 安装、隐私和系统授权、学员及登录态正确，失败阻断业务, effects: 安装、授权、受控登录}
+      - {id: ios-startup, batch: A, ios: m2_session_check, data: 测试 IPA 与学员账号, expect: 安装、隐私和系统授权、学员及登录态正确，失败阻断业务, effects: 安装、授权、受控登录}
   orders:
     source: cases/{open-orders,pending-orders}.mjs
     cases:
-      - {id: open-orders, batch: A, data: 已登录订单账号, expect: 从我的进入订单列表，识别订单或明确空态, effects: 只读}
+      - {id: open-orders, batch: A, ios: m2_ipad_verified, data: 已登录订单账号, expect: 从我的进入订单列表，识别订单或明确空态, effects: 只读}
       - {id: pending-orders, batch: A, data: 空与非空待付款数据, expect: 正确切到待付款并区分数据与空态, effects: 只读}
   parent-payment:
     source: requirements/parent-payment/test-plan.md
@@ -50,7 +50,7 @@ suites:
       - {id: science-mode-return, batch: B, data: 线上线下均有课, expect: 在线切线下，详情返回保留模式与首课, effects: 只读}
       - {id: science-service, batch: B, data: 线下课普通客服入口, expect: 详情底部进入独立客服并返回原课程全名与班号, effects: 不发消息}
       - {id: science-diagnosis, batch: B, data: 美育可诊断班级, expect: 放弃诊断后弹窗消失且原课程全名与班号一致, effects: 不提交诊断}
-      - {id: science-diagnosis-service, batch: A, ios: draft, data: 美育动态查找可诊断班级, expect: 弹窗进入独立客服，返回原课程全名与班号且弹窗消失, effects: 不发消息}
+      - {id: science-diagnosis-service, batch: A, ios: m2_ipad_verified, data: 美育动态查找可诊断班级, expect: 弹窗进入独立客服，返回原课程全名与班号且弹窗消失, effects: 不发消息}
       - {id: science-navigation, batch: B, data: 有导航入口的线下课, expect: 原生地图有驾车、公交、步行，返回原课程全名与班号, effects: 不启动外部地图}
       - {id: science-cart-detail, batch: C, data: 可加购线下班, expect: 选课单打开原班详情，返回后目标仍在, effects: 按需加购}
       - {id: science-replace, batch: C, data: 同卡同类型不同班, expect: 原班消失且新班出现，允许其他课程共存, effects: 加购及换班}
