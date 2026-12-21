@@ -13,9 +13,9 @@ export async function enterCourse(app, route, fixture) {
   switch (route.kind) {
     case 'home-cart':
     case 'my-cart':
-      if (route.kind==='home-cart') await course.openCartFromHome();
+      if(route.kind==='home-cart')await course.openCartFromHome();
       else await app.openCartFromMy();
-      if (!await course.cartIsEmpty()) return fixture.course;
+      if(!await course.cartIsEmpty())return fixture.course;
       await course.openListFromEmptyCart();
       break;
     case 'sample': await course.openSampleList(); break;
@@ -27,7 +27,7 @@ export async function enterCourse(app, route, fixture) {
   }
   const name=route.kind==='short-detail'
     ? await course.addShortCourse(fixture.course)
-    : await course.addCourseFromList({course:fixture.course});
+    : await course.addCourseFromList({course:fixture.course,subject:fixture.subject});
   await course.openCartFromDetail();
   return name;
 }

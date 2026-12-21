@@ -31,9 +31,13 @@ export function orderCheck(before,after,receipt,prior,created){
     const cards=after.rows.filter(row=>row.identity===created.key);
     if(before.rows.some(row=>row.identity===created.key) || cards.length>1)
       return {...result,status:'UNKNOWN',reason:'identity-conflict'};
-    if(cards.length===1)return matches(cards)===1?
-      {...result,status:'PASS',reason:created.listed?'network-and-ui':'order-id'}:
-      {...result,status:'FAIL',reason:'order-fields-mismatch'};
+    if(cards.length===1){
+      if(matches(cards)===1)return {...result,status:'PASS',reason:created.listed?'network-and-ui':'order-id'};
+      if(cards[0].payabilityObserved===false && compareOrders(cards,receipt).every(sameOrder))
+        return {...result,status:'UNKNOWN',reason:'pay-control-unobserved'};
+      return {...result,status:'FAIL',reason:'order-fields-mismatch'};
+    }
+    // Do not let a same-price card with a known, different ID prove this order.
     if(after.rows.some(row=>row.identity && matches([row])))return {...result,status:'UNKNOWN',reason:'identity-unconfirmed'};
   }
   if(!before.complete)return {...result,status:'UNKNOWN',reason:'baseline-incomplete'};

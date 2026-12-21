@@ -1,9 +1,11 @@
 import {passwordLogin} from './pages/password-login.mjs';
 import { poll } from './pages/poll.mjs';
 import { createPendingPayment } from './pages/pending-payment.mjs';
+import { createInAppNavigation } from './pages/in-app-navigation.mjs';
 import { dismissCaptureWarning, handleSystemPermission } from './pages/system-permissions.mjs';
 import { createAfterClassHomework } from './pages/after-class-homework.mjs';
 import { createCourseSelection } from './pages/course-selection.mjs';
+import { createCartRegression } from './pages/cart-regression.mjs';
 import { createOrderConfirmation } from './pages/order-confirmation.mjs';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -386,9 +388,11 @@ export function createApp({ now=Date.now, locator, firstStudent = false, preferF
 
   const note=locator?.note??console.log;
   const courseSelection = createCourseSelection({ now, request, mobile, setStage, beginPage, note });
+  const cartRegression = createCartRegression({ now, request, setStage });
   const orderConfirmation = createOrderConfirmation({ now, request, mobile, setStage, beginPage, note });
-  const pendingPayment = createPendingPayment({ now, request, mobile, openMyTab, find, command, beginPage, note, recognize:locator?.recognize });
+  const navigation = createInAppNavigation({ now, request, mobile, find, command, beginPage });
+  const pendingPayment = createPendingPayment({ now, request, mobile, openMyTab, find, command, beginPage, note, navigation, recognize:locator?.recognize });
   const afterClassHomework = createAfterClassHomework({ now, locator, request, mobile, nativeRequest, setStage, beginPage, observePage });
-  return { prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
-    openCartFromMy, openListFromEmptyPendingOrders, courseSelection, orderConfirmation, pendingPayment, afterClassHomework };
+  return { note, prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
+    openCartFromMy, openListFromEmptyPendingOrders, navigation, courseSelection, cartRegression, orderConfirmation, pendingPayment, afterClassHomework };
 }

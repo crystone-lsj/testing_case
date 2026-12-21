@@ -6,11 +6,12 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
   const {wait,tap,evaluate}=web;
   const addressEntry='.order-confirm-page__address-card,.order-confirm-page__add-address';
   const list=()=>evaluate(()=>[...document.querySelectorAll('main.address-page article.address-card')].map(card=>({
-    element:card.querySelector('.address-card_desc'),detail:card.querySelector('.address-card_desc')?.textContent.trim(),
+    element:card.querySelector('.address-card_desc'),marked:card.classList.contains('address-card--manage-selected'),detail:card.querySelector('.address-card_desc')?.textContent.trim(),
     region:card.querySelector('.address-card__region')?.textContent.replace(/\s/g,''),
     name:card.querySelector('.address-card__contact-row span')?.textContent.trim(),
     phone:card.querySelector('.address-card__contact-row span:nth-child(2)')?.textContent.trim(),
     selected:card.classList.contains('address-card--selected'),
+    isDefault:!!card.querySelector('.address-card__tag--default'),
   })));
   async function openAddresses() {
     begin('收货地址','地址卡片或空列表');
@@ -22,9 +23,19 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
   async function choose(card) {
     await web.click(card.element);
     await wait(async()=>{
-      const s=await read();return s.loaded && s.addressText.endsWith(card.detail) && s.contact.includes(card.name);
+      const s=await read();
+      const address=String(s.addressText).replace(/\s/g,'');
+      const contact=String(s.contact).replace(/\s/g,'');
+      return s.loaded && card.detail && address.endsWith(card.detail.replace(/\s/g,'')) &&
+        Boolean(card.region) && address.startsWith(card.region) && Boolean(card.name) &&
+        contact.replace(/\d{3}[\d*]+\d{4}$/,'')===card.name.replace(/\s/g,'') && checkPhone(contact,card.phone);
     },'确认订单未正确回填所选地址');
   }
+  const checkPhone=(value,phone)=>{
+    const visible=phone?.replace(/\s/g,'');
+    return /^\d{11}$/.test(visible)?value.endsWith(visible) || /\*/.test(value) && value.endsWith(visible.slice(-4)):
+      /^\d{3}\*+\d{4}$/.test(visible) && (value.endsWith(visible) || new RegExp(`${visible.slice(0,3)}\\d{4}${visible.slice(-4)}$`).test(value));
+  };
   async function createAddress(data) {
     begin('新增地址','选择地区并保存测试收货信息',{pageId:'address-form',intent:'write'});
     await tap('.address-page__add');
@@ -46,6 +57,11 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
       const input=await web.unique(css);
       await request('POST',`/element/${input[elementKey]}/value`,{text:value});
     }
+    if(data.makeDefault){
+      const checked=await evaluate(()=>document.querySelector('.address-form__default input')?.checked===true);
+      if(!checked)await tap('.address-form__default','默认地址');
+      await wait(()=>evaluate(()=>document.querySelector('.address-form__default input')?.checked===true),'默认地址未勾选');
+    }
     const save=()=>tap('.address-form-page__save:not(:disabled)');
     if(request.once)await request.once('save-address',save,{verify:true});
     else await save();
@@ -56,25 +72,82 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
     request.resolveWrite?.('save-address','confirmed');
     note('新增地址并核对回填成功');
   }
+  const validAddress=data=>data?.name && /^1\d{10}$/.test(data.phone) && data.detail && data.region?.length===3;
+  const isTarget=(r,data)=>r.name===data.name && r.detail===data.detail && /北京.*海淀区/.test(r.region) &&
+    (r.phone===data.phone || (r.phone?.includes('*') && checkPhone(data.phone,r.phone)));
   async function addresses(data) {
-    const original=await read();
-    if(!original.hasAddress)return note('本单未展示地址入口，跳过地址分支');
-    assert.ok(data?.name && /^1\d{10}$/.test(data.phone) && data.detail && data.region?.length===3,'请填写本地测试收货信息');
+    if(!(await read()).hasAddress)return note('本单未展示地址入口，跳过地址分支');
+    if(!validAddress(data))return note('未配置测试地址，跳过地址分支');
     const rows=await openAddresses();
-    const matching=rows.filter(r=>r.name===data.name && r.detail===data.detail && /北京.*海淀区/.test(r.region) &&
-      (r.phone===data.phone || (r.phone?.includes('*') && r.phone.endsWith(data.phone.slice(-4)))));
-    assert.ok(matching.length<=1,'存在重复测试地址，请核对测试数据');
-    if (!matching.length) await createAddress(data);
-    else {
-      await choose(matching[0]);
-      note('复用已有测试地址，未重复新增');
-    }
-    if (rows.length+(matching.length?0:1)>1) {
-      const other=(await openAddresses()).find(r=>!r.selected && r.detail && (r.detail!==data.detail || r.name!==data.name));
+    const matches=rows.filter(r=>isTarget(r,data));
+    assert.ok(matches.length<=1,'存在重复测试地址，请核对测试数据');
+    if(!matches.length)await createAddress(data);
+    else await choose(matches[0]);
+    if(rows.length>matches.length){
+      const other=(await openAddresses()).find(r=>!r.selected && r.detail && !isTarget(r,data));
       assert.ok(other,'未定位到另一可区分的收货地址');
       await choose(other);
-      note('已切换已有地址并核对回填');
-    } else note('本单仅一个地址，未执行切换');
+      const primary=(await openAddresses()).filter(r=>isTarget(r,data));
+      assert.equal(primary.length,1,'未能唯一定位测试地址');
+      await choose(primary[0]);
+      note('切换地址并恢复测试地址成功');
+    }
+  }
+  async function addressRegression(data){
+    const state=await read();
+    assert.ok(state.hasAddress,'指定在线课缺少地址入口');
+    const absent=message=>Object.assign(Error(message),{code:'IOS_OPTIONAL_ABSENT'});
+    if(!state.addressText)throw absent('请预置一个允许删除的原收货地址');
+    const rows=await openAddresses();
+    if(rows.some(r=>isTarget(r,data)))throw absent('指定新地址已存在，未重复新增或删除；请复原专项数据');
+    const originals=rows.filter(r=>r.selected);
+    assert.equal(originals.length,1,'无法唯一识别原选中地址');
+    const old=originals[0];
+    const compact=s=>String(s??'').replace(/\s/g,'');
+    const same=r=>['name','phone','region','detail'].every(k=>r[k] && r[k]===old[k]);
+    assert.ok(rows.filter(same).length===1 && compact(state.addressText)===compact(old.region+old.detail) &&
+      compact(state.contact).replace(/\d{3}[\d*]+\d{4}$/,'')===compact(old.name) &&
+      checkPhone(compact(state.contact),old.phone),'原地址与确认订单不一致或不唯一，未操作');
+    const one=(items,predicate)=>{
+      const matches=items.filter(predicate);
+      assert.equal(matches.length,1,'无法唯一绑定收货地址');
+      return matches[0];
+    };
+    const target=items=>{
+      const row=one(items,r=>isTarget(r,data));
+      assert.ok(row.isDefault && items.filter(r=>r.isDefault).length===1,'新地址未成为唯一默认地址');
+      return row;
+    };
+    await createAddress({...data,makeDefault:true});
+    // 保存直接回订单。显式切回原地址再选新地址，不把自动回填写成切换成功。
+    const fresh=await openAddresses();
+    target(fresh);
+    await choose(one(fresh,same));
+    await choose(target(await openAddresses()));
+    const current=await openAddresses();
+    assert.ok(target(current).selected,'新增地址未保持选中');
+    assert.ok(!one(current,same).selected,'禁止删除仍被选中的地址');
+    begin('删除原收货地址','只删除进入本用例时订单选中的旧地址',{pageId:'address-delete',intent:'write'});
+    await tap('.address-page__actions button','管理');
+    await web.unique('.address-page__delete');
+    await web.click(one(await list(),same).element);
+    await wait(async()=>{const marked=(await list()).filter(r=>r.marked);return marked.length===1 && same(marked[0]);},'未选中原地址');
+    await tap('.address-page__delete:not(:disabled)','删除');
+    await web.unique('.address-delete-dialog .van-dialog__message','确认删除已选择的地址吗?');
+    const remove=()=>tap('.address-delete-dialog .van-dialog__confirm','删除');
+    if(request.once)await request.once('delete-original-address',remove,{verify:true});else await remove();
+    await wait(async()=>{
+      const after=await list();
+      return after.length===current.length-1 && !after.some(same) && target(after);
+    },'删除后仍有原地址或新默认地址丢失',18000,{waitForTransition:true});
+    request.resolveWrite?.('delete-original-address','confirmed');
+    await tap('.address-page__actions button','退出管理');
+    await web.unique('.address-page__add');
+    await choose(target(await list()));
+    const persisted=await openAddresses();
+    assert.ok(!persisted.some(same),'重新打开后原地址仍存在');
+    await choose(target(persisted));
+    note('新增、设默认、切换、删除原地址及最终回填已核对');
   }
   async function benefits() {
     begin('确认订单优惠方案','切换可用方案并核对选中状态');
@@ -83,7 +156,7 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
       disabled:plan.getAttribute('aria-disabled')==='true',coupon:!!plan.querySelector('.order-benefit-plan__coupon'),
     })));
     const initial=await plans();
-    if(initial.length<2 || initial.every(p=>p.disabled))return note('本单无可切换的优惠方案');
+    if(initial.filter(p=>!p.disabled).length<2)return note('本单无可切换的优惠方案');
     const other=initial.findIndex(p=>!p.selected && !p.disabled);
     assert.ok(other>=0,'没有可切换的优惠方案');
     const select=async i=>{
@@ -94,7 +167,7 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
       },'切换优惠方案后未更新选中状态');
     };
     await select(other);note('已切换优惠方案');
-    const couponPlan=initial.findIndex(p=>p.coupon);
+    const couponPlan=initial.findIndex(p=>p.coupon && !p.disabled);
     if(couponPlan>=0 && couponPlan!==other)await select(couponPlan);
   }
   const nativeQuery=value=>request('POST','/elements',{using:'xpath',value});
@@ -110,10 +183,16 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
     }
     return items;
   }
+  const payCents=state=>{
+    const text=String(state?.paymentText??state?.totalText??'');
+    const match=text.match(/[¥￥]\s*([\d,]+(?:\.\d{1,2})?)/);
+    return match?Math.round(Number(match[1].replaceAll(',',''))*100):null;
+  };
   async function coupons() {
     const state=await read();
-    if(!state.coupon || /暂无可用|无可用|不可用|没有可用/.test(state.coupon))return note('本单未提供可用优惠券');
-    begin('我的优惠券','选择并切换可用优惠券');
+    if(!state.coupon || !state.couponButton || /暂无可用|无可用|不可用|没有可用/.test(state.coupon))return note('本单未提供可用优惠券，跳过优惠券切换');
+    const before=payCents(state);
+    begin('我的优惠券','选择并切换可用优惠券，返回确认订单核对立即支付金额');
     await web.click(state.couponButton);
     await web.native();
     const initial=await wait(async()=>{const buttons=await couponButtons();return buttons.length && buttons;},'未找到原生可用优惠券');
@@ -134,13 +213,19 @@ export function checkoutOptions({web,request,read,openOrder,begin,note}) {
     if(initial.length>1)await select(1);
     const apply=await nativeQuery('//XCUIElementTypeButton[@visible="true" and @enabled="true" and (@label="使用" or @name="使用") and not(ancestor::XCUIElementTypeWebView)]');
     assert.equal(apply.length,1,'无法唯一定位优惠券使用按钮');await web.click(apply[0]);
-    await openOrder();
-    await wait(async()=>/[¥￥]\s*[\d,.]*[1-9]/.test((await read()).coupon),'确认订单未回填优惠券抵扣');
-    note(initial.length>1?'已选择并切换优惠券，核对回填':'只有一张可用券，已选中并核对回填');
+    const returned=await openOrder();
+    const after=await read();
+    assert.ok(after?.loaded!==false,'返回确认订单后页面未加载');
+    assert.ok(after?.coupon && /[¥￥]\s*[\d,.]*[1-9]/.test(after.coupon),'确认订单未回填优惠券抵扣');
+    const returnedCents=payCents(returned),afterCents=payCents(after);
+    assert.ok(returnedCents!==null && afterCents!==null,'返回确认订单后未读到立即支付金额');
+    assert.equal(returnedCents,afterCents,'返回确认订单后立即支付金额不稳定');
+    note(`已切换优惠券并返回确认订单，立即支付金额 ${before??'未知'} → ${afterCents} 分`);
   }
-  return async function exerciseOptions(address) {
+  async function exerciseOptions(address) {
     await addresses(address);
     await benefits();
     await coupons();
-  };
+  }
+  return Object.assign(exerciseOptions,{addressRegression});
 }

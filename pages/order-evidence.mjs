@@ -64,7 +64,8 @@ export function orderMarks(lines,{orderKey,plainTitles=false}={}){
     const {key,y,labels,cents,confidence,expected,identity,enabled,footerY,footerHeight}=mark;
     const anchor={key,y,required:true,footerY,footerHeight,clipped:enabled===undefined};
     if(cents>0 && confidence>=.5 && labels.length===expected){
-      anchor.item={labels,cents,...(identity?{identity}:{}),...(!enabled?{payable:false}:{})};
+      anchor.item={labels,cents,...(identity?{identity}:{}),...(!enabled?{payable:false}:{}),
+        ...(enabled===undefined?{payabilityObserved:false}:{})};
     }
     return anchor;
   });
@@ -106,11 +107,11 @@ export function compareOrders(rows,receipt){
       available.splice(index,1);
       return results[index];
     });
-    return {cents:row.cents,payable:row.payable!==false,amountMatches:row.cents===receipt.cents,
+    return {cents:row.cents,payable:row.payable!==false,amountMatches:row.cents===receipt.cents,extraTitles:available.length,
       titles:row.labels.filter(label=>badge.test(label)).map(safeCourse).slice(0,6),courses};
   });
 }
-export const sameOrder=row=>row.amountMatches && row.courses.length>0 && !row.courses.includes('different');
+export const sameOrder=row=>row.amountMatches && row.courses.length>0 && row.extraTitles===0 && !row.courses.includes('different');
 export const matching=row=>sameOrder(row) && row.payable!==false;
 export function inspectOrders({tree,lines,previous,receipt,scrolled=false,correlated=false,baselineComplete=false}){
   const original=compareOrders(previous,receipt);

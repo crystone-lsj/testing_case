@@ -27,18 +27,18 @@ function fakeApp(empty=true){
   };
   return {app,events};
 }
-const routes=['home','my','sample','all-short','short-detail','pending-list'];
+const routes=['pending-list','home','my','sample','all-short','short-detail'];
 test('all registered routes end at the same unpaid order assertion',async()=>{
   assert.equal(suite.cases.length,routes.length);
   assert.equal(new Set(suite.cases.map(c=>c.id)).size,routes.length);
   for(const [i,entry] of suite.cases.entries()) {
     const {app,events}=fakeApp();await entry.run(app,fixtures[i%2]);
-    assert.deepEqual(events,['before',routes[i],...(i<2?['empty?','empty-list']:[]),i===4?'add-detail':'add','detail-cart',
+    assert.deepEqual(events,['before',routes[i],...(i===1 || i===2?['empty?','empty-list']:[]),i===5?'add-detail':'add','detail-cart',
       'manage','checkout','confirm','address+benefit+coupon','app-and-return','pending']);
   }
 });
 test('a nonempty cart proceeds without attempting a second addition',async()=>{
-  for(const entry of suite.cases.slice(0,2)) {
+  for(const entry of suite.cases.slice(1,3)) {
     const {app,events}=fakeApp(false);await entry.run(app,fixtures[0]);
     assert.ok(!events.includes('add'));assert.equal(events.at(-1),'pending');
   }
@@ -79,7 +79,7 @@ test('missing optional address and plan do not block the coupon branch or order'
   await run();assert.equal(notes.length,3);
 });
 
-function checkoutHarness({methods=fixtures.map(f=>({name:f.method})),paymentError=false,agreement=false,back=order,external=wechat,paymentText=order.paymentText}={}) {
+function checkoutHarness({methods=fixtures.map(f=>({name:f.method})),paymentError=false,agreement=false,back=order,external=wechat,paymentText=order.paymentText,submitError}={}) {
   const clicks=[],frames=[external,appId];let phase='ready';let channel='';let clock=0;
   const request=async(method,path,body)=>{
     if (path==='/context')return;
@@ -93,7 +93,7 @@ function checkoutHarness({methods=fixtures.map(f=>({name:f.method})),paymentErro
     if(path.endsWith('/click')){
       const action=path.split('/')[2];clicks.push(action);
       if(action==='我已阅读并同意')agreement=true;
-      else if(action==='submit'){assert.ok(agreement);phase='external';}
+      else if(action==='submit'){assert.ok(agreement);if(submitError)throw submitError;phase='external';}
       else channel=action;
       return;
     }
@@ -115,6 +115,15 @@ test('no confirmation without agreement, no retry on wrong channel or wrong retu
     await assert.rejects(page.launchUnpaid(fixtures[0],group));
     assert.equal(clicks.filter(c=>c==='submit').length,config.agreement===null?0:1);
   }
+});
+
+test('PAY-22/33: uncertain submit stops handoff without clicking twice; fixed wrong amount stops before the click',async()=>{
+  const timeout=checkoutHarness({submitError:new Error('timeout')});
+  await assert.rejects(timeout.page.launchUnpaid(fixtures[0],group),{code:'IOS_PAYMENT_HANDOFF'});
+  assert.equal(timeout.clicks.filter(c=>c==='submit').length,1);
+  const changed=checkoutHarness();
+  await assert.rejects(changed.page.launchUnpaid({...fixtures[0],payableCents:8799},group),/支付金额与预期不符/);
+  assert.ok(!changed.clicks.includes('submit'));
 });
 
 test('in one order, reuse the test address, switch to another, change plans, select and switch two coupons',async()=>{
@@ -145,9 +154,11 @@ test('in one order, reuse the test address, switch to another, change plans, sel
     if(path==='/elements')return body.value.includes('icon_checkbox')?[0,1].map(i=>({[elementKey]:String(i)})):[{[elementKey]:'apply'}];
     const i=Number(path.split('/')[2]);return path.endsWith('selected')?checks[i]:'icon_checkbox_un';
   };
-  await checkoutOptions({web,request,read:async()=>({loaded:true,hasAddress:true,addressText:rows[addr].detail,contact:address.name,
-    coupon:applied?'优惠券 -¥50.00':'优惠券 查看优惠券',couponButton:'coupon'}),openOrder:async()=>assert.ok(applied),begin(){},note(){}})(address);
-  assert.deepEqual(events.slice(0,5),['address0','address1','plan1','plan0','coupon']);assert.deepEqual(checks,[false,true]);
+  const state=()=>({loaded:true,hasAddress:true,addressText:rows[addr].region+rows[addr].detail,contact:address.name+address.phone,
+    paymentText:applied?'立即支付 ¥50.00':'立即支付 ¥100.00',totalText:applied?'¥50.00':'¥100.00',
+    coupon:applied?'优惠券 -¥50.00':'优惠券 查看优惠券',couponButton:'coupon'});
+  await checkoutOptions({web,request,read:async()=>state(),openOrder:async()=>state(),begin(){},note(){}})(address);
+  assert.deepEqual(events.slice(0,6),['address0','address1','address0','plan1','plan0','coupon']);assert.deepEqual(checks,[false,true]);
 });
 
 test('create the specified address once when none exists and verify form fields, region and return',async()=>{
@@ -249,6 +260,7 @@ test('pending empty checkout clicks once and skips with existing orders',async()
   for(const empty of [true,false]){
     const clicks=[],commands=[];
     const page=createPendingPayment({openMyTab:async()=>{},beginPage(){},note(){},find:async label=>label,
+      navigation:{backToTabs:async()=>commands.push('back-to-tabs')},
       command:async id=>clicks.push(id),
       request:async()=>ordersTree+(empty?tags(['您还没有待付款订单']):tags(['春季数学','共1个课程 应付款：¥88.00','立即支付'])),
       mobile:async command=>{commands.push(command);return {bundleId:appId};}});
@@ -257,7 +269,7 @@ test('pending empty checkout clicks once and skips with existing orders',async()
       assert.deepEqual(clicks,['待付款','去选课']);assert.deepEqual(commands,[]);
     } else {
       await assert.rejects(page.snapshot({enterCourseList:true}),{code:'IOS_OPTIONAL_ABSENT'});
-      assert.deepEqual(clicks,['待付款']);assert.ok(commands.includes('launchApp'));
+      assert.deepEqual(clicks,['待付款']);assert.deepEqual(commands,['back-to-tabs']);
     }
   }
 });
