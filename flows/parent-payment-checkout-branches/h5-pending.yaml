@@ -1,0 +1,68 @@
+id: h5-pending
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- checkout.h5-pending
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 仅首页购物车空态
+allow:
+- back
+- confirm_cancel
+- navigate
+forbid:
+- add_to_cart
+- external_payment
+- pay
+- restart_app
+- send_message
+- submit_diagnosis
+fixture:
+  id: h5-pending
+checkpoints:
+- id: open_profile
+  action: open_profile
+  expect:
+  - signed_in
+- id: open_all_orders
+  action: open_all_orders
+  expect:
+  - orders_or_empty
+  require: open_profile
+- id: select_pending
+  action: select_pending
+  expect:
+  - pending_records_or_empty
+  require: open_all_orders
+- id: empty_pending
+  action: empty_pending
+  expect:
+  - pending_empty
+  require: select_pending
+- id: choose_pending
+  action: choose_pending
+  expect:
+  - choice_list
+  require: empty_pending
+- id: return_pending
+  action: return_pending
+  expect:
+  - pending_empty
+  require: choose_pending
+- id: leave_orders
+  action: leave_orders
+  expect:
+  - signed_in
+  require: return_pending
+- id: select_home
+  action: select_home
+  expect:
+  - home_ready
+  require: leave_orders
+finish: []

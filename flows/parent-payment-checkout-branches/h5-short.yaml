@@ -1,0 +1,45 @@
+id: h5-short
+platforms:
+- ios
+- android
+requires:
+- scroll
+- tap
+- ui_tree
+- back
+- dom
+allow:
+- scroll
+- navigate
+- back
+forbid:
+- restart_app
+- pay
+- send_message
+- submit_diagnosis
+- add_to_cart
+- cancel_order
+rules:
+- course.h5-short
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 首页课程入口仅测
+- 已声明的导航定位
+fixture:
+  id: science_course
+checkpoints:
+- id: short_term
+  action: short_term
+  expect:
+  - short_selected
+- id: short_all
+  action: short_all
+  expect:
+  - short_list
+  require: short_term
+- id: leave_list
+  action: leave_list
+  expect:
+  - home_ready
+  require: short_all
+finish: []

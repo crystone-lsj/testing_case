@@ -1,5 +1,41 @@
 schema: 1
 suites:
-  smoke: [ios-startup]
-  orders: [open-orders]
-  parent-payment-checkout-branches: [science-diagnosis-service]
+  smoke:
+  - ios-startup
+  orders:
+  - open-orders
+  - pending-orders
+  parent-payment:
+  - pending-empty-to-checkout
+  - cart-from-home
+  - empty-cart-to-checkout
+  - home-course-sample
+  - short-course-list-from-home
+  - short-course-detail-from-home
+  parent-payment-checkout-branches:
+  - h5-home-icons
+  - h5-autumn
+  - h5-short
+  - h5-home-cart
+  - h5-pending
+  - science-mode-return
+  - science-service
+  - science-diagnosis
+  - science-diagnosis-service
+  - science-navigation
+  - science-cart-detail
+  - science-replace
+  - h5-my-cart
+  - science-offline
+  - science-online
+  - science-coupon
+  - science-address
+  after-class-homework:
+  - hw-02
+  - hw-04
+  - hw-07
+  - hw-08
+  - hw-01
+  - hw-05
+  - hw-03
+  - hw-06

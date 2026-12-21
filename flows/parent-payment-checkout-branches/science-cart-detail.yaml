@@ -1,0 +1,72 @@
+id: science-cart-detail
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- checkout.science-cart-detail
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 列表为简称
+- 客服、诊断和导航返回
+allow:
+- add_course
+- back
+- navigate
+forbid:
+- cancel_order
+- external_payment
+- pay
+- restart_app
+- send_message
+- submit_diagnosis
+fixture:
+  id: science-cart-detail
+checkpoints:
+- id: autumn
+  action: autumn
+  expect:
+  - autumn_selected
+- id: autumn_science
+  action: autumn_science
+  expect:
+  - autumn_list
+  require: autumn
+- id: mode_offline
+  action: mode_offline
+  expect:
+  - offline_active
+  require: autumn_science
+- id: first_course
+  action: first_course
+  expect:
+  - same_course_and_class_as_original
+  require: mode_offline
+- id: ensure_added
+  action: ensure_added
+  expect:
+  - original_added
+  require: first_course
+- id: detail_cart
+  action: detail_cart
+  expect:
+  - original_in_cart
+  require: ensure_added
+- id: cart_detail
+  action: cart_detail
+  expect:
+  - same_course_and_class_as_original
+  require: detail_cart
+- id: return_to_cart
+  action: return_to_cart
+  expect:
+  - original_in_cart
+  require: cart_detail
+finish:
+- exit_detail_cart
+- leave_detail
+- leave_list

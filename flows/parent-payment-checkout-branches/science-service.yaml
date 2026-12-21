@@ -1,0 +1,62 @@
+id: science-service
+platforms:
+- ios
+- android
+requires:
+- tap
+- ui_tree
+- back
+- dom
+- screenshot
+allow:
+- navigate
+- back
+forbid:
+- restart_app
+- pay
+- send_message
+- submit_diagnosis
+- add_to_cart
+- cancel_order
+rules:
+- course.science-service
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 列表为简称
+- 客服、诊断和导航返回
+fixture:
+  id: science_course
+checkpoints:
+- id: autumn
+  action: autumn
+  expect:
+  - autumn_selected
+- id: autumn_science
+  action: autumn_science
+  expect:
+  - autumn_list
+  require: autumn
+- id: mode_offline
+  action: mode_offline
+  expect:
+  - offline_active
+  require: autumn_science
+- id: first_course
+  action: first_course
+  expect:
+  - same_course_and_class_as_original
+  require: mode_offline
+- id: footer_service
+  action: footer_service
+  expect:
+  - service_ready
+  require: first_course
+- id: back_to_original_class
+  action: back_to_original_class
+  expect:
+  - same_course_and_class_as_original
+  - diagnosis_dialog_absent
+  require: footer_service
+finish:
+- leave_detail
+- leave_list

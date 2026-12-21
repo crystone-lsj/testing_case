@@ -1,0 +1,62 @@
+id: science-diagnosis
+platforms:
+- ios
+- android
+requires:
+- ui_tree
+- tap
+- back
+- screenshot
+- scroll
+- dom
+rules:
+- diagnosis.abandon
+- diagnosis.return.same_class
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 诊断专项从
+- 列表为简称
+- 客服、诊断和导航返回
+allow:
+- navigate
+- scroll
+- back
+forbid:
+- send_message
+- submit_diagnosis
+- add_to_cart
+- restart_app
+fixture:
+  id: eligible_art_course
+  search:
+  - marked_courses
+  - remaining_loaded_courses
+  - alternate_mode
+  visit_each_class_once: true
+  max_pages_per_mode: 6
+  on_exhausted: blocked
+checkpoints:
+- id: list
+  action: open_art_subject_from_home
+  expect: art_course_list
+- id: detail
+  require: list
+  action: open_eligible_diagnosis_course
+  expect: art_course_requires_diagnosis
+  bind:
+    original:
+    - course_title
+    - class_code
+- id: dialog
+  require: detail
+  action: request_diagnosis
+  expect: abandon_dialog_visible
+- id: dismissed
+  require: dialog
+  action: abandon_diagnosis
+  expect:
+  - same_course_and_class_as_original
+  - diagnosis_dialog_absent
+finish:
+- leave_detail
+- leave_list

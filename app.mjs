@@ -85,12 +85,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, preferF
     }
     throw new Error('The My tab did not show 我的订单');
   }
-  const tapOrders = async () => {
-    console.log('点击「我的订单」右侧的「全部」');
-    await tap('全部', button, '我的订单', { expected: '我的订单列表' });
-    return waitForPage(tree => hasOrders(tree) || hasLoginForm(tree), 'The order entry did not open the order list or login form');
-  };
-
   const gradeSheetTitle = '设置年级';
   const hasGradeSheet = tree => visibleNodes(tree, gradeSheetTitle).length > 0;
 
@@ -271,14 +265,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, preferF
     console.log('已确认登录，继续运行用例');
   }
 
-  async function openOrders() {
-    if (hasOrders(await page())) return;
-    setStage('Open the order entry from the My tab');
-    await openMyTab();
-    const destination = await tapOrders();
-    if (!hasOrders(destination)) throw new Error('未进入「我的订单」列表，请检查登录状态。');
-  }
-
   async function checkTransferGuideDismissal() {
     const close = '我知道了';
     const title = '转班、调课入口搬到这里啦～';
@@ -300,62 +286,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, preferF
     return [...tree.matchAll(new RegExp(`<${type}\\b[^>]*>`, 'g'))].map(([node]) => node).filter(node =>
       /\bvisible="true"/.test(node) && (node.includes(`name="${label}"`) || node.includes(`label="${label}"`))
     );
-  }
-
-  async function showPendingOrders() {
-    setStage('Find the pending payment tab');
-    const before = await page();
-    const tabs = visibleNodes(before, '待付款', 'XCUIElementTypeStaticText');
-    if (!hasOrders(before) || tabs.length !== 1) throw new Error('没有找到唯一可见的「待付款」标签。');
-    const position = key => Number(tabs[0].match(new RegExp(`\\b${key}="(-?\\d+)"`))?.[1]);
-    const x = Math.round(position('x') + position('width') / 2);
-    const y = Math.round(position('y') + position('height') / 2);
-    if (!Number.isFinite(x) || !Number.isFinite(y) || position('width') <= 0 || position('height') <= 0) {
-      throw new Error('无法确定「待付款」标签的点击位置。');
-    }
-
-    beginPage('待付款订单', { timeout: 90_000, expected: '待付款空状态或支付入口' });
-    setStage('切换待付款标签');
-    await request('POST', '/actions', {
-      actions: [{
-        id: 'order-tab',
-        type: 'pointer',
-        parameters: { pointerType: 'touch' },
-        actions: [
-          { type: 'pointerMove', origin: 'viewport', duration: 0, x, y },
-          { type: 'pointerDown', button: 0 },
-          { type: 'pause', duration: 75 },
-          { type: 'pointerUp', button: 0 },
-        ],
-      }],
-    }, 40_000);
-
-    setStage('Verify pending payment results');
-    const emptyMessage = '您还没有待付款订单';
-    const hadPayButton = visibleNodes(before, '立即支付').length > 0;
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const tree = await page();
-      if (hasOrders(tree)) {
-        if (visibleNodes(tree, emptyMessage).length > 0) {
-          console.log(`待付款页已显示「${emptyMessage}」`);
-          return;
-        }
-        if (!hadPayButton && visibleNodes(tree, '立即支付').length > 0) {
-          console.log('待付款页已显示「立即支付」');
-          return;
-        }
-        // Some visible order content is marked hidden in the accessibility snapshot.
-        if (attempt === 2 || attempt === 5) {
-          const text = await readScreenText();
-          if (text.replace(/\s+/g, '').includes(emptyMessage)) {
-            console.log(`已从真机画面确认待付款页显示「${emptyMessage}」`);
-            return;
-          }
-        }
-      }
-      await delay(650);
-    }
-    throw new Error('点击「待付款」后，未看到该标签对应的空状态或新出现的支付入口。');
   }
 
   async function openCartFromMy() {
@@ -393,6 +323,6 @@ export function createApp({ now=Date.now, locator, firstStudent = false, preferF
   const navigation = createInAppNavigation({ now, request, mobile, find, command, beginPage });
   const pendingPayment = createPendingPayment({ now, request, mobile, openMyTab, find, command, beginPage, note, navigation, recognize:locator?.recognize });
   const afterClassHomework = createAfterClassHomework({ now, locator, request, mobile, nativeRequest, setStage, beginPage, observePage });
-  return { note, prepareForBusinessTests, openOrders, showPendingOrders, checkTransferGuideDismissal,
+  return { note, prepareForBusinessTests, checkTransferGuideDismissal,
     openCartFromMy, openListFromEmptyPendingOrders, navigation, courseSelection, cartRegression, orderConfirmation, pendingPayment, afterClassHomework };
 }

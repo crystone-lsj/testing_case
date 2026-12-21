@@ -1,0 +1,42 @@
+id: pending-orders
+platforms:
+- ios
+- android
+requires:
+- ui_tree
+- tap
+- back
+source: README.md
+rules:
+- startup.session
+- orders.list
+- orders.pending
+allow:
+- navigate
+- back
+forbid:
+- restart_app
+- pay
+- cancel_order
+fixture:
+  id: signed_in_student
+checkpoints:
+- id: profile
+  action: open_profile
+  expect: signed_in
+- id: orders
+  require: profile
+  action: open_all_orders
+  expect: orders_or_empty
+- id: pending
+  require: orders
+  action: select_pending
+  expect: pending_records_or_empty
+- id: returned
+  require: pending
+  action: leave_orders
+  expect: signed_in
+- id: home
+  require: returned
+  action: select_home
+  expect: home_ready

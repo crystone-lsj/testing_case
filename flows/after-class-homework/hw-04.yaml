@@ -1,0 +1,76 @@
+id: hw-04
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- homework.hw-04
+source: requirements/after-class-homework/test-plan.md
+source_lines:
+- 登录时选择第一位学员
+- '| HW-04 |'
+allow:
+- back
+- navigate
+forbid:
+- add_to_cart
+- cancel_order
+- pay
+- restart_app
+- send_message
+fixture:
+  id: hw-04
+checkpoints:
+- id: learning
+  action: learning
+  expect:
+  - learning_ready
+- id: all_courses
+  action: all_courses
+  expect:
+  - courses_loaded
+  require: learning
+- id: homework_class
+  action: homework_class
+  expect:
+  - same_class
+  require: all_courses
+- id: required_task
+  action: required_task
+  expect:
+  - exercise_pending
+  require: homework_class
+- id: required_camera
+  action: required_camera
+  expect:
+  - empty_camera
+  require: required_task
+- id: take_photo
+  action: take_photo
+  expect:
+  - one_photo
+  require: required_camera
+- id: discard_required
+  action: discard_required
+  expect:
+  - same_exercise_pending
+  require: take_photo
+- id: required_camera_again
+  action: required_camera
+  expect:
+  - empty_camera
+  require: discard_required
+- id: discard_empty
+  action: discard_empty
+  expect:
+  - same_exercise_pending
+  require: required_camera_again
+finish:
+- leave_practice
+- leave_lessons
+- leave_courses
+- leave_learning

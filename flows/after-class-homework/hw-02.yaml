@@ -1,0 +1,50 @@
+id: hw-02
+platforms:
+- ios
+- android
+requires:
+- dom
+- tap
+- ui_tree
+rules:
+- homework.hw-02
+source: requirements/after-class-homework/test-plan.md
+source_lines:
+- 登录时选择第一位学员
+- '| HW-02 |'
+allow:
+- navigate
+forbid:
+- add_to_cart
+- cancel_order
+- pay
+- restart_app
+- send_message
+fixture:
+  id: hw-02
+checkpoints:
+- id: learning
+  action: learning
+  expect:
+  - learning_ready
+- id: all_courses
+  action: all_courses
+  expect:
+  - courses_loaded
+  require: learning
+- id: homework_class
+  action: homework_class
+  expect:
+  - same_class
+  require: all_courses
+- id: optional_task
+  action: optional_task
+  expect:
+  - question_available
+  require: homework_class
+- id: watch_video
+  action: watch_video
+  expect:
+  - video_ended
+  require: optional_task
+finish: []

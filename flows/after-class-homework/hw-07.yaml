@@ -1,0 +1,66 @@
+id: hw-07
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- homework.hw-07
+source: requirements/after-class-homework/test-plan.md
+source_lines:
+- 登录时选择第一位学员
+- '| HW-07 |'
+allow:
+- back
+- navigate
+forbid:
+- add_to_cart
+- cancel_order
+- pay
+- restart_app
+- send_message
+fixture:
+  id: hw-07
+checkpoints:
+- id: learning
+  action: learning
+  expect:
+  - learning_ready
+- id: all_courses
+  action: all_courses
+  expect:
+  - courses_loaded
+  require: learning
+- id: homework_class
+  action: homework_class
+  expect:
+  - same_class
+  require: all_courses
+- id: required_task
+  action: required_task
+  expect:
+  - exercise_pending
+  require: homework_class
+- id: required_camera
+  action: required_camera
+  expect:
+  - empty_camera
+  require: required_task
+- id: twenty_limit
+  action: twenty_limit
+  expect:
+  - twenty_only
+  require: required_camera
+- id: discard_required
+  action: discard_required
+  expect:
+  - same_exercise_pending
+  require: twenty_limit
+finish:
+- leave_practice
+- leave_lessons
+- leave_courses
+- leave_learning

@@ -1,0 +1,72 @@
+id: hw-03
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- homework.hw-03
+source: requirements/after-class-homework/test-plan.md
+source_lines:
+- 登录时选择第一位学员
+- '| HW-03 |'
+allow:
+- back
+- navigate
+- submit_optional
+forbid:
+- add_to_cart
+- cancel_order
+- pay
+- restart_app
+- send_message
+fixture:
+  id: hw-03
+checkpoints:
+- id: learning
+  action: learning
+  expect:
+  - learning_ready
+- id: all_courses
+  action: all_courses
+  expect:
+  - courses_loaded
+  require: learning
+- id: homework_class
+  action: homework_class
+  expect:
+  - same_class
+  require: all_courses
+- id: optional_task
+  action: optional_task
+  expect:
+  - question_available
+  require: homework_class
+- id: start_video
+  action: start_video
+  expect:
+  - video_playing
+  require: optional_task
+- id: video_camera
+  action: video_camera
+  expect:
+  - empty_camera
+  require: start_video
+- id: single_preview
+  action: single_preview
+  expect:
+  - preview_ready
+  require: video_camera
+- id: submit_optional
+  action: submit_optional
+  expect:
+  - original_wrong
+  require: single_preview
+finish:
+- leave_topic
+- leave_lessons
+- leave_courses
+- leave_learning

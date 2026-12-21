@@ -1,0 +1,64 @@
+id: h5-my-cart
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- tap
+- ui_tree
+rules:
+- checkout.h5-my-cart
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 仅首页购物车空态
+allow:
+- back
+- confirm_clear
+- navigate
+forbid:
+- add_to_cart
+- cancel_order
+- external_payment
+- pay
+- restart_app
+- send_message
+- submit_diagnosis
+fixture:
+  id: h5-my-cart
+checkpoints:
+- id: open_profile
+  action: open_profile
+  expect:
+  - signed_in
+- id: my_cart
+  action: my_cart
+  expect:
+  - cart_loaded
+  require: open_profile
+- id: empty_cart
+  action: empty_cart
+  expect:
+  - cart_empty
+  require: my_cart
+- id: choose_cart
+  action: choose_cart
+  expect:
+  - choice_list
+  require: empty_cart
+- id: return_cart
+  action: return_cart
+  expect:
+  - cart_empty
+  require: choose_cart
+- id: exit_my_cart
+  action: exit_my_cart
+  expect:
+  - signed_in
+  require: return_cart
+- id: select_home
+  action: select_home
+  expect:
+  - home_ready
+  require: exit_my_cart
+finish: []

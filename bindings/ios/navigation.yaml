@@ -3,9 +3,21 @@ revision: ios-1
 app: com.student.learnwhat
 # 只允许端侧已审核的导航角色。候选序号来自本次 DOM 观察。
 bindings:
+  open_science_icon: {page: home, role: 'subject:科学思维', action: tap}
+  autumn: {page: home, role: 'term:秋季课', action: tap}
+  short_term: {page: home, role: 'term:短期班', action: tap}
+  short_all: {page: home, role: 'short:all', action: tap}
+  scroll_short: {page: home, role: 'short:scroll', action: scroll, direction: down}
+  autumn_first: {page: home, role: 'autumn:first', action: tap}
+  autumn_science: {page: home, role: 'autumn:science', action: tap}
+  footer_service: {page: detail, role: 'web:footer_service', action: tap}
+  open_map: {page: detail, role: 'web:map', action: tap}
+  leave_map: {page: map, role: '返回', action: back, parent: detail}
   open_profile: {page: home, role: 'tab:我的', action: tap}
   select_home: {page: mine, role: 'tab:选课', action: tap}
   open_all_orders: {page: mine, role: 'orders:all', action: tap}
+  select_pending: {page: orders, role: 'orders:pending', action: tap}
+  abandon_diagnosis: {page: detail, role: 'web:abandon', action: tap}
   leave_orders: {page: orders, role: '返回', action: back, parent: mine}
   open_art_subject_from_home: {page: home, role: 'subject:美育', action: tap}
   course_card: {page: list, role: 'web:candidate_{index}', action: tap}
@@ -17,3 +29,64 @@ bindings:
   back_to_original_class: {page: service, role: 'visual:back', action: back, parent: detail}
   leave_detail: {page: detail, role: 'web:back', action: back, parent: list}
   leave_list: {page: list, role: 'web:back', action: back, parent: home}
+  learning: {page: home, role: 'tab:学习', action: tap}
+  all_courses: {page: learning, role: 'learning:all', action: tap}
+  homework_class: {page: courses, role: 'web:course_{index}', action: tap}
+  required_task: {page: lessons, role: 'web:exercise_{index}', action: tap}
+  optional_task: {page: lessons, role: 'web:exercise_{index}', action: tap}
+  expand_lesson: {page: lessons, role: 'web:expand_{index}', action: tap}
+  required_camera: {page: practice, role: 'web:capture', action: tap}
+  start_video: {page: topic, role: 'web:video_{index}', action: tap}
+  watch_video: {page: topic, role: 'web:video_{index}', action: tap}
+  topic_camera: {page: topic, role: 'web:photo_{index}', action: tap}
+  video_camera: {page: video, role: 'video:camera', action: tap}
+  exit_video: {page: video, role: '返回', action: back, parent: topic}
+  shutter: {page: camera, role: 'camera:shutter', action: tap}
+  discard: {page: camera, role: 'camera:cancel', action: tap}
+  confirm_discard: {page: camera, role: 'camera:discard', action: tap}
+  ack_limit: {page: camera, role: 'camera:limit', action: tap}
+  retake: {page: camera, role: 'camera:retake', action: tap}
+  prepare_submit: {page: camera, role: 'camera:submit', action: tap}
+  continue_photo: {page: camera, role: 'camera:continue', action: tap}
+  submit_required: {page: camera, role: 'camera:confirm', action: tap}
+  submit_optional: {page: camera, role: 'camera:submit', action: tap}
+  leave_practice: {page: practice, role: 'web:back', action: back, parent: lessons}
+  leave_topic: {page: topic, role: 'web:back', action: back, parent: lessons}
+  leave_lessons: {page: lessons, role: 'web:back', action: back, parent: courses}
+  leave_courses: {page: courses, role: 'web:back', action: back, parent: learning}
+  leave_learning: {page: learning, role: 'tab:选课', action: tap}
+  home_cart: {page: home, role: 'home:cart', action: tap}
+  my_cart: {page: mine, role: 'mine:cart', action: tap}
+  manage: {page: cart, role: 'web:manage', action: tap}
+  select_all: {page: cart, role: 'web:select_all', action: tap}
+  delete_cart: {page: cart, role: 'web:delete', action: tap}
+  confirm_clear: {page: cart, role: 'web:clear', action: tap}
+  choose_cart: {page: cart, role: 'web:choose', action: tap}
+  return_cart: {page: list, role: 'web:back', action: back, parent: cart}
+  exit_home_cart: {page: cart, role: 'web:back', action: back, parent: home}
+  exit_my_cart: {page: cart, role: 'web:back', action: back, parent: mine}
+  choose_pending: {page: orders, role: 'orders:choose', action: tap}
+  return_pending: {page: list, role: 'web:back', action: back, parent: orders}
+  cancel_pending: {page: orders, role: 'cancel:{index}', action: tap}
+  confirm_cancel: {page: orders, role: 'orders:confirm_cancel', action: tap}
+  add_course: {page: detail, role: 'web:add', action: tap}
+  add_alternate: {page: detail, role: 'web:add', action: tap}
+  replace: {page: detail, role: 'web:replace', action: tap}
+  detail_cart: {page: detail, role: 'web:cart', action: tap}
+  cart_detail: {page: cart, role: 'web:detail_{index}', action: tap}
+  return_to_cart: {page: detail, role: 'web:back', action: back, parent: cart}
+  exit_detail_cart: {page: cart, role: 'web:back', action: back, parent: detail}
+  toggle_course: {page: cart, role: 'web:check_{index}', action: tap}
+  checkout: {page: cart, role: 'web:checkout', action: tap}
+  short_card: {page: home, role: 'short:card_{index}', action: tap}
+  choose_method: {page: order, role: 'web:method_{index}', action: tap}
+  pay: {page: order, role: 'web:pay', action: tap}
+  coupon_list: {page: order, role: 'web:coupon', action: tap}
+  return_coupon: {page: coupons, role: '返回', action: back, parent: order}
+  addresses: {page: order, role: 'web:address', action: tap}
+  new_address: {page: address, role: 'web:new', action: tap}
+  save_address: {page: address_form, role: 'web:save', action: tap}
+  remove_original: {page: address, role: 'web:delete_{index}', action: tap}
+  choose_address: {page: address, role: 'web:select_{index}', action: tap}
+  back_order: {page: order, role: 'web:back', action: back, parent: cart}
+  close_guide: {page: camera, role: 'camera:guide', action: tap}

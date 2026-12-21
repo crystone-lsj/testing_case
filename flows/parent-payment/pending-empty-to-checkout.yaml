@@ -1,0 +1,89 @@
+id: pending-empty-to-checkout
+platforms:
+- ios
+- android
+requires:
+- back
+- dom
+- scroll
+- tap
+- ui_tree
+rules:
+- checkout.pending-empty-to-checkout
+source: requirements/parent-payment/test-plan.md
+source_lines:
+- '| 01 |'
+- '**主套件'
+- 启动器选择
+allow:
+- add_course
+- back
+- navigate
+- pay
+- scroll
+forbid:
+- cancel_order
+- external_payment
+- restart_app
+- send_message
+- submit_diagnosis
+fixture:
+  id: pending-empty-to-checkout
+checkpoints:
+- id: open_profile
+  action: open_profile
+  expect:
+  - signed_in
+- id: open_all_orders
+  action: open_all_orders
+  expect:
+  - orders_or_empty
+  require: open_profile
+- id: select_pending
+  action: select_pending
+  expect:
+  - pending_records_or_empty
+  require: open_all_orders
+- id: require_empty
+  action: require_empty
+  expect:
+  - pending_empty
+  require: select_pending
+- id: choose_pending
+  action: choose_pending
+  expect:
+  - choice_list
+  require: require_empty
+- id: from_list
+  action: from_list
+  expect:
+  - original_in_cart
+  require: choose_pending
+- id: select_course
+  action: select_course
+  expect:
+  - only_target_selected
+  require: from_list
+- id: checkout
+  action: checkout
+  expect:
+  - matching_quote
+  require: select_course
+- id: review_order
+  action: review_order
+  expect:
+  - channel_ready
+  require: checkout
+- id: handoff
+  action: handoff
+  expect:
+  - manual_return
+  require: review_order
+- id: verify_pending
+  action: verify_pending
+  expect:
+  - new_order_verified
+  require: handoff
+finish:
+- leave_orders
+- select_home

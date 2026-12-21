@@ -1,0 +1,43 @@
+id: h5-autumn
+platforms:
+- ios
+- android
+requires:
+- tap
+- ui_tree
+- back
+- dom
+allow:
+- navigate
+- back
+forbid:
+- restart_app
+- pay
+- send_message
+- submit_diagnosis
+- add_to_cart
+- cancel_order
+rules:
+- course.h5-autumn
+source: requirements/parent-payment-checkout-branches/test-plan.md
+source_lines:
+- 首页课程入口仅测
+- 已声明的导航定位
+fixture:
+  id: science_course
+checkpoints:
+- id: autumn
+  action: autumn
+  expect:
+  - autumn_selected
+- id: autumn_first
+  action: autumn_first
+  expect:
+  - term_list
+  require: autumn
+- id: leave_list
+  action: leave_list
+  expect:
+  - home_ready
+  require: autumn_first
+finish: []
