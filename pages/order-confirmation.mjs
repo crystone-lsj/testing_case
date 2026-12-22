@@ -10,6 +10,19 @@ const order='main.order-confirm-page';
 const moneyText='(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d{1,2})?';
 const paymentLabel=new RegExp(`^(立即付款|立即支付|确认支付)(?:\\s*[¥￥]\\s*${moneyText})?$`);
 const exactCourse=name=>String(name??'').normalize('NFKC').replace(/\s+/g,'');
+const termOf=name=>String(name??'').match(/春季|暑期|暑假|秋季|寒假/)?.[0]?.replace('暑期','暑假');
+function sameCourseDisplay(expected,actual,semester='') {
+  const left=exactCourse(expected), right=exactCourse(actual);
+  if(left===right)return true;
+  const compactLeft=cleanCourse(left), compactRight=cleanCourse(right);
+  if(!compactLeft || compactLeft!==compactRight)return false;
+  const actualTerm=termOf(right), renderedTerm=termOf(semester);
+  return Boolean(actualTerm && renderedTerm && actualTerm===renderedTerm);
+}
+function sameCourseList(state,courses) {
+  if(!Array.isArray(state?.courses) || state.courses.length!==courses.length)return false;
+  return state.courses.every((actual,index)=>sameCourseDisplay(courses[index],actual,state.semesters?.[index]?.join(' ')));
+}
 export function amount(text) {
   const m=String(text).match(new RegExp(`[¥￥]\\s*(${moneyText})(?![\\d,.])`));
   if(!m)return null;
@@ -20,7 +33,7 @@ export function assertReceipt(state,courses,cents) {
   assert.ok(courses.length && courses.every(exactCourse), '缺少目标课程');
   assert.ok(state.loaded && !state.success,'未处于确认订单页或已发生支付');
   assert.ok(!state.enrollmentGuard,'报名冲突未处理，禁止发起订单');
-  assert.deepEqual(state.courses.map(exactCourse).sort(),courses.map(exactCourse).sort(),'确认订单与选课单课程不一致');
+  assert.ok(sameCourseList(state,courses),'确认订单与选课单课程不一致');
   const button=amount(state.paymentText),summary=amount(state.totalText);
   const total=button??summary;
   assert.ok(paymentLabel.test(state.paymentText) && total>0,'仅验证正金额的外部支付跳转，禁止零元报名或签约');
@@ -94,6 +107,9 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
   const read=()=>evaluate(readCheckout);
   const openOrder=async()=>{
     await web.open(`${order} .order-confirm-page__pay`);
+    // Payment methods may be lazy-rendered below the initial viewport.
+    // Reveal the payment surface before taking the first business snapshot.
+    await web.reveal('.order-pay-methods');
     return wait(async()=>{const state=await read();return state.loaded && state.courses.length && state;},'确认订单没有课程信息');
   };
   async function withOrder(courses,run,detail) {
@@ -105,7 +121,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
         checkOrderIdentity(state,detail);
         return await run(state.courses);
       }
-      assert.deepEqual(state.courses.map(exactCourse).sort(),courses.map(exactCourse).sort(),'结算课程与所选班级不符');
+      assert.ok(sameCourseList(state,courses),'结算课程与所选班级不符');
       return await run();
     } catch (error) {
       external=error.code==='IOS_PAYMENT_HANDOFF';
@@ -177,6 +193,7 @@ export function createOrderConfirmation({request,mobile,now=Date.now,beginPage=(
   async function inspectChannels(enabled=[]) {
     const choices=enabled.map(c=>c.method).filter(name=>['微信支付','支付宝支付'].includes(name));
     begin('确认订单','核对本单可用渠道，按实际展示选择',{pageId:'order-confirmation',intent:'select',choices});
+    await web.reveal('.order-pay-methods');
     return wait(async()=>{
       const state=await read();
       if(!state.loaded || state.paymentLoading)return;

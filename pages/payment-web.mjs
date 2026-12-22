@@ -23,6 +23,37 @@ export function paymentWeb(request,now=Date.now) {
       }
     },`未找到可见的 ${selector} 页面`,18000,{waitForTransition:true});
   }
+  async function reveal(selector) {
+    return wait(async()=>{
+      const state=await evaluate(css=>{
+        if(document.visibilityState==='hidden')return false;
+        const visible=el=>el && getComputedStyle(el).visibility!=='hidden' &&
+          getComputedStyle(el).display!=='none' && el.getClientRects().length;
+        const target=[...document.querySelectorAll(css)].find(visible);
+        if(target){
+          const rect=target.getBoundingClientRect();
+          if(rect.top<0 || rect.bottom>innerHeight || rect.left<0 || rect.right>innerWidth)
+            target.scrollIntoView({block:'center',inline:'nearest'});
+          return {found:true};
+        }
+        // Payment methods are lazy-rendered below the first viewport. When
+        // they are not in the DOM yet, move the largest scrollable container
+        // by one viewport and let the next poll observe the newly rendered UI.
+        const candidates=[document.scrollingElement,...document.querySelectorAll('main,section,div')]
+          .filter(el=>el && el.scrollHeight>el.clientHeight+2 &&
+            (el===document.scrollingElement || /auto|scroll/.test(getComputedStyle(el).overflowY)));
+        const container=candidates.sort((a,b)=>(b.scrollHeight-b.clientHeight)-(a.scrollHeight-a.clientHeight))[0];
+        if(!container)return {found:false,moved:false};
+        const before=container.scrollTop;
+        const maximum=container.scrollHeight-container.clientHeight;
+        container.scrollTop=Math.min(maximum,before+Math.max(320,Math.round(container.clientHeight*.8)));
+        return {found:false,moved:container.scrollTop>before};
+      },selector);
+      // Older request adapters return a boolean from execute/sync. Preserve
+      // that contract while live WebViews return the richer scroll state.
+      return state===true || state?.found===true ? true : undefined;
+    },`未找到可滚动到的 ${selector} 页面区域`,10000,{waitForTransition:true});
+  }
   async function find(selector,exactText) {
     return evaluate((css,expected,viewport)=>{
       if(document.visibilityState==='hidden')return [];
@@ -42,5 +73,5 @@ export function paymentWeb(request,now=Date.now) {
       return matches[0];
     },`页面未找到 ${exactText??selector}`,18000,{target:{surface:'web',selector:selector.replaceAll(':not(:disabled)',''),text:exactText}});
   }
-  return {wait,evaluate,open,find,native,unique,click,tap:async(css,label)=>click(await unique(css,label))};
+  return {wait,evaluate,open,reveal,find,native,unique,click,tap:async(css,label)=>click(await unique(css,label))};
 }

@@ -79,6 +79,35 @@ test('missing optional address and plan do not block the coupon branch or order'
   await run();assert.equal(notes.length,3);
 });
 
+test('payment channel inspection reveals a lazy payment surface before declaring it absent',async()=>{
+  let revealed=false;
+  const request=async(method,path,body)=>{
+    if(path==='/execute/sync'){
+      if(body.script.includes('scrollIntoView')){revealed=true;return true;}
+      if(body.script.includes('function readCheckout'))return {
+        loaded:true,success:false,courses:group,semesters:[['春季']],subjectTags:[],
+        paymentText:'立即支付 ¥88.00',totalText:'¥88.00',payEnabled:true,
+        paymentLoading:false,paymentError:false,
+        methods:revealed?[{name:'微信支付',disabled:false}]:[],method:'微信支付',
+        agreed:false,agreements:[],hasAddress:false,addressText:'',contact:'',
+        tuitionText:'¥88.00',coupon:'',couponButton:null,couponDisabled:false,couponPlanPending:false,
+      };
+      return true;
+    }
+    if(path==='/context')return;
+    throw Error(`${method} ${path}`);
+  };
+  const page=createOrderConfirmation({request,beginPage(){}});
+  assert.deepEqual(await page.inspectChannels(fixtures),['微信支付']);
+  assert.equal(revealed,true);
+});
+
+test('confirmation pages may include the semester in the full title while the cart uses an abbreviation',()=>{
+  const state={loaded:true,success:false,courses:['【线下】一年级寒假S'],semesters:[['寒假']],
+    paymentText:'立即支付 ¥88.00',totalText:'¥88.00'};
+  assert.doesNotThrow(()=>assertReceipt(state,['【线下】一年级S'],8800));
+});
+
 function checkoutHarness({methods=fixtures.map(f=>({name:f.method})),paymentError=false,agreement=false,back=order,external=wechat,paymentText=order.paymentText,submitError}={}) {
   const clicks=[],frames=[external,appId];let phase='ready';let channel='';let clock=0;
   const request=async(method,path,body)=>{

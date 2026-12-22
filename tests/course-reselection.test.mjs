@@ -79,6 +79,11 @@ test('an explicitly configured course is tried first',async()=>{
   assert.equal(await page.addCourseFromList({course:'课程2'}),'课程2');
   assert.deepEqual(clicks,['open-1-0','action']);
 });
+test('an already added first course is skipped and the next eligible course is tried',async()=>{
+  const {page,clicks}=fixture({labels:['已添加选课单','添加选课单']});
+  assert.equal(await page.addCourseFromList(),'课程2');
+  assert.deepEqual(clicks,['open-0-0','back','open-1-1','action']);
+});
 test('short course detail also requires a separate back tap before choosing another native card',async()=>{
   const {page,clicks}=fixture({short:true});
   assert.equal(await page.addShortCourse(),'课程2');

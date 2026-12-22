@@ -542,7 +542,16 @@ export function createCourseSelection({request,mobile,now=Date.now,setStage,begi
       });
       const ready=s=>s.name && !s.dialog && (s.action||s.diagnosis||s.added);
       const before=await web.wait(async()=>{const s=await read();return ready(s) && s;},'未读到课程名称或加购入口');
-      if(!expected)assert.ok(!before.added,'当前班级已在选课单，请为本入口准备新的可加购班级');
+      if(!expected && before.added){
+        // A previous interrupted run may leave the first visible course in
+        // the cart. For exploratory entry flows, skip that course and let
+        // the list loop try the next eligible class instead of handing a
+        // deterministic data precondition to the Agent as a page failure.
+        note('当前班级已在选课单，返回列表改选下一门可加购课程');
+        assert.ok(before.back,'已加购班级缺少详情返回入口');
+        await web.click(before.back);
+        return null;
+      }
       if(expected){
         assert.ok(before.name===expected.course && before.code===expected.code,'加购前课程变化');
         if(before.added){
