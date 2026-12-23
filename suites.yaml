@@ -2,6 +2,7 @@ schema: 1
 suites:
   smoke:
   - ios-startup
+  - ios-login
   orders:
   - open-orders
   - pending-orders

@@ -17,6 +17,7 @@ suites:
     source: cases/ios-startup.mjs
     cases:
       - {id: ios-startup, batch: A, ios: m2_session_check, data: 测试 IPA 与学员账号, expect: 安装、隐私和系统授权、学员及登录态正确，失败阻断业务, effects: 安装、授权、受控登录}
+      - {id: ios-login, batch: A, ios: m6_login_case, data: 本地测试账号与密码, expect: 未登录时完成登录、隐私同意、学员选择并回到选课首页, effects: 受控登录}
   orders:
     source: cases/{open-orders,pending-orders}.mjs
     cases:

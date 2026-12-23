@@ -1,17 +1,23 @@
 id: ios-startup
 platforms: [ios]
-requires: [ui_tree, tap, back]
+session: startup
+requires: [ui_tree, tap]
 source: README.md
 rules: [startup.session]
 allow: [navigate, back]
 forbid: [restart_app]
-fixture: {id: signed_in_student}
-entry: {orders: leave_orders}
-checkpoints:
-  - id: profile
-    action: open_profile
-    expect: signed_in
-  - id: home
-    require: profile
-    action: select_home
-    expect: home_ready
+fixture: {id: app_launchable}
+startup:
+  - id: accept_app_privacy
+    kind: tap_if_present
+    labels: [同意并进入, 同意并打开, 同意]
+    roles: [button, text]
+    settle_seconds: 0.8
+  - id: collapse_grade_sheet
+    kind: dismiss_row_arrow_if_present
+    title: 设置年级
+    arrow_role: button
+    arrow_size: [36, 52]
+    right_margin: 4
+    settle_seconds: 0.6
+checkpoints: []

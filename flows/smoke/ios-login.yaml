@@ -1,0 +1,64 @@
+id: ios-login
+platforms: [ios]
+session: login
+requires: [ui_tree, tap, input]
+source: cases/ios-login.mjs
+rules: [startup.login]
+allow: [navigate, input]
+forbid: [restart_app]
+fixture: {id: signed_in_student}
+login_guards: [点击登录, 验证码登录, 密码登录, 选择学员]
+startup:
+  - id: open_profile_for_login_check
+    kind: tap_if_present
+    labels: [我的]
+    roles: [tab, button]
+    settle_seconds: 0.8
+  - id: open_login_entry
+    kind: tap_if_present
+    labels: [点击登录]
+    roles: [button, text]
+    required: true
+    settle_seconds: 0.8
+  - id: switch_to_password_login
+    kind: tap_if_present
+    labels: [密码登录]
+    roles: [button, text]
+    required: true
+    settle_seconds: 0.8
+  - id: password_login
+    kind: password_login_if_present
+    input_roles: [textField, secureTextField, input, text_field, secure_text_field]
+    submit_labels: [登录, 点击登录, 立即登录]
+    submit_roles: [button]
+    required: true
+    settle_seconds: 1.0
+  - id: accept_login_privacy
+    kind: tap_if_present
+    labels: [同意并打开, 同意]
+    roles: [button, text]
+    settle_seconds: 0.8
+  - id: collapse_grade_sheet_after_login
+    kind: dismiss_row_arrow_if_present
+    title: 设置年级
+    arrow_role: button
+    arrow_size: [36, 52]
+    right_margin: 4
+    settle_seconds: 0.6
+  - id: select_first_student
+    kind: tap_first_card_if_present
+    headers: [选择学员, 请选择学员, 选择学生, 确认绑定]
+    min_width_ratio: 0.55
+    settle_seconds: 1.0
+  - id: return_to_home
+    kind: tap_if_present
+    labels: [选课]
+    roles: [tab, button]
+    required: true
+    settle_seconds: 0.8
+  - id: verify_login_home
+    kind: wait_for_labels
+    labels: [选课, 我的]
+    required: true
+    settle_seconds: 0.2
+checkpoints: []
