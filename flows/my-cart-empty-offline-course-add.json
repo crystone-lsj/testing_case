@@ -1,0 +1,119 @@
+{
+  "id": "my-cart-empty-offline-course-add",
+  "title": "空选课单筛选线下面授并添加六年级寒假A+课程",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {"app": "com.student.learnwhat"},
+      "expect_text": ["学什么"]
+    },
+    {
+      "id": "look-home",
+      "tool": "look",
+      "expect_text": ["我的"]
+    },
+    {
+      "id": "open-my-page",
+      "tool": "tap",
+      "args": {"target": {"label": "我的"}},
+      "expect_text": ["我的订单"]
+    },
+    {
+      "id": "look-my-page",
+      "tool": "look",
+      "expect_text": ["我的", "我的订单"]
+    },
+    {
+      "id": "open-course-cart",
+      "tool": "tap",
+      "args": {"target": {"text": "选课单"}},
+      "expect_text": ["选课单"]
+    },
+    {
+      "id": "look-empty-course-cart",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["选课单", "去选课"]
+    },
+    {
+      "id": "go-select-course",
+      "tool": "tap",
+      "args": {"target": {"text": "去选课"}},
+      "expect_text": ["课程列表"]
+    },
+    {
+      "id": "look-online-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["模式", "【在线】"]
+    },
+    {
+      "id": "open-mode-filter",
+      "tool": "tap",
+      "args": {"target": {"text": "模式"}},
+      "expect_text": ["线下面授"]
+    },
+    {
+      "id": "look-mode-options",
+      "tool": "look",
+      "expect_text": ["线下面授", "确定"]
+    },
+    {
+      "id": "select-offline-mode",
+      "tool": "tap",
+      "args": {"target": {"text": "线下面授"}}
+    },
+    {
+      "id": "look-selected-offline-mode",
+      "tool": "look",
+      "expect_text": ["线下面授", "确定"]
+    },
+    {
+      "id": "confirm-offline-mode",
+      "tool": "tap",
+      "args": {"target": {"text": "确定"}}
+    },
+    {
+      "id": "look-offline-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["线下面授", "【线下】"]
+    },
+    {
+      "id": "open-first-offline-course",
+      "tool": "tap",
+      "args": {"target": {"text": "【线下】六年级寒假A+", "index": 0}},
+      "expect_text": ["【线下】六年级寒假A+", "添加选课单"]
+    },
+    {
+      "id": "look-course-detail",
+      "tool": "look",
+      "expect_text": ["【线下】六年级寒假A+", "添加选课单"]
+    },
+    {
+      "id": "add-course-to-cart",
+      "tool": "tap",
+      "args": {"target": {"text": "添加选课单"}}
+    },
+    {
+      "id": "wait-after-add",
+      "tool": "wait",
+      "args": {"seconds": 2}
+    },
+    {
+      "id": "open-cart-after-add",
+      "tool": "tap",
+      "args": {"target": {"label": "选课单"}},
+      "expect_text": ["选课单", "【线下】六年级寒假A+"]
+    },
+    {
+      "id": "look-cart-after-add",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["选课单", "【线下】六年级寒假A+"]
+    }
+  ],
+  "final_expect_text": ["选课单", "【线下】六年级A+", "寒假"]
+}

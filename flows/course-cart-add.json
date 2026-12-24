@@ -1,0 +1,73 @@
+{
+  "id": "course-cart-add",
+  "title": "秋季课科学思维首课加入选课单并核对",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {"app": "com.student.learnwhat"},
+      "expect_text": ["学什么"]
+    },
+    {
+      "id": "look-home",
+      "tool": "look",
+      "expect_text": ["秋季课", "科学思维"]
+    },
+    {
+      "id": "tap-autumn",
+      "tool": "tap",
+      "args": {"target": {"label": "秋季课"}}
+    },
+    {
+      "id": "look-autumn-courses",
+      "tool": "look",
+      "expect_text": ["秋季课", "【科学思维】三年级-秋季"]
+    },
+    {
+      "id": "open-science-course-list",
+      "tool": "tap",
+      "args": {"target": {"text": "【科学思维】三年级-秋季"}},
+      "expect_text": ["三年级秋季科学思维"]
+    },
+    {
+      "id": "look-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["三年级秋季科学思维", "秋季S"]
+    },
+    {
+      "id": "open-first-course",
+      "tool": "tap",
+      "args": {"target": {"text": "秋季S", "index": 0}},
+      "expect_text": ["班级详情", "【线下】三年级秋季S", "添加选课单"]
+    },
+    {
+      "id": "look-course-detail",
+      "tool": "look",
+      "expect_text": ["班级详情", "【线下】三年级秋季S", "科学思维", "添加选课单"]
+    },
+    {
+      "id": "add-course-to-cart",
+      "tool": "tap",
+      "args": {"target": {"text": "添加选课单"}}
+    },
+    {
+      "id": "wait-after-add",
+      "tool": "wait",
+      "args": {"seconds": 2}
+    },
+    {
+      "id": "open-cart",
+      "tool": "tap",
+      "args": {"target": {"label": "选课单"}}
+    },
+    {
+      "id": "look-cart",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": ["选课单", "科学思维", "合计"]
+    }
+  ],
+  "final_expect_text": ["选课单", "科学思维", "合计"]
+}

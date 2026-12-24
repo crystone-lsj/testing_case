@@ -1,4 +1,0 @@
-interface:
-  display_name: "学什么需求转真机用例"
-  short_description: "结合需求与双端源码生成用例和脚本，推荐手动回归并列出必配数据"
-  default_prompt: "使用 $prd-figma-ios-tests 结合 PRD、Figma 和 iOS、H5 源码总结业务重点，生成或更新用例与脚本，推荐手动回归，逐例评估无配置可测性，给出必配示例并尽量后置必配用例。"

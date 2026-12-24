@@ -1,0 +1,25 @@
+{
+  "id": "phase3-handoff-smoke",
+  "title": "第三阶段接管验证",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      }
+    },
+    {
+      "id": "force-handoff",
+      "tool": "look",
+      "timeout": 3,
+      "expect_text": [
+        "__故意不存在的文本__"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "学什么"
+  ]
+}
