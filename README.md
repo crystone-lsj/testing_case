@@ -15,6 +15,6 @@ python3 -m runner --case-root "学什么测试用例仓库/flows" list
 python3 -m runner --case-root "学什么测试用例仓库/flows" start <case_id>
 ```
 
-通过 Codex 执行时，调用 `test_orchestrator.run_case`。当脚本受阻，Codex 会通过官方 Tapwright MCP 接管当前设备，宿主随后重新观察并核验结果。
+通过 Codex 执行单条用例时，调用 `test_orchestrator.run_case`。执行一个需求目录时，调用 `test_orchestrator.run_suite`。当脚本受阻，Codex 会通过官方 Tapwright MCP 接管当前设备，宿主随后重新观察并核验结果。
 
 测试账号保存在测试系统根目录的 `.tapwright-accounts.local.json`，不写入用例文件，也不提交到 Git。
