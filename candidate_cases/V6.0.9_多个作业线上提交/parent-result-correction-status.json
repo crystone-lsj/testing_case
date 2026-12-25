@@ -1,0 +1,230 @@
+{
+  "id": "parent-result-correction-status",
+  "title": "判题结果、去提交与订正状态",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ]
+    },
+    {
+      "id": "open-learning-page",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ]
+    },
+    {
+      "id": "look-learning-tabs",
+      "tool": "look",
+      "note": "先观察学习页当前可见区域，不在此步断言“全部课程”。"
+    },
+    {
+      "id": "scroll-learning-tabs",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "note": "“全部课程”属于学习页横向 Tab 区域，向左滑动显示右侧 Tab。"
+    },
+    {
+      "id": "look-learning-tabs-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "note": "滑动后确认“全部课程”已出现在可见区域。"
+    },
+    {
+      "id": "open-all-courses",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ]
+    },
+    {
+      "id": "look-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "note": "先观察当前课程列表，不在此步断言目标课程。"
+    },
+    {
+      "id": "scroll-course-list",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "目标课程可能位于当前课程列表可见范围下方，向下滚动查找目标课程。"
+    },
+    {
+      "id": "look-course-list-after-scroll",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "note": "滑动后确认目标课程已经出现在可见区域。"
+    },
+    {
+      "id": "enter-target-course",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ]
+    },
+    {
+      "id": "verify-course-learning-page",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "练·巩固练习",
+        "必做",
+        "拓·进阶挑战"
+      ],
+      "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
+    },
+    {
+      "id": "look-before-required-card",
+      "tool": "look",
+      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
+    },
+    {
+      "id": "scroll-to-required-card",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
+    },
+    {
+      "id": "look-required-card-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "自我巩固"
+      ],
+      "note": "滑动后确认“自我巩固”已出现在可见区域。"
+    },
+    {
+      "id": "open-required-card",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_text": [
+        "巩固练习",
+        "提交"
+      ],
+      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
+    },
+    {
+      "id": "open-required-result",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去订正"
+        }
+      },
+      "expect_text": [
+        "自我巩固",
+        "课堂落实"
+      ]
+    },
+    {
+      "id": "verify-required-tabs",
+      "tool": "look",
+      "expect_text": [
+        "自我巩固",
+        "课堂落实",
+        "题"
+      ]
+    },
+    {
+      "id": "open-unsubmitted-accessory",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去提交"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "capture-random-correction-photo",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "拍照"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ],
+      "note": "订正拍照也直接乱拍，预期仍为错误或待订正。"
+    },
+    {
+      "id": "verify-default-accessory-selection",
+      "tool": "look",
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "return-to-result",
+      "tool": "back",
+      "expect_text": [
+        "自我巩固",
+        "课堂落实"
+      ]
+    },
+    {
+      "id": "open-correction",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "拍照订正"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "verify-correction-photo-page",
+      "tool": "look",
+      "expect_text": [
+        "相册"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "相册"
+  ],
+  "test_data": {
+    "photo_policy": "订正时直接乱拍，预期为错误或待订正，不断言订正成功"
+  }
+}

@@ -82,6 +82,21 @@
       "expect_text": ["线下面授", "【线下】"]
     },
     {
+      "id": "scroll-offline-course-list",
+      "tool": "scroll",
+      "args": {
+        "direction": "down",
+        "to": "target",
+        "target": {"text": "【线下】六年级寒假A+"}
+      },
+      "note": "目标课程可能在当前列表可见范围下方，向下滚动内容后再查找。"
+    },
+    {
+      "id": "look-offline-course-list-after-scroll",
+      "tool": "look",
+      "expect_text": ["线下面授", "【线下】六年级寒假A+"]
+    },
+    {
       "id": "open-first-offline-course",
       "tool": "tap",
       "args": {"target": {"text": "【线下】六年级寒假A+", "index": 0}},

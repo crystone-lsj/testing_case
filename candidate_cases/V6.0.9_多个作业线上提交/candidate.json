@@ -1,0 +1,50 @@
+{
+  "schema_version": "phase5.candidate-suite.v1",
+  "review": {
+    "status": "approved",
+    "notes": "已移除重复的 wait-learning-page，保留 look → scroll → look → tap 导航链路后覆盖正式 flows。用户已授权执行第一条用例。"
+  },
+  "requirement": {
+    "title": "V6.0.9 多个作业线上提交",
+    "directory_name": "V6.0.9_多个作业线上提交",
+    "prd_title": "【需求】多个作业线上提交",
+    "prd_url": "https://aixuexi.feishu.cn/wiki/NsyPwCLR4iFeqgkNztQcyb5jnnb?visible_space_id=7622852530862656452",
+    "source_repository": "/Users/mac/develop/ios/newIos/ios-assets/apps/gslearnwhat/GSLearnwhat",
+    "base_ref": "master",
+    "head_ref": "afterclass",
+    "comparison_note": "knowledge prepare 返回 master 与 afterclass 的 merge-base 等于 afterclass HEAD，本次未发现 master..afterclass 的新增提交。候选用例依据 PRD、本地 H5 导航源码和既有 afterclass 实现上下文重新生成。"
+  },
+  "overview_file": "test-plan.md",
+  "cases": [
+    {
+      "id": "parent-homework-entry-required-optional",
+      "file": "parent-homework-entry-required-optional.json",
+      "title": "家长端展示必做与选做作业入口"
+    },
+    {
+      "id": "parent-required-homework-middle-page",
+      "file": "parent-required-homework-middle-page.json",
+      "title": "必做作业提交中间页展示与进入拍照"
+    },
+    {
+      "id": "parent-optional-challenge-video-photo",
+      "file": "parent-optional-challenge-video-photo.json",
+      "title": "选做挑战视频进入拍照提交"
+    },
+    {
+      "id": "parent-segmented-player-controls-resume",
+      "file": "parent-segmented-player-controls-resume.json",
+      "title": "分段播放器控制项、倍速与拍照返回"
+    },
+    {
+      "id": "parent-photo-multi-image-submit",
+      "file": "parent-photo-multi-image-submit.json",
+      "title": "多图片添加删除、二次确认与提交"
+    },
+    {
+      "id": "parent-result-correction-status",
+      "file": "parent-result-correction-status.json",
+      "title": "判题结果、去提交与订正状态"
+    }
+  ]
+}

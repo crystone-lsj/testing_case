@@ -1,0 +1,227 @@
+{
+  "id": "parent-segmented-player-controls-resume",
+  "title": "分段播放器控制项、倍速与拍照返回",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ]
+    },
+    {
+      "id": "open-learning-page",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ]
+    },
+    {
+      "id": "look-learning-tabs",
+      "tool": "look",
+      "note": "先观察学习页当前可见区域，不在此步断言“全部课程”。"
+    },
+    {
+      "id": "scroll-learning-tabs",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "note": "“全部课程”属于学习页横向 Tab 区域，向左滑动显示右侧 Tab。"
+    },
+    {
+      "id": "look-learning-tabs-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "note": "滑动后确认“全部课程”已出现在可见区域。"
+    },
+    {
+      "id": "open-all-courses",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ]
+    },
+    {
+      "id": "look-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "note": "先观察当前课程列表，不在此步断言目标课程。"
+    },
+    {
+      "id": "scroll-course-list",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "目标课程可能位于当前课程列表可见范围下方，向下滚动查找目标课程。"
+    },
+    {
+      "id": "look-course-list-after-scroll",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "note": "滑动后确认目标课程已经出现在可见区域。"
+    },
+    {
+      "id": "enter-target-course",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ]
+    },
+    {
+      "id": "verify-course-learning-page",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "练·巩固练习",
+        "必做",
+        "拓·进阶挑战"
+      ],
+      "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
+    },
+    {
+      "id": "look-before-optional-card",
+      "tool": "look",
+      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
+    },
+    {
+      "id": "scroll-to-optional-card",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
+    },
+    {
+      "id": "look-optional-card-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "专属探索"
+      ],
+      "note": "滑动后确认“专属探索”已出现在可见区域。"
+    },
+    {
+      "id": "open-optional-card",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "专属探索"
+        }
+      },
+      "expect_text": [
+        "专属探索"
+      ],
+      "note": "点击“拓·进阶挑战”下的“专属探索”入口，进入后先核对“专属探索”。"
+    },
+    {
+      "id": "open-explanation-video",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去看讲解"
+        }
+      },
+      "expect_text": [
+        "去拍照",
+        "播放"
+      ]
+    },
+    {
+      "id": "open-speed-panel",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "播放速度"
+        }
+      },
+      "expect_text": [
+        "0.5X",
+        "1.0X",
+        "1.2X",
+        "1.5X",
+        "2.0X"
+      ]
+    },
+    {
+      "id": "select-speed",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "1.5X"
+        }
+      },
+      "expect_text": [
+        "1.5X"
+      ]
+    },
+    {
+      "id": "pause-for-photo",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去拍照"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "capture-random-photo",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "拍照"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ],
+      "note": "直接乱拍，判题预期为错误。"
+    },
+    {
+      "id": "return-from-photo",
+      "tool": "back",
+      "expect_text": [
+        "去拍照",
+        "播放"
+      ]
+    },
+    {
+      "id": "verify-player-resumed-or-paused-state",
+      "tool": "look",
+      "expect_text": [
+        "去拍照"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "去拍照",
+    "播放"
+  ]
+}

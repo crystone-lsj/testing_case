@@ -1,0 +1,204 @@
+{
+  "id": "parent-homework-entry-required-optional",
+  "title": "家长端展示必做与选做作业入口",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ]
+    },
+    {
+      "id": "open-learning-page",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "学习",
+          "index": 1
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "note": "页面标题和底部 Tab 都可能包含“学习”，使用第二个匹配项锁定底部 Tab。"
+    },
+    {
+      "id": "look-learning-tabs",
+      "tool": "look",
+      "note": "先观察学习页当前可见区域，不在此步断言“全部课程”。"
+    },
+    {
+      "id": "scroll-learning-tabs",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "note": "“全部课程”属于学习页横向 Tab 区域，向左滑动显示右侧 Tab。"
+    },
+    {
+      "id": "look-learning-tabs-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "note": "滑动后确认“全部课程”已出现在可见区域。"
+    },
+    {
+      "id": "open-all-courses",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ]
+    },
+    {
+      "id": "look-course-list",
+      "tool": "look",
+      "timeout": 20,
+      "note": "先观察当前课程列表，不在此步断言目标课程。"
+    },
+    {
+      "id": "scroll-course-list",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "目标课程可能位于当前课程列表可见范围下方，向下滚动查找目标课程。"
+    },
+    {
+      "id": "look-course-list-after-scroll",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "note": "滑动后确认目标课程已经出现在可见区域。"
+    },
+    {
+      "id": "enter-target-course",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ]
+    },
+    {
+      "id": "verify-course-learning-page",
+      "tool": "look",
+      "timeout": 20,
+      "expect_text": [
+        "练·巩固练习",
+        "必做",
+        "拓·进阶挑战"
+      ],
+      "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
+    },
+    {
+      "id": "look-before-required-homework",
+      "tool": "look",
+      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
+    },
+    {
+      "id": "scroll-to-required-homework",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
+    },
+    {
+      "id": "look-required-homework-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "自我巩固"
+      ],
+      "note": "滑动后确认“自我巩固”已出现在可见区域。"
+    },
+    {
+      "id": "open-required-homework",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_text": [
+        "巩固练习",
+        "提交"
+      ],
+      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
+    },
+    {
+      "id": "verify-required-accessories",
+      "tool": "look",
+      "expect_text": [
+        "巩固练习",
+        "提交"
+      ]
+    },
+    {
+      "id": "back-to-learning-page",
+      "tool": "back",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ]
+    },
+    {
+      "id": "look-before-optional-homework",
+      "tool": "look",
+      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
+    },
+    {
+      "id": "scroll-to-optional-homework",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
+    },
+    {
+      "id": "look-optional-homework-after-scroll",
+      "tool": "look",
+      "expect_text": [
+        "专属探索"
+      ],
+      "note": "滑动后确认“专属探索”已出现在可见区域。"
+    },
+    {
+      "id": "open-optional-homework",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "专属探索"
+        }
+      },
+      "expect_text": [
+        "专属探索"
+      ],
+      "note": "点击“拓·进阶挑战”下的“专属探索”配件入口。进入后只核对“专属探索”。"
+    },
+    {
+      "id": "verify-optional-accessories",
+      "tool": "look",
+      "expect_text": [
+        "专属探索"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "专属探索"
+  ]
+}

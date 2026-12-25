@@ -25,6 +25,21 @@
       "expect_text": ["秋季课", "【科学思维】三年级-秋季"]
     },
     {
+      "id": "scroll-autumn-course-list",
+      "tool": "scroll",
+      "args": {
+        "direction": "down",
+        "to": "target",
+        "target": {"text": "【科学思维】三年级-秋季"}
+      },
+      "note": "目标课程可能在当前列表可见范围下方，向下滚动内容后再查找。"
+    },
+    {
+      "id": "look-autumn-course-list-after-scroll",
+      "tool": "look",
+      "expect_text": ["【科学思维】三年级-秋季"]
+    },
+    {
       "id": "open-science-course-list",
       "tool": "tap",
       "args": {"target": {"text": "【科学思维】三年级-秋季"}},
