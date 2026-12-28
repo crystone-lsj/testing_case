@@ -1,0 +1,675 @@
+{
+  "id": "mhw2-video-finish",
+  "case_number": "TC030",
+  "title": "讲解播完停留在播放器再拍照提交",
+  "app": "com.student.learnwhat",
+  "priority": "P0",
+  "execution_type": "提交",
+  "test_data": {
+    "course": "面授多作业_配置【1123-1】",
+    "lesson": "第5讲",
+    "setup": "专属探索第1题未交，讲解时长 02:43，网络正常，原速自然播完",
+    "camera_state": "使用已关闭过首次自动示例的测试账号，进入空取景页",
+    "photo_policy": "随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。"
+  },
+  "manual_checks": "手动打开的示例中图示或动画、标题、说明均正常显示，无白屏、缺图或遮挡。关闭后能继续拍摄。 核对播放进度已到末尾，播放器保留末帧或播放控件，没有自动打开横屏题目页、退出或重播。确认反馈由本次提交产生。",
+  "source_refs": "V6.0.9 家长端拍照、判题结果及订正。GSTakePhotoViewController.m、photoGuide/index.vue、useAfterClassHomework.ts、openQuestionVideo.ts、GSPersonalDiscoveryVideoVC.m、HomeworkLayout.vue、OptionalTopics.vue",
+  "guidance": "专属探索第1题未交，讲解时长 02:43，网络正常，原速自然播完。每条重启后从首页进入指定课程第5讲。课程列表按完整标题定位，必要时读截图，禁止复用历史行坐标。缺少数据标记阻塞。每次进入取景页，如示例自动弹出，先关闭。必须主动点击「示例」，确认图文正常，截图后关闭。随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。本次只提交一次。仅接受本次未识别到题目或判题失败的明确反馈。上传失败、一直批改中或未捕获反馈不能通过，禁止重复提交。原速自然播完，核对两次当前进度和总时长均为 02:43。跳出播放器、重播或跳题均不通过。仅在确认结束后点击去拍照。",
+  "steps": [
+    {
+      "id": "s01-open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "ocr": true,
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情",
+        "第5讲"
+      ],
+      "timeout": 15,
+      "note": "核对课程详情和第5讲标题"
+    },
+    {
+      "id": "s13-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 6,
+      "timeout": 28,
+      "note": "向下查找第5讲作业"
+    },
+    {
+      "id": "s14-look",
+      "tool": "look",
+      "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
+        "专属探索"
+      ],
+      "timeout": 15,
+      "note": "确认第5讲已展开的作业区的目标在可见区域",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s15-tap",
+      "tool": "tap",
+      "timeout": 32,
+      "note": "进入第5讲「专属探索」",
+      "expect_text": [
+        "第5讲 专属探索"
+      ],
+      "args": {
+        "target": {
+          "text": "专属探索"
+        }
+      },
+      "expect_change": true
+    },
+    {
+      "id": "s16-look",
+      "tool": "look",
+      "timeout": 26,
+      "note": "等待题目实际加载，不能只看到标题或占位图",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题"
+      ],
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s17-scroll",
+      "tool": "scroll",
+      "timeout": 24,
+      "note": "向下查找第1题的「播放视频讲解」",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 5
+    },
+    {
+      "id": "s18-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "确认视频和上传入口属于未交的第1题，不能选到下一题",
+      "expect_text": [
+        "第1题",
+        "播放视频讲解",
+        "拍照上传"
+      ]
+    },
+    {
+      "id": "s19-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "点击第1题的「播放视频讲解」",
+      "expect_text": [
+        "视频讲解",
+        "after class take photo button"
+      ],
+      "args": {
+        "target": {
+          "text": "播放视频讲解",
+          "index": 0
+        }
+      },
+      "expect_change": true
+    },
+    {
+      "id": "s20-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "核对横屏播放器、原速及去拍照入口",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ]
+    },
+    {
+      "id": "s21-wait",
+      "tool": "wait",
+      "timeout": 37,
+      "note": "保持原速播放（第 1/5 次等待），不拖动进度条",
+      "args": {
+        "seconds": 29
+      }
+    },
+    {
+      "id": "s22-wait",
+      "tool": "wait",
+      "timeout": 37,
+      "note": "保持原速播放（第 2/5 次等待），不拖动进度条",
+      "args": {
+        "seconds": 29
+      }
+    },
+    {
+      "id": "s23-wait",
+      "tool": "wait",
+      "timeout": 37,
+      "note": "保持原速播放（第 3/5 次等待），不拖动进度条",
+      "args": {
+        "seconds": 29
+      }
+    },
+    {
+      "id": "s24-wait",
+      "tool": "wait",
+      "timeout": 37,
+      "note": "保持原速播放（第 4/5 次等待），不拖动进度条",
+      "args": {
+        "seconds": 29
+      }
+    },
+    {
+      "id": "s25-wait",
+      "tool": "wait",
+      "timeout": 37,
+      "note": "保持原速播放（第 5/5 次等待），不拖动进度条",
+      "args": {
+        "seconds": 29
+      }
+    },
+    {
+      "id": "s26-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "轻点画面中央唤出控制栏，检查视频仍在播放",
+      "args": {
+        "target": {
+          "x": 448,
+          "y": 207
+        }
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ],
+      "expect_change": true,
+      "screen_size": "896x414"
+    },
+    {
+      "id": "s27-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "核对当前进度已接近末尾，视频仍在原速播放",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ]
+    },
+    {
+      "id": "s28-wait",
+      "tool": "wait",
+      "timeout": 31,
+      "note": "等待余下内容自然播完，不触碰进度条",
+      "args": {
+        "seconds": 23
+      }
+    },
+    {
+      "id": "s29-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "仅在原播放器唤出控制栏，已跳转时停止",
+      "args": {
+        "target": {
+          "x": 448,
+          "y": 207
+        }
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ],
+      "expect_change": true,
+      "screen_size": "896x414"
+    },
+    {
+      "id": "s30-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "截图核对当前和总时长均为 02:43，仍在播放器",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ]
+    },
+    {
+      "id": "s31-wait",
+      "tool": "wait",
+      "timeout": 14,
+      "note": "停留至少 6 秒，观察有无跳题或重播",
+      "args": {
+        "seconds": 6
+      }
+    },
+    {
+      "id": "s32-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "再次唤出原播放器控制栏",
+      "args": {
+        "target": {
+          "x": 448,
+          "y": 207
+        }
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ],
+      "expect_change": true,
+      "screen_size": "896x414"
+    },
+    {
+      "id": "s33-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "再次核对两个时间均为 02:43，仍有去拍照入口",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ]
+    },
+    {
+      "id": "s34-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "确认自然播完仍在播放器，点击「去拍照」",
+      "args": {
+        "target": {
+          "text": "after class take photo button"
+        }
+      },
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ],
+      "expect_change": true,
+      "screen_size": "896x414"
+    },
+    {
+      "id": "s35-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "确认右上角有「示例」。如已自动弹出，先关闭，再手动打开",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ]
+    },
+    {
+      "id": "s36-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "手动点击右上角「示例」，等待首张图文加载",
+      "args": {
+        "target": {
+          "text": "示例"
+        }
+      },
+      "expect_text": [
+        "手机竖屏对齐四角",
+        "保证光线充足、文字清晰",
+        "exampleViewCloseBtn"
+      ],
+      "expect_change": true
+    },
+    {
+      "id": "s37-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "截图核对示例图示、标题及说明完整，无白屏、缺图或遮挡",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "手机竖屏对齐四角",
+        "保证光线充足、文字清晰",
+        "exampleViewCloseBtn"
+      ]
+    },
+    {
+      "id": "s38-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "关闭刚刚手动打开的示例",
+      "args": {
+        "target": {
+          "text": "exampleViewCloseBtn"
+        }
+      },
+      "expect_change": true
+    },
+    {
+      "id": "s39-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "核对示例已关闭，取景页恢复",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ]
+    },
+    {
+      "id": "s40-tap",
+      "tool": "tap",
+      "timeout": 20,
+      "note": "按一次快门随手拍，等待单张预览，不能连点",
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ],
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_change": true,
+      "screen_size": "414x896"
+    },
+    {
+      "id": "s41-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "确认显示本题预览",
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ],
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s42-tap",
+      "tool": "tap",
+      "timeout": 135,
+      "note": "预览后仅点击一次确认勾，等待本次反馈，禁止再次点击",
+      "expect_text": [
+        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+      ],
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_change": true,
+      "screen_size": "414x896"
+    },
+    {
+      "id": "s43-look",
+      "tool": "look",
+      "timeout": 15,
+      "note": "截图记录反馈，结束本条用例。不重拍，不重试",
+      "expect_text": [
+        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+      ],
+      "args": {
+        "screenshot": true
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "第5讲 专属探索"
+      ],
+      "via": "专属探索",
+      "from_goal": "entry"
+    },
+    {
+      "id": "player",
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "after class take photo button",
+        "after class pause button",
+        "1.0X",
+        "02:43"
+      ],
+      "via": "播放视频讲解"
+    },
+    {
+      "id": "camera",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ]
+    },
+    {
+      "id": "guide",
+      "expect_text": [
+        "手机竖屏对齐四角",
+        "保证光线充足、文字清晰",
+        "exampleViewCloseBtn"
+      ],
+      "via": "示例",
+      "from_goal": "camera"
+    },
+    {
+      "id": "photo",
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ]
+    },
+    {
+      "id": "result",
+      "expect_text": [
+        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+  ],
+  "replay_source": {
+    "mode": "raw_trace_diagnostic",
+    "original_run": "run_20261228T083115056028Z_849a97b9",
+    "diagnostic_run": "run_20261228T092404483150Z_af592ef4",
+    "observed_status": "PASS",
+    "original_actions": [
+      7,
+      9,
+      14,
+      17,
+      20,
+      22,
+      24,
+      26,
+      28,
+      31
+    ],
+    "coverage": "按诊断中通过的业务路径修订，当前候选待验证"
+  }
+}

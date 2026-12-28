@@ -1,0 +1,83 @@
+{
+  "schema_version": "phase5.candidate-suite.v1",
+  "layout_version": 2,
+  "review": {
+    "status": "pending"
+  },
+  "requirement": {
+    "title": "V6.0.9 多个作业线上提交",
+    "directory_name": "V6.0.9_多个作业线上提交_第二批",
+    "prd_title": "V6.0.9 多个作业线上提交",
+    "prd_url": "https://aixuexi.feishu.cn/wiki/OlEjw7qlXitopgk56C8ccEWOn8g",
+    "prd_revision": 6432,
+    "source_repository": "/Users/mac/develop/ios/newIos/ios-assets/apps/gslearnwhat",
+    "base_ref": "master",
+    "head_ref": "afterclass",
+    "base_commit": "93caa2bbb08b75e96faa7ee8103b884098c75147",
+    "head_commit": "bcfbc783d59b984d88d76c74825f6f96f731c934",
+    "comparison_note": "master 已包含 afterclass。按合并提交 d10f560c80 的第一父提交 5f7a1b0279 与第二父提交 bcfbc783d5 回溯，分叉点为 796ba536d2。共 19 个分支提交，其中 18 个涉及 apps/gslearnwhat。另核对公用拍照组件及 AXXWeex 桥接。",
+    "h5_repository": "/Users/mac/develop/h5/app_inner_h5/gs-vue",
+    "h5_ref": "master",
+    "h5_commit": "38897d29811399bdb029df3a191e5c6dbd2f67cb",
+    "scope": "7 条拍照提交主流程及 2 条巩固练习图片上限用例。每次进入拍摄页都手动打开并检查示例。视频自然播完停留在播放器。",
+    "acceptance_note": "提交用例只提交一次。TC017 未拍到题目时，以提交后进入「课后练习」、两项均待提交且显示「自我巩固还未提交」和「拍照提交」为通过条件。其余提交用例须有本次未识别或判题失败的明确反馈。上限用例只检查第 20 张可保留、尝试第 21 张时提示且仍为 20 张，不提交作业。",
+    "trace_source": "20261228-1718 真机诊断，取自 7 份原始 Agent 记录。沿用当前课程和讲次，未验证的步骤保留为候选。"
+  },
+  "overview_file": "test-plan.md",
+  "cases": [
+    {
+      "id": "mhw2-both-submit",
+      "title": "两份必做拍照提交",
+      "case_number": "TC017",
+      "file": "cases/TC017_两份必做拍照提交.json"
+    },
+    {
+      "id": "mhw2-supplement",
+      "title": "课堂落实拍照补交",
+      "case_number": "TC019",
+      "file": "cases/TC019_课堂落实拍照补交.json"
+    },
+    {
+      "id": "mhw2-one-topic",
+      "title": "选做题直接拍照提交",
+      "case_number": "TC020",
+      "file": "cases/TC020_选做题直接拍照提交.json"
+    },
+    {
+      "id": "mhw2-player-to-grade",
+      "title": "讲解播放中拍照提交",
+      "case_number": "TC021",
+      "file": "cases/TC021_讲解播放中拍照提交.json"
+    },
+    {
+      "id": "mhw2-video-finish",
+      "title": "讲解播完停留在播放器再拍照提交",
+      "case_number": "TC030",
+      "file": "cases/TC030_讲解播完停留在播放器再拍照提交.json"
+    },
+    {
+      "id": "mhw2-correct-success",
+      "title": "必做错题拍照订正",
+      "case_number": "TC025",
+      "file": "cases/TC025_必做错题拍照订正.json"
+    },
+    {
+      "id": "mhw2-optional-fix",
+      "title": "选做错题拍照订正",
+      "case_number": "TC027",
+      "file": "cases/TC027_选做错题拍照订正.json"
+    },
+    {
+      "id": "mhw2-multi-limit",
+      "title": "连续拍摄20张上限与第21张拦截",
+      "case_number": "TC016",
+      "file": "cases/TC016_连续拍摄20张上限与第21张拦截.json"
+    },
+    {
+      "id": "mhw2-album-limit",
+      "title": "相册选择20张上限与第21张拦截",
+      "case_number": "TC033",
+      "file": "cases/TC033_相册选择20张上限与第21张拦截.json"
+    }
+  ]
+}
