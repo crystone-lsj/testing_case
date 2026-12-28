@@ -8,6 +8,12 @@
 
 每一步使用官方 Tapwright 工具，例如 `open_app`、`look`、`tap`、`type_text`、`scroll`、`wait`。页面断言写在 `expect_text`，最终断言写在 `final_expect_text`。
 
+## 查找可复用的历史路径
+
+在框架根目录执行 `python3 -m knowledge history --query '专属探索' --limit 3` 可离线查看相关步骤、原文件、版本和历史表现。编写用例时 `python3 -m knowledge prepare` 自动提供 `data.history`，接管时查看 `handoff.json` 的 `history`。每次查询会重新读取本机的用例和报告。
+
+公共行为来自多条正式用例。成功探索需要同版本报告支持，普通候选不参与推荐。正式用例没有可核验记录时会标注尚未验证。历史片段供编写及接管时选择，查询不会触发执行、审核或晋级。
+
 ## 分别执行候选与正式用例
 
 在自动化测试框架根目录运行。旧命令默认读取正式目录。候选可反复编辑和执行，无需先审核或晋级。执行前先查看顺序并校验用例。

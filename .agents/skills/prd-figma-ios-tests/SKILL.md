@@ -19,7 +19,7 @@ description: 根据 PRD、源码和自然语言目标生成候选 Tapwright JSON
 不要要求用户补充一长段固定格式的说明。先在包含 `knowledge` 模块的项目根目录执行：
 
 ```bash
-python3 -m knowledge.prepare \
+python3 -m knowledge prepare \
   --prd-title '课程详情页购课交互优化' \
   --repo '/path/to/GSLearnwhat' \
   --base master \
@@ -33,7 +33,17 @@ python3 -m knowledge.prepare \
 在 Codex 对话中展示 `prd_candidates` 的标题、路径、更新时间和 URL，让用户选择序号。
 确认后使用相同参数追加 `--prd-index <序号>`，再继续读取 Git。确认前不要自行选择文档。
 
-输出 `status: ready` 后，使用返回的 `data` 作为唯一的 PRD 和源码分析资料，生成一个需求目录。
+输出 `status: ready` 后，使用返回的 `data.prd` 和 `data.git` 分析需求与源码，生成一个需求目录。
+
+## 编写前参考历史路径
+
+1. 查看 `data.history.common_behaviors` 中多条正式用例共同使用的连续步骤，再按目标查看 `data.history.matches` 中的正式用例和成功探索。需要针对某个入口细查时可执行 `python3 -m knowledge history --query '专属探索' --limit 3`。没有匹配时依据当前需求继续。
+2. 核对 App、页面、数据前提、来源和步骤区间。结合独立执行样本数、通过率和最近一次未完成的报告判断是否适用。探索成功与独立回放分开记录，历史结果不能作为新用例的验收依据。
+3. 根据当前 PRD 和源码调整入口、条件滚动、加载完成标志和落地页断言。`route` 仅列出具名点击，复用时检查 `steps` 及原 JSON，步骤序号不连续时尤其注意中间动作。重新选择当次课程、账号和控件，禁止照搬坐标或临时编号。
+4. 采用历史步骤时在 `test-plan.md` 记录来源、套件、用例 ID、版本摘要、步骤范围和调整原因。保持原候选和探索版本的审核、运行与晋级流程。
+
+## 生成候选目录
+
 目录名使用选定 PRD 标题清理后的名称。每个候选套件必须包含：
 
 - `candidate.json`，`schema_version` 为 `phase5.candidate-suite.v1`，`review.status` 为 `pending`
@@ -96,6 +106,8 @@ python3 -m knowledge candidates promote --input "$draft" --flows-dir "$flows"
 - `scroll`
 - `swipe`
 - `back`
+
+用例默认省略 `look.args.ocr`，由执行器按需识别。保留明确的业务文案、滑动步骤和落地页断言，不把 `o1` 等临时 OCR 引用写入定位参数。
 
 每个有副作用的步骤都应紧跟页面观察或业务断言。列表、Tab、网格和横向入口中的目标默认可能不在当前视口，必须把查找过程写成明确步骤，不能假设 Agent 会自动补齐：
 
