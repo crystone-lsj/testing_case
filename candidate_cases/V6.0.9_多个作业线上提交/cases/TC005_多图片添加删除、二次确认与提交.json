@@ -1,6 +1,6 @@
 {
-  "id": "parent-result-correction-status",
-  "title": "判题结果、去提交与订正状态",
+  "id": "parent-photo-multi-image-submit",
+  "title": "多图片添加删除、二次确认与提交",
   "app": "com.student.learnwhat",
   "steps": [
     {
@@ -140,29 +140,7 @@
       "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
     },
     {
-      "id": "open-required-result",
-      "tool": "tap",
-      "args": {
-        "target": {
-          "text": "去订正"
-        }
-      },
-      "expect_text": [
-        "自我巩固",
-        "课堂落实"
-      ]
-    },
-    {
-      "id": "verify-required-tabs",
-      "tool": "look",
-      "expect_text": [
-        "自我巩固",
-        "课堂落实",
-        "题"
-      ]
-    },
-    {
-      "id": "open-unsubmitted-accessory",
+      "id": "enter-photo-page",
       "tool": "tap",
       "args": {
         "target": {
@@ -174,7 +152,7 @@
       ]
     },
     {
-      "id": "capture-random-correction-photo",
+      "id": "capture-random-photo-one",
       "tool": "tap",
       "args": {
         "target": {
@@ -184,47 +162,90 @@
       "expect_text": [
         "相册"
       ],
-      "note": "订正拍照也直接乱拍，预期仍为错误或待订正。"
+      "note": "第一张直接乱拍。"
     },
     {
-      "id": "verify-default-accessory-selection",
+      "id": "verify-first-photo-count",
       "tool": "look",
       "expect_text": [
-        "相册"
+        "1"
       ]
     },
     {
-      "id": "return-to-result",
-      "tool": "back",
-      "expect_text": [
-        "自我巩固",
-        "课堂落实"
-      ]
-    },
-    {
-      "id": "open-correction",
+      "id": "capture-random-photo-two",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "拍照订正"
+          "label": "拍照"
         }
       },
       "expect_text": [
         "相册"
+      ],
+      "note": "第二张直接乱拍。"
+    },
+    {
+      "id": "verify-second-photo-count",
+      "tool": "look",
+      "expect_text": [
+        "2"
       ]
     },
     {
-      "id": "verify-correction-photo-page",
-      "tool": "look",
+      "id": "delete-one-photo",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "删除"
+        }
+      },
       "expect_text": [
-        "相册"
+        "1"
       ]
+    },
+    {
+      "id": "request-submit",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去提交"
+        }
+      },
+      "expect_text": [
+        "确认提交"
+      ]
+    },
+    {
+      "id": "confirm-submit",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "确认提交"
+        }
+      },
+      "expect_text": [
+        "判题",
+        "加载"
+      ]
+    },
+    {
+      "id": "verify-random-photo-result",
+      "tool": "wait_for",
+      "args": {
+        "text": "去订正",
+        "timeout": 20
+      },
+      "expect_text": [
+        "去订正"
+      ],
+      "note": "乱拍图片预期不会判题正确，应进入错误或待订正状态。"
     }
   ],
   "final_expect_text": [
-    "相册"
+    "去订正"
   ],
   "test_data": {
-    "photo_policy": "订正时直接乱拍，预期为错误或待订正，不断言订正成功"
-  }
+    "photo_policy": "每张照片直接乱拍，判题预期为错误或待订正"
+  },
+  "case_number": "TC005"
 }

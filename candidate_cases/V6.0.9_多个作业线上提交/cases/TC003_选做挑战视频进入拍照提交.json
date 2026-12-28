@@ -1,6 +1,6 @@
 {
-  "id": "parent-segmented-player-controls-resume",
-  "title": "分段播放器控制项、倍速与拍照返回",
+  "id": "parent-optional-challenge-video-photo",
+  "title": "选做挑战视频进入拍照提交",
   "app": "com.student.learnwhat",
   "steps": [
     {
@@ -152,35 +152,14 @@
       ]
     },
     {
-      "id": "open-speed-panel",
-      "tool": "tap",
-      "args": {
-        "target": {
-          "label": "播放速度"
-        }
-      },
+      "id": "verify-video-photo-entry",
+      "tool": "look",
       "expect_text": [
-        "0.5X",
-        "1.0X",
-        "1.2X",
-        "1.5X",
-        "2.0X"
+        "去拍照"
       ]
     },
     {
-      "id": "select-speed",
-      "tool": "tap",
-      "args": {
-        "target": {
-          "text": "1.5X"
-        }
-      },
-      "expect_text": [
-        "1.5X"
-      ]
-    },
-    {
-      "id": "pause-for-photo",
+      "id": "enter-optional-photo-page",
       "tool": "tap",
       "args": {
         "target": {
@@ -202,29 +181,21 @@
       "expect_text": [
         "相册"
       ],
-      "note": "直接乱拍，判题预期为错误。"
+      "note": "直接乱拍。选做判题预期为错误，不得断言答对。"
     },
     {
-      "id": "return-from-photo",
-      "tool": "back",
-      "expect_text": [
-        "去拍照",
-        "播放"
-      ]
-    },
-    {
-      "id": "verify-player-resumed-or-paused-state",
+      "id": "verify-optional-photo-page",
       "tool": "look",
       "expect_text": [
-        "去拍照"
+        "相册"
       ]
     }
   ],
   "final_expect_text": [
-    "去拍照",
-    "播放"
+    "相册"
   ],
   "test_data": {
-    "photo_policy": "直接乱拍，判题预期为错误"
-  }
+    "photo_policy": "直接乱拍，选做判题预期为错误"
+  },
+  "case_number": "TC003"
 }

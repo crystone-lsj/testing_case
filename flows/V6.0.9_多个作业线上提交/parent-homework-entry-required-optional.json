@@ -1,5 +1,6 @@
 {
   "id": "parent-homework-entry-required-optional",
+  "case_number": "TC001",
   "title": "家长端展示必做与选做作业入口",
   "app": "com.student.learnwhat",
   "steps": [
@@ -14,43 +15,57 @@
       ]
     },
     {
-      "id": "open-learning-page",
+      "id": "agent-002-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-003-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
-          "label": "学习",
-          "index": 1
+          "text": "学习"
         }
       },
       "expect_text": [
         "学习"
       ],
-      "note": "页面标题和底部 Tab 都可能包含“学习”，使用第二个匹配项锁定底部 Tab。"
+      "timeout": 15
     },
     {
-      "id": "look-learning-tabs",
-      "tool": "look",
-      "note": "先观察学习页当前可见区域，不在此步断言“全部课程”。"
-    },
-    {
-      "id": "scroll-learning-tabs",
-      "tool": "scroll",
-      "args": {
-        "direction": "left"
-      },
-      "note": "“全部课程”属于学习页横向 Tab 区域，向左滑动显示右侧 Tab。"
-    },
-    {
-      "id": "look-learning-tabs-after-scroll",
+      "id": "agent-004-look",
       "tool": "look",
       "expect_text": [
-        "全部课程"
+        "学习"
       ],
-      "note": "滑动后确认“全部课程”已出现在可见区域。"
+      "timeout": 15
     },
     {
-      "id": "open-all-courses",
+      "id": "agent-005-scroll",
+      "tool": "scroll",
+      "max_scrolls": 4,
+      "note": "沿用原用例 scroll-learning-tabs，目标已可见时跳过",
+      "args": {
+        "direction": "left"
+      }
+    },
+    {
+      "id": "agent-006-look",
+      "tool": "look",
+      "timeout": 15,
+      "match_mode": "normalized",
+      "expect_text": [
+        "全部课程"
+      ]
+    },
+    {
+      "id": "agent-007-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "全部课程"
@@ -58,34 +73,38 @@
       },
       "expect_text": [
         "全部课程"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "look-course-list",
+      "id": "agent-008-look",
       "tool": "look",
-      "timeout": 20,
-      "note": "先观察当前课程列表，不在此步断言目标课程。"
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15
     },
     {
-      "id": "scroll-course-list",
+      "id": "agent-009-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "note": "目标课程可能位于当前课程列表可见范围下方，向下滚动查找目标课程。"
+      "max_scrolls": 4
     },
     {
-      "id": "look-course-list-after-scroll",
+      "id": "agent-010-look",
       "tool": "look",
-      "timeout": 20,
+      "timeout": 20.0,
+      "match_mode": "normalized",
       "expect_text": [
         "面授多作业_配置【1123-1】"
-      ],
-      "note": "滑动后确认目标课程已经出现在可见区域。"
+      ]
     },
     {
-      "id": "enter-target-course",
+      "id": "agent-011-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "面授多作业_配置【1123-1】"
@@ -93,43 +112,44 @@
       },
       "expect_text": [
         "面授多作业_配置【1123-1】"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "verify-course-learning-page",
+      "id": "agent-012-look",
       "tool": "look",
-      "timeout": 20,
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-013-swipe",
+      "tool": "swipe",
+      "args": {
+        "x0": 235,
+        "y0": 786,
+        "x1": 235,
+        "y1": 410,
+        "seconds": 0.56
+      }
+    },
+    {
+      "id": "agent-014-look",
+      "tool": "look",
+      "timeout": 15,
+      "match_mode": "normalized",
       "expect_text": [
         "练·巩固练习",
         "必做",
-        "拓·进阶挑战"
-      ],
-      "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
-    },
-    {
-      "id": "look-before-required-homework",
-      "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
-    },
-    {
-      "id": "scroll-to-required-homework",
-      "tool": "scroll",
-      "args": {
-        "direction": "down"
-      },
-      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
-    },
-    {
-      "id": "look-required-homework-after-scroll",
-      "tool": "look",
-      "expect_text": [
+        "拓·进阶挑战",
         "自我巩固"
-      ],
-      "note": "滑动后确认“自我巩固”已出现在可见区域。"
+      ]
     },
     {
-      "id": "open-required-homework",
+      "id": "agent-015-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "自我巩固"
@@ -137,68 +157,126 @@
       },
       "expect_text": [
         "巩固练习",
-        "提交"
+        "拍照提交"
       ],
-      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
+      "timeout": 15
     },
     {
-      "id": "verify-required-accessories",
+      "id": "agent-016-look",
       "tool": "look",
       "expect_text": [
         "巩固练习",
-        "提交"
-      ]
+        "拍照提交"
+      ],
+      "timeout": 15
     },
     {
-      "id": "back-to-learning-page",
-      "tool": "back",
+      "id": "agent-017-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 20,
+          "y": 73
+        }
+      },
       "expect_text": [
         "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-018-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-019-scroll",
+      "tool": "scroll",
+      "max_scrolls": 4,
+      "note": "沿用原用例 scroll-to-optional-homework，目标已可见时跳过",
+      "args": {
+        "direction": "down"
+      }
+    },
+    {
+      "id": "agent-020-look",
+      "tool": "look",
+      "timeout": 15,
+      "match_mode": "normalized",
+      "expect_text": [
+        "专属探索"
       ]
     },
     {
-      "id": "look-before-optional-homework",
-      "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
-    },
-    {
-      "id": "scroll-to-optional-homework",
-      "tool": "scroll",
-      "args": {
-        "direction": "down"
-      },
-      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
-    },
-    {
-      "id": "look-optional-homework-after-scroll",
-      "tool": "look",
-      "expect_text": [
-        "专属探索"
-      ],
-      "note": "滑动后确认“专属探索”已出现在可见区域。"
-    },
-    {
-      "id": "open-optional-homework",
+      "id": "agent-021-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "专属探索"
         }
       },
       "expect_text": [
-        "专属探索"
+        "专属探索",
+        "播放视频讲解"
       ],
-      "note": "点击“拓·进阶挑战”下的“专属探索”配件入口。进入后只核对“专属探索”。"
+      "timeout": 15
     },
     {
-      "id": "verify-optional-accessories",
+      "id": "agent-022-look",
       "tool": "look",
       "expect_text": [
-        "专属探索"
-      ]
+        "专属探索",
+        "播放视频讲解"
+      ],
+      "timeout": 15
     }
   ],
   "final_expect_text": [
     "专属探索"
-  ]
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "G2",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "G3",
+      "via": "自我巩固",
+      "from_goal": "G1",
+      "header": "巩固练习",
+      "button": "拍照提交",
+      "can_finish": true
+    },
+    {
+      "id": "G4",
+      "via": "专属探索",
+      "from_goal": "G2",
+      "header": "专属探索",
+      "expect_text": [
+        "播放视频讲解"
+      ],
+      "can_finish": true,
+      "same_prefix_as": "G3"
+    }
+  ],
+  "guidance": "已登录家长账号，选择同一讲次有待提交作业的课程。核对两个入口和各自详情，不点击提交。"
 }

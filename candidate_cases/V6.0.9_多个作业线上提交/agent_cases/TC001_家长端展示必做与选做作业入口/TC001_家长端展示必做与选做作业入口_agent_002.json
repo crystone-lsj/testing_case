@@ -1,0 +1,264 @@
+{
+  "id": "parent-homework-entry-required-optional",
+  "case_number": "TC001",
+  "title": "家长端展示必做与选做作业入口",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "open-app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ]
+    },
+    {
+      "id": "agent-002-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-003-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-004-look",
+      "tool": "look",
+      "expect_text": [
+        "学习",
+        "全部课程"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-005-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-006-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-007-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      }
+    },
+    {
+      "id": "agent-008-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-009-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-010-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-011-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      }
+    },
+    {
+      "id": "agent-012-look",
+      "tool": "look",
+      "expect_text": [
+        "练·巩固练习",
+        "必做",
+        "拓·进阶挑战",
+        "自我巩固",
+        "自我巩固 +24 去提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-013-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "自我巩固 +24 去提交"
+        }
+      },
+      "expect_text": [
+        "巩固练习",
+        "拍照提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-014-look",
+      "tool": "look",
+      "expect_text": [
+        "巩固练习",
+        "拍照提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-015-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 20,
+          "y": 73
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-016-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "专属探索",
+        "专属探索 +24 去挑战"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-017-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "专属探索 +24 去挑战"
+        }
+      },
+      "expect_text": [
+        "专属探索"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-018-look",
+      "tool": "look",
+      "expect_text": [
+        "专属探索"
+      ],
+      "timeout": 15
+    }
+  ],
+  "final_expect_text": [
+    "专属探索"
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "G2",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "G3",
+      "via": "自我巩固",
+      "from_goal": "G1",
+      "header": "巩固练习",
+      "button": "拍照提交",
+      "can_finish": true
+    },
+    {
+      "id": "G4",
+      "via": "专属探索",
+      "from_goal": "G2",
+      "header": "专属探索",
+      "expect_text": [
+        "播放视频讲解"
+      ],
+      "can_finish": true,
+      "same_prefix_as": "G3"
+    }
+  ],
+  "guidance": "已登录家长账号，选择同一讲次有待提交作业的课程。核对两个入口和各自详情，不点击提交。",
+  "source": "agent",
+  "agent_metadata": {
+    "version": 2,
+    "source_run_id": "run_20261228T055229563749Z_cc1b9863",
+    "source": "candidate",
+    "source_case_revision": "258b244531217cc960276d8345cf753972efb9daad366dcf25ef1add3b4855c3",
+    "takeover_step": "open-learning-page",
+    "exploration_result": "PASS",
+    "created_at": "2026-12-28T05:54:12.273818Z",
+    "last_success_at": "2026-12-28T05:54:12.273818Z",
+    "success_count": 1,
+    "run_ids": [
+      "run_20261228T055229563749Z_cc1b9863"
+    ],
+    "pinned": false,
+    "review_status": "pending",
+    "replay_status": "failed",
+    "fingerprint": "a3080039af4aaa2f816805dc86c059e26b33989e4c728ecb573dfc9c831195ac",
+    "generated_revision": "ffcb8d30e24ab5558dc3dcff17756dee7f15e689b8a0e36d0a6cda347c7935f4",
+    "replay_revision": "ffcb8d30e24ab5558dc3dcff17756dee7f15e689b8a0e36d0a6cda347c7935f4",
+    "replay_run_id": "run_20261228T055542453464Z_ebf75a64",
+    "replayed_at": "2026-12-28T05:56:17.050240Z"
+  }
+}

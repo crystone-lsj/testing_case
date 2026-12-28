@@ -18,33 +18,40 @@
   "cases": [
     {
       "id": "parent-homework-entry-required-optional",
-      "file": "parent-homework-entry-required-optional.json",
-      "title": "家长端展示必做与选做作业入口"
+      "file": "cases/TC001_家长端展示必做与选做作业入口.json",
+      "title": "家长端展示必做与选做作业入口",
+      "case_number": "TC001"
     },
     {
       "id": "parent-required-homework-middle-page",
-      "file": "parent-required-homework-middle-page.json",
-      "title": "必做作业提交中间页展示与进入拍照"
+      "file": "cases/TC002_必做作业提交中间页展示与进入拍照.json",
+      "title": "必做作业提交中间页展示与进入拍照",
+      "case_number": "TC002"
     },
     {
       "id": "parent-optional-challenge-video-photo",
-      "file": "parent-optional-challenge-video-photo.json",
-      "title": "选做挑战视频进入拍照提交"
+      "file": "cases/TC003_选做挑战视频进入拍照提交.json",
+      "title": "选做挑战视频进入拍照提交",
+      "case_number": "TC003"
     },
     {
       "id": "parent-segmented-player-controls-resume",
-      "file": "parent-segmented-player-controls-resume.json",
-      "title": "分段播放器控制项、倍速与拍照返回"
+      "file": "cases/TC004_分段播放器控制项、倍速与拍照返回.json",
+      "title": "分段播放器控制项、倍速与拍照返回",
+      "case_number": "TC004"
     },
     {
       "id": "parent-photo-multi-image-submit",
-      "file": "parent-photo-multi-image-submit.json",
-      "title": "多图片添加删除、二次确认与提交"
+      "file": "cases/TC005_多图片添加删除、二次确认与提交.json",
+      "title": "多图片添加删除、二次确认与提交",
+      "case_number": "TC005"
     },
     {
       "id": "parent-result-correction-status",
-      "file": "parent-result-correction-status.json",
-      "title": "判题结果、去提交与订正状态"
+      "file": "cases/TC006_判题结果、去提交与订正状态.json",
+      "title": "判题结果、去提交与订正状态",
+      "case_number": "TC006"
     }
-  ]
+  ],
+  "layout_version": 2
 }

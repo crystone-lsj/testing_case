@@ -1,6 +1,6 @@
 {
-  "id": "parent-optional-challenge-video-photo",
-  "title": "选做挑战视频进入拍照提交",
+  "id": "parent-result-correction-status",
+  "title": "判题结果、去提交与订正状态",
   "app": "com.student.learnwhat",
   "steps": [
     {
@@ -105,65 +105,68 @@
       "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
     },
     {
-      "id": "look-before-optional-card",
+      "id": "look-before-required-card",
       "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
+      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
     },
     {
-      "id": "scroll-to-optional-card",
+      "id": "scroll-to-required-card",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
+      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
     },
     {
-      "id": "look-optional-card-after-scroll",
+      "id": "look-required-card-after-scroll",
       "tool": "look",
       "expect_text": [
-        "专属探索"
+        "自我巩固"
       ],
-      "note": "滑动后确认“专属探索”已出现在可见区域。"
+      "note": "滑动后确认“自我巩固”已出现在可见区域。"
     },
     {
-      "id": "open-optional-card",
+      "id": "open-required-card",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "专属探索"
+          "text": "自我巩固"
         }
       },
       "expect_text": [
-        "专属探索"
+        "巩固练习",
+        "提交"
       ],
-      "note": "点击“拓·进阶挑战”下的“专属探索”入口，进入后先核对“专属探索”。"
+      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
     },
     {
-      "id": "open-explanation-video",
+      "id": "open-required-result",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "去看讲解"
+          "text": "去订正"
         }
       },
       "expect_text": [
-        "去拍照",
-        "播放"
+        "自我巩固",
+        "课堂落实"
       ]
     },
     {
-      "id": "verify-video-photo-entry",
+      "id": "verify-required-tabs",
       "tool": "look",
       "expect_text": [
-        "去拍照"
+        "自我巩固",
+        "课堂落实",
+        "题"
       ]
     },
     {
-      "id": "enter-optional-photo-page",
+      "id": "open-unsubmitted-accessory",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "去拍照"
+          "text": "去提交"
         }
       },
       "expect_text": [
@@ -171,7 +174,7 @@
       ]
     },
     {
-      "id": "capture-random-photo",
+      "id": "capture-random-correction-photo",
       "tool": "tap",
       "args": {
         "target": {
@@ -181,10 +184,37 @@
       "expect_text": [
         "相册"
       ],
-      "note": "直接乱拍。选做判题预期为错误，不得断言答对。"
+      "note": "订正拍照也直接乱拍，预期仍为错误或待订正。"
     },
     {
-      "id": "verify-optional-photo-page",
+      "id": "verify-default-accessory-selection",
+      "tool": "look",
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "return-to-result",
+      "tool": "back",
+      "expect_text": [
+        "自我巩固",
+        "课堂落实"
+      ]
+    },
+    {
+      "id": "open-correction",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "拍照订正"
+        }
+      },
+      "expect_text": [
+        "相册"
+      ]
+    },
+    {
+      "id": "verify-correction-photo-page",
       "tool": "look",
       "expect_text": [
         "相册"
@@ -195,6 +225,7 @@
     "相册"
   ],
   "test_data": {
-    "photo_policy": "直接乱拍，选做判题预期为错误"
-  }
+    "photo_policy": "订正时直接乱拍，预期为错误或待订正，不断言订正成功"
+  },
+  "case_number": "TC006"
 }

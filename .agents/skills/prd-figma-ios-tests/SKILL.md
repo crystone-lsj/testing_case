@@ -1,6 +1,6 @@
 ---
 name: prd-figma-ios-tests
-description: 根据 PRD、源码和自然语言目标生成候选 Tapwright JSON 测试套件，并在人工审核后晋级正式用例。
+description: 根据 PRD、源码和自然语言目标生成候选 Tapwright JSON 测试套件，支持候选和正式用例分别执行，按用户明确指令审核或晋级。
 ---
 
 # PRD 到 JSON 测试用例
@@ -19,7 +19,7 @@ description: 根据 PRD、源码和自然语言目标生成候选 Tapwright JSON
 不要要求用户补充一长段固定格式的说明。先在包含 `knowledge` 模块的项目根目录执行：
 
 ```bash
-python3 -m knowledge prepare \
+python3 -m knowledge.prepare \
   --prd-title '课程详情页购课交互优化' \
   --repo '/path/to/GSLearnwhat' \
   --base master \
@@ -37,27 +37,38 @@ python3 -m knowledge prepare \
 目录名使用选定 PRD 标题清理后的名称。每个候选套件必须包含：
 
 - `candidate.json`，`schema_version` 为 `phase5.candidate-suite.v1`，`review.status` 为 `pending`
-- 每条用例一个 JSON 文件，使用正式 Tapwright 用例结构
+- 新清单设置 `layout_version=2`。每条用例在 `cases/TC001_用例名.json` 保存，使用正式 Tapwright 用例结构。清单和 JSON 同时写入固定的 `case_number`，保留已有英文 ID 和编号。调整顺序只改清单顺序和审核表。
+- 预留同级 `agent_cases/` 给运行器。改稿时保留该目录，不把探索文件写进普通清单。旧目录可通过 `knowledge candidates migrate` 迁移，先加 `--dry-run` 预览。
+- 多个独立业务目标可写入 `goals`。每项目标有唯一 `id`，按实际证据选用 `header`、`button`、`expect_text` 或 `group`（分组标题和入口两项）。验证跳转时用 `via` 指明入口，`from_goal` 关联来源页面。同一讲次等场景可用 `same_prefix_as` 对照两项详情标题的前缀。仅允许作为终点的详情目标才设 `can_finish=true`。审核表同步写清条件。
 - `test-plan.md`，按顺序介绍每条用例，并为每个 JSON 步骤生成一行 `步骤 | 操作 | 预期` 表格。操作要写清目标控件、页面和业务动作，预期要写出可观察的完整文本或状态。文档还要覆盖目标、前置条件、测试数据、PRD 和源码依据、回归范围、风险与缺口
 
-生成后运行：
+## 候选套件的独立操作
+
+在测试框架根目录操作。每次修订同步更新清单和逐步审核表，保留人工改动。检查命令不执行测试。
 
 ```bash
-python3 -m knowledge candidates plan \
-  --input 'candidate_cases/<需求目录>' \
-  --overwrite
-
-python3 -m knowledge candidates validate 'candidate_cases/<需求目录>'
+suite='V6.0.9_多个作业线上提交'
+draft="学什么测试用例仓库/candidate_cases/$suite"
+python3 -m knowledge candidates validate --input "$draft"
+python3 -m runner list --source candidate --suite "$suite"
 ```
 
-验证通过后等待人工审核。只有用户明确说审核通过，才把 `review.status` 改为 `approved`，
-然后运行：
+- 用户确认审核通过时，使用已审阅的 `revision`，执行 `python3 -m knowledge candidates review --input "$draft" --status approved --revision "$revision"`。只记录审核，候选继续保留。不能手改状态代替版本审核。
+- 用户要求执行时，候选和正式都可直接运行。通过 MCP 的 `list_cases` 核对顺序，单条用 `run_case`，整套用 `run_suite`。显式传入 `source` 和 `suite`，单条还要传入 `case_id`。未审核候选也支持执行。严禁替换来源。报告说明实际来源、版本、结果及报告路径。
+- 修改候选后以校验输出的 `review_status` 为准，旧审核和执行结果只对应原版本。正式用例的修复默认输出为候选修订。
+- 用户明确要求晋级时才执行以下流程。先预览新增、修改和旧版独有文件，核实用户要求的范围与审核版本。只有明确要求覆盖旧套件时才在最后一条命令加 `--overwrite`。旧版会完整备份，旧版独有文件不会在新套件中运行。
 
 ```bash
-python3 -m knowledge candidates promote \
-  --input 'candidate_cases/<需求目录>' \
-  --flows-dir flows
+flows='学什么测试用例仓库/flows'
+python3 -m knowledge candidates promote --input "$draft" --flows-dir "$flows" --dry-run
+python3 -m knowledge candidates promote --input "$draft" --flows-dir "$flows"
 ```
+
+## 单独管理探索用例
+
+先用 `python3 -m runner agent list --suite "$suite"` 核对编号和版本。校验使用 `python3 -m runner agent validate --suite "$suite" --case-id "$case_id" --version "$version"`。MCP 使用 `agent_cases`。用户要求回放、审核或晋级时分别选择 `replay`、`approved` 或 `rejected`、`promote`。仅回放操作设备。审核和正式晋级传入用户所审版本的 `revision`，晋级前预览，已有同名用例须明确授权覆盖。接管后业务通过不能替代原版本独立回放通过。详见 README。
+
+从成功接管的原始报告重新整理路径时可使用 `python3 -m runner agent rebuild --run-id "$run_id"`，避免直接覆盖旧探索版本。核对每个列表、Tab 和返回后的入口是否保留原用例中匹配的条件查找链路，确认屏外目标的断言位于滑动步骤之后。原报告只用于提供探索证据，不能代替新版本独立回放。
 
 ## 输入资料
 
@@ -107,9 +118,9 @@ python3 -m knowledge candidates promote \
 
 ## 验证
 
-在测试系统根目录执行：
+用相应来源复核结构。单纯校验不调用 `start`、`run` 或 `suite`。
 
 ```bash
-python3 -m runner --case-root "学什么测试用例仓库/flows" validate <case_id>
-python3 -m runner --case-root "学什么测试用例仓库/flows" start <case_id>
+python3 -m runner validate "$case_id" --source candidate --suite "$suite"
+python3 -m runner validate "$case_id" --source formal --suite "$suite"
 ```

@@ -9,3 +9,6 @@
 /regressions/disabled/
 
 /regressions/agent/
+
+/.case-backups/
+/.publish-*/

@@ -96,40 +96,31 @@
       ]
     },
     {
-      "id": "verify-course-learning-page",
-      "tool": "look",
-      "timeout": 20,
-      "expect_text": [
-        "练·巩固练习",
-        "必做",
-        "拓·进阶挑战"
-      ],
-      "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
+      "id": "agent-011-look",
+      "tool": "look"
     },
     {
-      "id": "look-before-required-homework",
-      "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
-    },
-    {
-      "id": "scroll-to-required-homework",
+      "id": "agent-012-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
-      },
-      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
+      }
     },
     {
-      "id": "look-required-homework-after-scroll",
+      "id": "agent-013-look",
       "tool": "look",
       "expect_text": [
+        "练·巩固练习",
+        "必做",
+        "拓·进阶挑战",
         "自我巩固"
       ],
-      "note": "滑动后确认“自我巩固”已出现在可见区域。"
+      "timeout": 15
     },
     {
-      "id": "open-required-homework",
+      "id": "agent-014-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "自我巩固"
@@ -137,68 +128,144 @@
       },
       "expect_text": [
         "巩固练习",
-        "提交"
+        "拍照提交"
       ],
-      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
+      "timeout": 15
     },
     {
-      "id": "verify-required-accessories",
+      "id": "agent-015-look",
       "tool": "look",
       "expect_text": [
         "巩固练习",
-        "提交"
-      ]
+        "拍照提交"
+      ],
+      "timeout": 15
     },
     {
-      "id": "back-to-learning-page",
-      "tool": "back",
+      "id": "agent-016-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 20,
+          "y": 73
+        }
+      },
       "expect_text": [
         "面授多作业_配置【1123-1】"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "look-before-optional-homework",
+      "id": "agent-017-look",
       "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15
     },
     {
-      "id": "scroll-to-optional-homework",
+      "id": "agent-018-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
-      },
-      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
+      }
     },
     {
-      "id": "look-optional-homework-after-scroll",
+      "id": "agent-019-look",
       "tool": "look",
       "expect_text": [
         "专属探索"
       ],
-      "note": "滑动后确认“专属探索”已出现在可见区域。"
+      "timeout": 15
     },
     {
-      "id": "open-optional-homework",
+      "id": "agent-020-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "专属探索"
         }
       },
       "expect_text": [
-        "专属探索"
+        "专属探索",
+        "第5讲 专属探索"
       ],
-      "note": "点击“拓·进阶挑战”下的“专属探索”配件入口。进入后只核对“专属探索”。"
+      "timeout": 15
     },
     {
-      "id": "verify-optional-accessories",
+      "id": "agent-021-look",
       "tool": "look",
       "expect_text": [
-        "专属探索"
-      ]
+        "专属探索",
+        "第5讲 专属探索"
+      ],
+      "timeout": 15
     }
   ],
   "final_expect_text": [
     "专属探索"
+  ],
+  "guidance": "已登录可访问目标课程的家长账号。本路径对应第5讲，必做作业待提交，选做详情有播放视频讲解入口。点击左上角坐标返回，仅支持 414x896 pt。",
+  "case_number": "TC001",
+  "source": "agent",
+  "agent_metadata": {
+    "version": 1,
+    "source_run_id": "run_20261228T023040159912Z_a66bd53f",
+    "source": "candidate",
+    "source_case_revision": "79320fd8cecdbe85e1bb3eb30c0b1d7d0e4fbc95e4c2671cb7c5c614ed32bda2",
+    "takeover_step": "verify-course-learning-page",
+    "exploration_result": "PASS",
+    "created_at": "2026-12-28T03:45:04.744031Z",
+    "last_success_at": "2026-12-28T03:45:04.744031Z",
+    "success_count": 1,
+    "run_ids": [
+      "run_20261228T023040159912Z_a66bd53f"
+    ],
+    "pinned": false,
+    "review_status": "pending",
+    "replay_status": "pending",
+    "fingerprint": "71de5928bac74539bff0fe3164f4630ddac8784e6d506d64053ac34d830006f3",
+    "generated_revision": "b6321ae6a3390d54e1649ba6959c2f241963db62400bff6a56f2ae9af2f41491"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "G2",
+      "header": "面授多作业_配置【1123-1】",
+      "group": [
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "G3",
+      "via": "自我巩固",
+      "from_goal": "G1",
+      "header": "巩固练习",
+      "button": "拍照提交",
+      "can_finish": true
+    },
+    {
+      "id": "G4",
+      "via": "专属探索",
+      "from_goal": "G2",
+      "header": "专属探索",
+      "expect_text": [
+        "播放视频讲解"
+      ],
+      "can_finish": true,
+      "same_prefix_as": "G3"
+    }
   ]
 }

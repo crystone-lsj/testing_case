@@ -1,6 +1,6 @@
 {
-  "id": "parent-required-homework-middle-page",
-  "title": "必做作业提交中间页展示与进入拍照",
+  "id": "parent-segmented-player-controls-resume",
+  "title": "分段播放器控制项、倍速与拍照返回",
   "app": "com.student.learnwhat",
   "steps": [
     {
@@ -105,70 +105,89 @@
       "note": "课程页只核对必做与选做分组标题。“练·巩固练习”和“拓·进阶挑战”本身不可点击。"
     },
     {
-      "id": "look-before-required-card",
+      "id": "look-before-optional-card",
       "tool": "look",
-      "note": "先观察课程详情页当前可见区域，不在此步断言“自我巩固”。"
+      "note": "先观察课程详情页当前可见区域，不在此步断言“专属探索”。"
     },
     {
-      "id": "scroll-to-required-card",
+      "id": "scroll-to-optional-card",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "note": "“自我巩固”属于课程详情页纵向配件列表，向下滚动查找入口。"
+      "note": "“专属探索”属于课程详情页纵向配件列表，向下滚动查找入口。"
     },
     {
-      "id": "look-required-card-after-scroll",
+      "id": "look-optional-card-after-scroll",
       "tool": "look",
       "expect_text": [
-        "自我巩固"
+        "专属探索"
       ],
-      "note": "滑动后确认“自我巩固”已出现在可见区域。"
+      "note": "滑动后确认“专属探索”已出现在可见区域。"
     },
     {
-      "id": "open-required-card",
+      "id": "open-optional-card",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "自我巩固"
+          "text": "专属探索"
         }
       },
       "expect_text": [
-        "巩固练习",
-        "提交"
+        "专属探索"
       ],
-      "note": "点击“练·巩固练习”下的“自我巩固”入口，进入后先核对巩固练习内容和提交按钮。"
+      "note": "点击“拓·进阶挑战”下的“专属探索”入口，进入后先核对“专属探索”。"
     },
     {
-      "id": "verify-required-middle-page",
-      "tool": "look",
-      "expect_text": [
-        "必做",
-        "自我巩固",
-        "课堂落实",
-        "本讲基础练习",
-        "近3讲滚动复习",
-        "拍照提交"
-      ]
-    },
-    {
-      "id": "verify-required-preview-and-coins",
-      "tool": "look",
-      "expect_text": [
-        "金币",
-        "提交状态"
-      ]
-    },
-    {
-      "id": "enter-required-photo-page",
+      "id": "open-explanation-video",
       "tool": "tap",
       "args": {
         "target": {
-          "text": "拍照提交"
+          "text": "去看讲解"
         }
       },
       "expect_text": [
-        "课后练习",
+        "去拍照",
+        "播放"
+      ]
+    },
+    {
+      "id": "open-speed-panel",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "label": "播放速度"
+        }
+      },
+      "expect_text": [
+        "0.5X",
+        "1.0X",
+        "1.2X",
+        "1.5X",
+        "2.0X"
+      ]
+    },
+    {
+      "id": "select-speed",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "1.5X"
+        }
+      },
+      "expect_text": [
+        "1.5X"
+      ]
+    },
+    {
+      "id": "pause-for-photo",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去拍照"
+        }
+      },
+      "expect_text": [
         "相册"
       ]
     },
@@ -183,22 +202,30 @@
       "expect_text": [
         "相册"
       ],
-      "note": "直接乱拍，不追求题目清晰。后续判题预期为错误或待订正。"
+      "note": "直接乱拍，判题预期为错误。"
     },
     {
-      "id": "verify-photo-title-and-hint",
+      "id": "return-from-photo",
+      "tool": "back",
+      "expect_text": [
+        "去拍照",
+        "播放"
+      ]
+    },
+    {
+      "id": "verify-player-resumed-or-paused-state",
       "tool": "look",
       "expect_text": [
-        "课后练习",
-        "相册"
+        "去拍照"
       ]
     }
   ],
   "final_expect_text": [
-    "课后练习",
-    "相册"
+    "去拍照",
+    "播放"
   ],
   "test_data": {
-    "photo_policy": "直接乱拍，判题预期为错误或待订正"
-  }
+    "photo_policy": "直接乱拍，判题预期为错误"
+  },
+  "case_number": "TC004"
 }
