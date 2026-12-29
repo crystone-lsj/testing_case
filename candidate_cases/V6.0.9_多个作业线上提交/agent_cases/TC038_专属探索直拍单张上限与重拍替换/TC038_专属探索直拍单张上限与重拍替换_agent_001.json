@@ -1,0 +1,436 @@
+{
+  "id": "mhw-single-limit-direct",
+  "case_number": "TC038",
+  "title": "专属探索直拍单张上限与重拍替换",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "agent-011-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-012-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 202,
+          "y": 416
+        }
+      }
+    },
+    {
+      "id": "agent-013-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-014-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      }
+    },
+    {
+      "id": "agent-015-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-016-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32.0
+    },
+    {
+      "id": "agent-017-look",
+      "tool": "look",
+      "timeout": 16.0,
+      "match_mode": "normalized",
+      "expect_text": [
+        "专属探索"
+      ]
+    },
+    {
+      "id": "agent-018-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "专属探索"
+        }
+      },
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-019-look",
+      "tool": "look",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "播放视频讲解",
+        "拍照上传"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-020-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 290,
+          "y": 318
+        }
+      }
+    },
+    {
+      "id": "agent-021-look",
+      "tool": "look",
+      "expect_text": [
+        "示例"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-022-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "示例"
+        }
+      },
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-023-look",
+      "tool": "look",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-024-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 596
+        }
+      }
+    },
+    {
+      "id": "agent-025-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-026-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      }
+    },
+    {
+      "id": "agent-027-look",
+      "tool": "look",
+      "expect_text": [
+        "重拍"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-028-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "重拍"
+        }
+      },
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-029-look",
+      "tool": "look",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照",
+        "flashLightOff"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-030-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "flashLightOff"
+        }
+      }
+    },
+    {
+      "id": "agent-031-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-032-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      }
+    },
+    {
+      "id": "agent-033-look",
+      "tool": "look",
+      "expect_text": [
+        "flashLightOn"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-034-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "flashLightOn"
+        }
+      }
+    },
+    {
+      "id": "agent-035-look",
+      "tool": "look",
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ],
+      "timeout": 15
+    }
+  ],
+  "final_expect_text": [
+    "拍摄完成",
+    "重拍"
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题"
+      ]
+    },
+    {
+      "id": "single",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ]
+    },
+    {
+      "id": "guide",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ]
+    },
+    {
+      "id": "preview",
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ]
+    },
+    {
+      "id": "retake-clears-image",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ],
+      "via": "重拍",
+      "from_goal": "preview"
+    }
+  ],
+  "guidance": "专属探索至少两题，全部未交，首张题卡为第1题。 准备 A、B 两张不同标记的测试纸，分别实拍。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 第一张后快门变为确认勾。只点重拍清除 A，再拍 B。只应保留 B，无多张缩略图或累加。不要用确认勾尝试拍第二张。",
+  "source": "agent",
+  "agent_metadata": {
+    "version": 1,
+    "source_run_id": "run_20261229T040800779238Z_9004af3f",
+    "source": "candidate",
+    "source_case_revision": "5e493fb055bff90efedf15974ba019b5941004d72fffd475e8db6de92921ff34",
+    "takeover_step": "s11-tap",
+    "exploration_result": "PASS",
+    "created_at": "2026-12-29T04:11:48.429069Z",
+    "last_success_at": "2026-12-29T04:11:48.429069Z",
+    "success_count": 1,
+    "run_ids": [
+      "run_20261229T040800779238Z_9004af3f"
+    ],
+    "pinned": false,
+    "review_status": "pending",
+    "replay_status": "failed",
+    "fingerprint": "2517caa3c26aa193c14d6ea7c817cd52af3df97d9bf90e2d1761f14b61e6235b",
+    "generated_revision": "cd29b4307201e8ecdbd8f7fb515d906545fb477fa14937921da893797c91a78f",
+    "replay_revision": "cd29b4307201e8ecdbd8f7fb515d906545fb477fa14937921da893797c91a78f",
+    "replay_run_id": "run_20261229T061638444442Z_6de1b376",
+    "replayed_at": "2026-12-29T06:17:40.947736Z"
+  }
+}

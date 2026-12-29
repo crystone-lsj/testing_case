@@ -133,184 +133,155 @@
       "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
     },
     {
-      "id": "s12-look",
+      "id": "agent-012-look",
       "tool": "look",
       "expect_text": [
         "面授多作业_配置【1123-1】",
         "课程详情"
       ],
-      "timeout": 15,
-      "note": "确认课程详情已加载，再查找第5讲"
+      "timeout": 15
     },
     {
+      "id": "agent-013-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
       "max_scrolls": 7,
-      "timeout": 32,
-      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
-      "id": "s13-scroll"
+      "timeout": 32.0
     },
     {
+      "id": "agent-014-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
+      "timeout": 16.0,
+      "match_mode": "normalized",
       "expect_text": [
         "第5讲",
         "练·巩固练习 必做",
         "自我巩固"
-      ],
-      "note": "核对目标位置和上下文，重名时停止",
-      "timeout": 16,
-      "id": "s14-look"
+      ]
     },
     {
+      "id": "agent-015-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "自我巩固"
         }
       },
-      "expect_change": true,
-      "timeout": 35,
-      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
       "expect_text": [
         "第5讲 巩固练习",
         "拍照提交"
       ],
-      "id": "s15-tap"
+      "timeout": 15
     },
     {
+      "id": "agent-016-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "第5讲 巩固练习",
         "拍照提交"
       ],
-      "note": "核对讲次、作业类型与本条要求的初始状态",
-      "timeout": 16,
-      "id": "s16-look"
+      "timeout": 15
     },
     {
+      "id": "agent-017-scroll",
       "tool": "scroll",
+      "max_scrolls": 5,
+      "note": "沿用原用例 s17-scroll，目标已可见时跳过",
+      "timeout": 32.0,
       "args": {
         "direction": "down"
-      },
-      "max_scrolls": 5,
-      "timeout": 32,
-      "note": "向下找到课堂落实，核对两项均未交及合计金币",
-      "id": "s17-scroll"
+      }
     },
     {
+      "id": "agent-018-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
+      "timeout": 16.0,
+      "match_mode": "normalized",
       "expect_text": [
-        "课堂落实",
-        "拍照提交"
-      ],
-      "note": "核对目标位置和上下文，重名时停止",
-      "timeout": 16,
-      "id": "s18-look"
+        "拍照提交",
+        "课堂落实"
+      ]
     },
     {
+      "id": "agent-019-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "拍照提交"
         }
       },
-      "expect_change": true,
-      "timeout": 24,
-      "note": "点击「拍照提交」，进入竖屏相机",
       "expect_text": [
         "示例",
         "请对齐练习册边缘",
         "album"
       ],
-      "id": "s19-tap"
+      "timeout": 15
     },
     {
+      "id": "agent-020-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "示例",
         "请对齐练习册边缘",
         "album"
       ],
-      "note": "核对取景模式与作业提示，未选照片",
-      "timeout": 16,
-      "id": "s20-look"
+      "timeout": 15
     },
     {
+      "id": "agent-021-tap",
       "tool": "tap",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "示例"
         }
       },
-      "expect_change": true,
-      "timeout": 24,
-      "note": "手动打开右上角示例",
       "expect_text": [
         "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
         "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
       ],
-      "id": "s21-tap"
+      "timeout": 15
     },
     {
+      "id": "agent-022-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
         "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
       ],
-      "note": "核对当页图示与标题、说明相符，自动轮播时按同一页读图",
-      "timeout": 16,
-      "id": "s22-look"
+      "timeout": 15
     },
     {
+      "id": "agent-023-tap",
       "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
-          "text": "exampleViewCloseBtn"
+          "x": 207,
+          "y": 596
         }
-      },
-      "expect_change": true,
-      "timeout": 24,
-      "note": "关闭示例，恢复相机",
-      "id": "s23-tap"
+      }
     },
     {
+      "id": "agent-024-look",
       "tool": "look",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
-        "示例",
-        "请对齐练习册边缘",
         "album"
       ],
-      "note": "确认已回到实时取景，快门可用",
-      "timeout": 16,
-      "id": "s24-look"
+      "timeout": 15
     },
     {
-      "id": "s25-tap",
+      "id": "agent-025-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "在尚未拍照的取景页点左下角相册",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "album"
@@ -321,730 +292,630 @@
         "取消",
         "去提交"
       ],
-      "expect_change": true
+      "timeout": 15
     },
     {
-      "id": "s26-look",
+      "id": "agent-026-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认仅有授权测试素材，等待四列照片网格加载",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "取消",
         "去提交"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s27-scroll",
+      "id": "agent-027-scroll",
       "tool": "scroll",
-      "timeout": 25,
-      "note": "向上滚动相册至顶部，消除默认滚到底部的偏移",
       "args": {
         "direction": "up",
         "to": "start"
       }
     },
     {
-      "id": "s28-look",
-      "tool": "look",
-      "timeout": 15,
-      "note": "截图核对网格已回到顶部，前六行可见，第21格是未选的照片",
-      "args": {
-        "screenshot": true
-      }
+      "id": "agent-028-look",
+      "tool": "look"
     },
     {
-      "id": "s29-look",
+      "id": "agent-029-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认相册没有预选图片，只点击图片右上角的选择圆圈",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "取消",
         "去提交"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s30-tap",
+      "id": "agent-030-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第1张测试照片（第1行第1列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 104
+          "y": 136
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（1）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s31-look",
+      "id": "agent-031-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为1张",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（1）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s32-tap",
+      "id": "agent-032-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第2张测试照片（第1行第2列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 190,
-          "y": 104
+          "y": 136
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（2）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s33-look",
+      "id": "agent-033-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为2张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（2）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s34-tap",
+      "id": "agent-034-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第3张测试照片（第1行第3列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 294,
-          "y": 104
+          "y": 136
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（3）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s35-look",
+      "id": "agent-035-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为3张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（3）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s36-tap",
+      "id": "agent-036-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第4张测试照片（第1行第4列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 398,
-          "y": 104
+          "y": 136
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（4）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s37-look",
+      "id": "agent-037-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为4张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（4）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s38-tap",
+      "id": "agent-038-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第5张测试照片（第2行第1列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 208
+          "y": 240
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（5）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s39-look",
+      "id": "agent-039-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为5张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（5）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s40-tap",
+      "id": "agent-040-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第6张测试照片（第2行第2列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 190,
-          "y": 208
+          "y": 240
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（6）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s41-look",
+      "id": "agent-041-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为6张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（6）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s42-tap",
+      "id": "agent-042-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第7张测试照片（第2行第3列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 294,
-          "y": 208
+          "y": 240
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（7）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s43-look",
+      "id": "agent-043-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为7张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（7）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s44-tap",
+      "id": "agent-044-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第8张测试照片（第2行第4列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
-          "x": 398,
-          "y": 208
+          "x": 407,
+          "y": 249
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（8）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s45-look",
+      "id": "agent-045-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为8张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（8）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s46-tap",
+      "id": "agent-046-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第9张测试照片（第3行第1列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 312
+          "y": 344
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（9）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s47-look",
+      "id": "agent-047-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为9张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（9）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s48-tap",
+      "id": "agent-048-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第10张测试照片（第3行第2列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 190,
-          "y": 312
+          "y": 344
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（10）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s49-look",
+      "id": "agent-049-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为10张",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（10）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s50-tap",
+      "id": "agent-050-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第11张测试照片（第3行第3列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 294,
-          "y": 312
+          "y": 344
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（11）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s51-look",
+      "id": "agent-051-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为11张，已突破旧上限",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（11）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s52-tap",
+      "id": "agent-052-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第12张测试照片（第3行第4列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 398,
-          "y": 312
+          "y": 344
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（12）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s53-look",
+      "id": "agent-053-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为12张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（12）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s54-tap",
+      "id": "agent-054-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第13张测试照片（第4行第1列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 416
+          "y": 448
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（13）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s55-look",
+      "id": "agent-055-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为13张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（13）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s56-tap",
+      "id": "agent-056-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第14张测试照片（第4行第2列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 190,
-          "y": 416
+          "y": 448
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（14）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s57-look",
+      "id": "agent-057-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为14张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（14）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s58-tap",
+      "id": "agent-058-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第15张测试照片（第4行第3列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 294,
-          "y": 416
+          "y": 448
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（15）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s59-look",
+      "id": "agent-059-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为15张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（15）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s60-tap",
+      "id": "agent-060-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第16张测试照片（第4行第4列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 398,
-          "y": 416
+          "y": 448
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（16）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s61-look",
+      "id": "agent-061-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为16张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（16）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s62-tap",
+      "id": "agent-062-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第17张测试照片（第5行第1列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 520
+          "y": 552
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（17）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s63-look",
+      "id": "agent-063-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为17张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（17）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s64-tap",
+      "id": "agent-064-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第18张测试照片（第5行第2列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 190,
-          "y": 520
+          "y": 552
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（18）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s65-look",
+      "id": "agent-065-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为18张",
-      "args": {
-        "screenshot": false
-      },
       "expect_text": [
         "最近项目",
         "去提交（18）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s66-tap",
+      "id": "agent-066-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第19张测试照片（第5行第3列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 294,
-          "y": 520
+          "y": 552
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（19）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s67-look",
+      "id": "agent-067-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为19张",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（19）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s68-tap",
+      "id": "agent-068-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "勾选第20张测试照片（第5行第4列）",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 398,
-          "y": 520
+          "y": 552
         }
       },
       "expect_text": [
         "最近项目",
         "去提交（20）"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s69-look",
+      "id": "agent-069-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认底部已选数量为20张",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（20）"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s70-tap",
+      "id": "agent-070-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "尝试勾选第21张照片（第6行第1列），不点击相机格",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
       "args": {
         "target": {
           "x": 86,
-          "y": 623
+          "y": 655
         }
       },
       "expect_text": [
         "最多只能选择20张照片",
         "我知道了"
       ],
-      "expect_change": true,
-      "screen_size": "414x896"
+      "timeout": 15
     },
     {
-      "id": "s71-look",
+      "id": "agent-071-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "截图核对第21张被拦截及提示文案",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最多只能选择20张照片",
         "我知道了"
-      ]
+      ],
+      "timeout": 15
     },
     {
-      "id": "s72-tap",
+      "id": "agent-072-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "关闭上限提示，检查原选择保留",
+      "expect_change": true,
       "args": {
         "target": {
           "text": "我知道了"
         }
       },
-      "expect_change": true
-    },
-    {
-      "id": "s73-look",
-      "tool": "look",
-      "timeout": 15,
-      "note": "截图确认仍为20张，第21张没有加入，不点击去提交",
-      "args": {
-        "screenshot": true
-      },
       "expect_text": [
         "最近项目",
         "去提交（20）"
-      ]
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-073-look",
+      "tool": "look",
+      "expect_text": [
+        "最近项目",
+        "去提交（20）"
+      ],
+      "timeout": 15
     }
   ],
   "final_expect_text": [

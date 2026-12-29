@@ -1,0 +1,1066 @@
+{
+  "id": "mhw2-multi-limit",
+  "case_number": "TC016",
+  "title": "连续拍摄20张上限与第21张拦截",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "agent-012-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-013-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32.0
+    },
+    {
+      "id": "agent-014-look",
+      "tool": "look",
+      "timeout": 16.0,
+      "match_mode": "normalized",
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "agent-015-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-016-look",
+      "tool": "look",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-017-scroll",
+      "tool": "scroll",
+      "max_scrolls": 5,
+      "note": "沿用原用例 s17-scroll，目标已可见时跳过",
+      "timeout": 32.0,
+      "args": {
+        "direction": "down"
+      }
+    },
+    {
+      "id": "agent-018-look",
+      "tool": "look",
+      "timeout": 16.0,
+      "match_mode": "normalized",
+      "expect_text": [
+        "拍照提交",
+        "课堂落实"
+      ]
+    },
+    {
+      "id": "agent-019-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "拍照提交"
+        }
+      },
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-020-look",
+      "tool": "look",
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-021-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "示例"
+        }
+      },
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-022-look",
+      "tool": "look",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-023-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 596
+        }
+      }
+    },
+    {
+      "id": "agent-024-look",
+      "tool": "look"
+    },
+    {
+      "id": "agent-025-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "1",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-026-look",
+      "tool": "look",
+      "expect_text": [
+        "1",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-027-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "2",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-028-look",
+      "tool": "look",
+      "expect_text": [
+        "2",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-029-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "3",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-030-look",
+      "tool": "look",
+      "expect_text": [
+        "3",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-031-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "4",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-032-look",
+      "tool": "look",
+      "expect_text": [
+        "4",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-033-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "5",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-034-look",
+      "tool": "look",
+      "expect_text": [
+        "5",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-035-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "6",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-036-look",
+      "tool": "look",
+      "expect_text": [
+        "6",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-037-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "7",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-038-look",
+      "tool": "look",
+      "expect_text": [
+        "7",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-039-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "8",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-040-look",
+      "tool": "look",
+      "expect_text": [
+        "8",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-041-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "9",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-042-look",
+      "tool": "look",
+      "expect_text": [
+        "9",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-043-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "10",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-044-look",
+      "tool": "look",
+      "expect_text": [
+        "10",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-045-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "11",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-046-look",
+      "tool": "look",
+      "expect_text": [
+        "11",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-047-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "12",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-048-look",
+      "tool": "look",
+      "expect_text": [
+        "12",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-049-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "13",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-050-look",
+      "tool": "look",
+      "expect_text": [
+        "13",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-051-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "14",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-052-look",
+      "tool": "look",
+      "expect_text": [
+        "14",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-053-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "15",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-054-look",
+      "tool": "look",
+      "expect_text": [
+        "15",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-055-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "16",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-056-look",
+      "tool": "look",
+      "expect_text": [
+        "16",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-057-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "17",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-058-look",
+      "tool": "look",
+      "expect_text": [
+        "17",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-059-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "18",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-060-look",
+      "tool": "look",
+      "expect_text": [
+        "18",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-061-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "19",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-062-look",
+      "tool": "look",
+      "expect_text": [
+        "19",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-063-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-064-look",
+      "tool": "look",
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-065-tap",
+      "tool": "tap",
+      "screen_size": "414x896",
+      "expect_change": true,
+      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_text": [
+        "最多只能拍摄20张照片",
+        "我知道了"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-066-look",
+      "tool": "look",
+      "expect_text": [
+        "最多只能拍摄20张照片",
+        "我知道了"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-067-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "我知道了"
+        }
+      },
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-068-look",
+      "tool": "look",
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-069-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "去提交"
+        }
+      },
+      "expect_text": [
+        "继续拍",
+        "已拍全，直接提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-070-look",
+      "tool": "look",
+      "expect_text": [
+        "继续拍",
+        "已拍全，直接提交"
+      ],
+      "timeout": 15
+    },
+    {
+      "id": "agent-071-tap",
+      "tool": "tap",
+      "expect_change": true,
+      "args": {
+        "target": {
+          "text": "继续拍"
+        }
+      }
+    },
+    {
+      "id": "agent-072-look",
+      "tool": "look",
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "timeout": 15
+    }
+  ],
+  "final_expect_text": [
+    "20",
+    "去提交",
+    "支持连续拍摄多页"
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "via": "自我巩固",
+      "from_goal": "entry"
+    },
+    {
+      "id": "camera",
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ]
+    },
+    {
+      "id": "guide",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "via": "示例",
+      "from_goal": "camera"
+    },
+    {
+      "id": "count-11",
+      "expect_text": [
+        "11",
+        "去提交",
+        "支持连续拍摄多页"
+      ]
+    },
+    {
+      "id": "count-19",
+      "expect_text": [
+        "19",
+        "去提交",
+        "支持连续拍摄多页"
+      ]
+    },
+    {
+      "id": "count-20",
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ]
+    },
+    {
+      "id": "limit",
+      "expect_text": [
+        "最多只能拍摄20张照片",
+        "我知道了"
+      ]
+    },
+    {
+      "id": "retained",
+      "expect_text": [
+        "20",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "via": "我知道了",
+      "from_goal": "limit"
+    }
+  ],
+  "guidance": "自我巩固和课堂落实均未交。 只拍无个人信息、无题目的桌面或墙面。连续拍满20张，再尝试拍第21张。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 复核第 11、19、20 张均可加入，第 21 张出现上限提示，关闭后仍为 20 张。全程不提交。对照快门次数与计数，不能用重复照片预览代替实拍。",
+  "source": "agent",
+  "agent_metadata": {
+    "version": 1,
+    "source_run_id": "run_20261229T035928547377Z_7f58618e",
+    "source": "candidate",
+    "source_case_revision": "53f23e3cbb29a5605c0a52a7ad793226dad6002ed518f1b8833bf68428746ae2",
+    "takeover_step": "s09-scroll",
+    "exploration_result": "PASS",
+    "created_at": "2026-12-29T06:34:24.272602Z",
+    "last_success_at": "2026-12-29T06:34:24.272602Z",
+    "success_count": 1,
+    "run_ids": [
+      "run_20261229T035928547377Z_7f58618e"
+    ],
+    "pinned": false,
+    "review_status": "approved",
+    "replay_status": "passed",
+    "fingerprint": "f4401d9d1f73c9847af34524432e8370609db031dfbcfc4221c2ad8e1a08e7e8",
+    "generated_revision": "811111cf3af75783883efad29495a7555484edbaa7e927346c7d6522458a5010",
+    "replay_revision": "811111cf3af75783883efad29495a7555484edbaa7e927346c7d6522458a5010",
+    "replay_run_id": "run_20261229T063717256856Z_c1d0abca",
+    "replayed_at": "2026-12-29T06:39:25.796949Z",
+    "review_revision": "811111cf3af75783883efad29495a7555484edbaa7e927346c7d6522458a5010",
+    "reviewed_at": "2026-12-29T06:50:57.109126Z",
+    "promoted_at": "2026-12-29T06:50:57.159556Z",
+    "promoted_revision": "811111cf3af75783883efad29495a7555484edbaa7e927346c7d6522458a5010"
+  }
+}
