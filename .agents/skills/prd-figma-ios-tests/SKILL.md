@@ -33,7 +33,25 @@ python3 -m knowledge prepare \
 在 Codex 对话中展示 `prd_candidates` 的标题、路径、更新时间和 URL，让用户选择序号。
 确认后使用相同参数追加 `--prd-index <序号>`，再继续读取 Git。确认前不要自行选择文档。
 
-输出 `status: ready` 后，使用返回的 `data.prd` 和 `data.git` 分析需求与源码，生成一个需求目录。
+已知配套 H5 项目时，可在上述命令追加 `--h5-repo` 和可选的 `--h5-head`，优先限定到相关应用目录。输出 `status: ready` 后，结合 `data.prd`、`data.git` 和 `data.impact` 分析需求与源码。
+
+相同 Git 快照默认复用静态分析缓存，正式用例、成功探索、执行报告和回归建议每次重新关联。需要排查资料时先看 `data.impact_cache.status` 和 `data.impact.snapshots`。强制重算源码影响可加 `--impact-refresh`，仅本次跳过缓存可加 `--no-impact-cache`。未提交的工作区修改不在分支差异内。
+
+## 核对业务影响
+
+1. 查看 `data.impact.snapshots`、`affected_files` 和 `gaps`。分支已合并或差异为空时说明原因，避免将空结果误作无回归风险。
+2. 沿 `relationships` 核对调用方、依赖和跨端事件。查看 `shared_components` 中其他业务的复用方式。导入、同名事件和静态引用只能作为线索。
+3. 结合 `features`、`risks`、`data.git.changed_files` 和 `data.impact.sources` 回看完整页面及控件。特别留意未修改的已有功能。例如播放器新增拍照入口时，核对倍速、锁定、进度条拖动和相机返回后的状态。根据产品和源码证据判断适用性。
+4. 查看 `data.impact_history.risks`，按 `risk_index` 回查原风险，按 `matches[].ref` 到 `references` 查来源版本、报告和原步骤。核实页面和动作前后的断言。`action_asserted` 只表示找到一组操作和状态断言，`partial` 还需确认效果。例如选择倍速后，核对 `next_back` 和原用例是否检查拍照返回后的速率。查找滑动不能代表拖动进度条。
+5. 对 `review` 核实关联场景及调用方，对 `no_match` 和 `no_history` 检查资料缺口。结合当前需求和源码，在原有测试计划的回归范围、风险与缺口中注明判断依据。无法确认的行为保留为待核实项，避免把源码推测写成确定的产品要求。
+
+## 生成关联回归用例
+
+1. 先梳理 PRD 明确要求的主流程、边界和异常，再核对 `data.regression_plan.cases`。按 `source`、`risk_indices`、`history_refs` 回查完整代码和历史步骤。P0、P1、P2 是建议顺序，结合用户范围、实际影响和数据条件调整。
+2. 逐项判断新增功能、同页原功能、相关调用方是否适用。检查 `review` 中已移除行为、事件、共享组件与跨端调用。对实际共用变更逻辑的其他业务入口补充回归，避免按每个 selector 或静态引用重复建用例。
+3. 用户要求生成候选时，对确认适用的场景编写可执行 JSON。已有候选可以覆盖的场景补齐原步骤和断言，独立业务目标另建用例。在清单的 `cases[].regression_ids` 中关联对应草案编号，保留原 TC 编号。结合当前页面设计导航和操作，禁止将草案文字直接当作 Tapwright 参数。
+4. 核对 `interaction_with`。例如在非默认倍速下进入相机，返回后检查当前速率和实际播放状态，再恢复原速率。锁定和解锁分开验证。拖动进度条需比较拖动前后的位置，普通查找滑动不能替代。源码中的图标回退文字不一定出现在真机上。
+5. 在 `test-plan.md` 列出回归编号、场景、依据、候选编号、关键操作与断言。缺少可靠定位、可观察预期或测试数据的项目写明人工检查步骤和原因。资料不足、暂不适用和待确认的项目单列，避免臆造坐标、按钮文案或产品要求。
 
 ## 编写前参考历史路径
 
@@ -59,10 +77,11 @@ python3 -m knowledge prepare \
 ```bash
 suite='V6.0.9_多个作业线上提交'
 draft="学什么测试用例仓库/candidate_cases/$suite"
-python3 -m knowledge candidates validate --input "$draft"
+python3 -m knowledge candidates validate --input "$draft" --context /tmp/analysis-context.json
 python3 -m runner list --source candidate --suite "$suite"
 ```
 
+- 使用本次生成的分析文件替换示例路径。逐项核对 `regression.cases` 和 `warnings`，补齐可自动化的遗漏并再次校验。只有旧套件且没有上下文时可省略 `--context`。结构校验通过不代表业务已覆盖。
 - 用户确认审核通过时，使用已审阅的 `revision`，执行 `python3 -m knowledge candidates review --input "$draft" --status approved --revision "$revision"`。只记录审核，候选继续保留。不能手改状态代替版本审核。
 - 用户要求执行时，候选和正式都可直接运行。通过 MCP 的 `list_cases` 核对顺序，单条用 `run_case`，整套用 `run_suite`。显式传入 `source` 和 `suite`，单条还要传入 `case_id`。未审核候选也支持执行。严禁替换来源。报告说明实际来源、版本、结果及报告路径。
 - 修改候选后以校验输出的 `review_status` 为准，旧审核和执行结果只对应原版本。正式用例的修复默认输出为候选修订。
