@@ -3,29 +3,45 @@
   "case_number": "TC001",
   "title": "家长端展示必做与选做作业入口",
   "app": "com.student.learnwhat",
+  "priority": "P1",
+  "execution_type": "浏览",
+  "objective": "检查分组、发布状态与两个不同的入口",
+  "test_data": {
+    "course": "面授多作业_配置【1123-1】",
+    "lesson": "第5讲",
+    "setup": "自我巩固和课堂落实均待提交，专属探索至少两题，全部未交，首张题卡为第1题",
+    "photo_policy": "核对同一讲次已发布的配件及课前配置，不拍照。"
+  },
+  "manual_checks": "分组和讲次一致，未发布的配件不展示。检查去提交、去挑战和金币，标签缺省时核对接口配置。",
+  "source_refs": "V6.0.9 §学什么家长端-作业提交。AccessoryGroup.vue 13–90、160–239、292–326，phone/List.vue 17–93。",
+  "guidance": "自我巩固和课堂落实均待提交，专属探索至少两题，全部未交，首张题卡为第1题。 核对同一讲次已发布的配件及课前配置，不拍照。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 分组和讲次一致，未发布的配件不展示。检查去提交、去挑战和金币，标签缺省时核对接口配置。",
   "steps": [
     {
-      "id": "open-app",
+      "id": "s01-open_app",
       "tool": "open_app",
       "args": {
         "app": "com.student.learnwhat"
       },
       "expect_text": [
         "学什么"
-      ]
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
     },
     {
-      "id": "agent-002-look",
+      "id": "s02-look",
       "tool": "look",
       "expect_text": [
-        "学习"
+        "选课",
+        "学习",
+        "我的"
       ],
-      "timeout": 15
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
     },
     {
-      "id": "agent-003-tap",
+      "id": "s03-tap",
       "tool": "tap",
-      "expect_change": true,
       "args": {
         "target": {
           "text": "学习"
@@ -34,38 +50,41 @@
       "expect_text": [
         "学习"
       ],
-      "timeout": 15
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
     },
     {
-      "id": "agent-004-look",
+      "id": "s04-look",
       "tool": "look",
       "expect_text": [
         "学习"
       ],
-      "timeout": 15
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
     },
     {
-      "id": "agent-005-scroll",
+      "id": "s05-scroll",
       "tool": "scroll",
-      "max_scrolls": 4,
-      "note": "沿用原用例 scroll-learning-tabs，目标已可见时跳过",
       "args": {
         "direction": "left"
-      }
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
     },
     {
-      "id": "agent-006-look",
+      "id": "s06-look",
       "tool": "look",
-      "timeout": 15,
-      "match_mode": "normalized",
       "expect_text": [
         "全部课程"
-      ]
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
     },
     {
-      "id": "agent-007-tap",
+      "id": "s07-tap",
       "tool": "tap",
-      "expect_change": true,
       "args": {
         "target": {
           "text": "全部课程"
@@ -74,172 +93,227 @@
       "expect_text": [
         "全部课程"
       ],
-      "timeout": 15
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
     },
     {
-      "id": "agent-008-look",
+      "id": "s08-look",
       "tool": "look",
       "expect_text": [
         "全部课程"
       ],
-      "timeout": 15
+      "timeout": 15,
+      "note": "等待课程列表加载"
     },
     {
-      "id": "agent-009-scroll",
+      "id": "s09-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "max_scrolls": 4
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
     },
     {
-      "id": "agent-010-look",
+      "id": "s10-look",
       "tool": "look",
-      "timeout": 20.0,
-      "match_mode": "normalized",
       "expect_text": [
         "面授多作业_配置【1123-1】"
-      ]
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
     },
     {
-      "id": "agent-011-tap",
+      "id": "s11-tap",
       "tool": "tap",
-      "expect_change": true,
       "args": {
         "target": {
           "text": "面授多作业_配置【1123-1】"
         }
       },
       "expect_text": [
-        "面授多作业_配置【1123-1】"
+        "面授多作业_配置【1123-1】",
+        "课程详情"
       ],
-      "timeout": 15
-    },
-    {
-      "id": "agent-012-look",
-      "tool": "look",
-      "expect_text": [
-        "面授多作业_配置【1123-1】"
-      ],
-      "timeout": 15
-    },
-    {
-      "id": "agent-013-swipe",
-      "tool": "swipe",
-      "args": {
-        "x0": 235,
-        "y0": 786,
-        "x1": 235,
-        "y1": 410,
-        "seconds": 0.56
-      }
-    },
-    {
-      "id": "agent-014-look",
-      "tool": "look",
-      "timeout": 15,
-      "match_mode": "normalized",
-      "expect_text": [
-        "练·巩固练习",
-        "必做",
-        "拓·进阶挑战",
-        "自我巩固"
-      ]
-    },
-    {
-      "id": "agent-015-tap",
-      "tool": "tap",
       "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15,
+      "note": "确认课程详情已加载，再查找第5讲"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
+      "id": "s13-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
+    },
+    {
+      "tool": "tap",
       "args": {
         "target": {
           "text": "自我巩固"
         }
       },
-      "expect_text": [
-        "巩固练习",
-        "拍照提交"
-      ],
-      "timeout": 15
-    },
-    {
-      "id": "agent-016-look",
-      "tool": "look",
-      "expect_text": [
-        "巩固练习",
-        "拍照提交"
-      ],
-      "timeout": 15
-    },
-    {
-      "id": "agent-017-tap",
-      "tool": "tap",
-      "screen_size": "414x896",
       "expect_change": true,
-      "note": "按探索截图定位，仅适用于相同屏幕尺寸",
+      "timeout": 35,
+      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "id": "s15-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "tap",
       "args": {
         "target": {
           "x": 20,
           "y": 73
         }
       },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "由必做列表左上角返回课程详情",
       "expect_text": [
         "面授多作业_配置【1123-1】"
       ],
-      "timeout": 15
+      "screen_size": "414x896",
+      "id": "s17-tap"
     },
     {
-      "id": "agent-018-look",
       "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
-        "面授多作业_配置【1123-1】"
+        "面授多作业_配置【1123-1】",
+        "课程详情"
       ],
-      "timeout": 15
+      "note": "核对返回的课程",
+      "timeout": 16,
+      "id": "s18-look"
     },
     {
-      "id": "agent-019-scroll",
       "tool": "scroll",
-      "max_scrolls": 4,
-      "note": "沿用原用例 scroll-to-optional-homework，目标已可见时跳过",
       "args": {
         "direction": "down"
-      }
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「拓·进阶挑战」下的「专属探索」，核对当前状态",
+      "id": "s19-scroll"
     },
     {
-      "id": "agent-020-look",
       "tool": "look",
-      "timeout": 15,
-      "match_mode": "normalized",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
         "专属探索"
-      ]
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s20-look"
     },
     {
-      "id": "agent-021-tap",
       "tool": "tap",
-      "expect_change": true,
       "args": {
         "target": {
           "text": "专属探索"
         }
       },
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「专属探索」，等待本讲作业加载",
       "expect_text": [
-        "专属探索",
-        "播放视频讲解"
+        "第5讲 专属探索",
+        "第1题"
       ],
-      "timeout": 15
+      "id": "s21-tap"
     },
     {
-      "id": "agent-022-look",
       "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
-        "专属探索",
-        "播放视频讲解"
+        "第5讲 专属探索",
+        "第1题"
       ],
-      "timeout": 15
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s22-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 5,
+      "timeout": 32,
+      "note": "向下找到第1题，核对两个入口同属该题",
+      "id": "s23-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第1题",
+        "播放视频讲解",
+        "拍照上传"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s24-look"
     }
-  ],
-  "final_expect_text": [
-    "专属探索"
   ],
   "goals": [
     {
@@ -263,8 +337,7 @@
       "via": "自我巩固",
       "from_goal": "G1",
       "header": "巩固练习",
-      "button": "拍照提交",
-      "can_finish": true
+      "button": "拍照提交"
     },
     {
       "id": "G4",
@@ -272,11 +345,23 @@
       "from_goal": "G2",
       "header": "专属探索",
       "expect_text": [
-        "播放视频讲解"
+        "第5讲 专属探索",
+        "第1题"
       ],
-      "can_finish": true,
       "same_prefix_as": "G3"
+    },
+    {
+      "id": "optional-actions",
+      "expect_text": [
+        "第1题",
+        "播放视频讲解",
+        "拍照上传"
+      ]
     }
   ],
-  "guidance": "已登录家长账号，选择同一讲次有待提交作业的课程。核对两个入口和各自详情，不点击提交。"
+  "final_expect_text": [
+    "第1题",
+    "播放视频讲解",
+    "拍照上传"
+  ]
 }

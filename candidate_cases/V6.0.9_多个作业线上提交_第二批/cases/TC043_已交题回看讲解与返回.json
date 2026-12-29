@@ -1,0 +1,381 @@
+{
+  "id": "mhw-submitted-video",
+  "case_number": "TC043",
+  "title": "已交题回看讲解与返回",
+  "app": "com.student.learnwhat",
+  "priority": "P1",
+  "execution_type": "播放",
+  "objective": "已作答题可回看讲解，不再给首答拍照入口",
+  "test_data": {
+    "course": "面授多作业_配置【1123-1】",
+    "lesson": "第5讲",
+    "setup": "专属探索第1题已判对，第2题未交，第1题讲解可播放，总时长 02:43",
+    "photo_policy": "不拍摄。"
+  },
+  "manual_checks": "在控制栏两次可见时均确认无去拍照。返回课程题卡后原答卷、判定与讲次不变。",
+  "source_refs": "V6.0.9 §学什么家长端-作业提交。OptionalTopics.vue 17–121、169–192，HomeworkLayout.vue 269–313。openQuestionVideo.ts 175–207、GSPersonalDiscoveryVideoVC.m 991–1048、1411–1423。",
+  "guidance": "专属探索第1题已判对，第2题未交，第1题讲解可播放，总时长 02:43。 不拍摄。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 在控制栏两次可见时均确认无去拍照。返回课程题卡后原答卷、判定与讲次不变。",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15,
+      "note": "确认课程详情已加载，再查找第5讲"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「拓·进阶挑战」下的「专属探索」，核对当前状态",
+      "id": "s13-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
+        "专属探索"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "专属探索"
+        }
+      },
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「专属探索」，等待本讲作业加载",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "作答正确",
+        "查看详情"
+      ],
+      "id": "s15-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "作答正确",
+        "查看详情"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 5,
+      "timeout": 32,
+      "note": "向下定位已答对题卡的讲解",
+      "id": "s17-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第1题",
+        "作答正确",
+        "去看讲解"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s18-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去看讲解",
+          "index": 0
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "从已作答第1题进入讲解",
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "02:43"
+      ],
+      "id": "s19-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "02:43"
+      ],
+      "note": "核对控制栏展开时没有去拍照按钮",
+      "timeout": 16,
+      "id": "s20-look"
+    },
+    {
+      "tool": "wait",
+      "args": {
+        "seconds": 6
+      },
+      "timeout": 14,
+      "note": "等待控制栏自动隐藏",
+      "id": "s21-wait"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "x": 448,
+          "y": 207
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "轻点视频中央显示控制栏",
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "02:43"
+      ],
+      "screen_size": "896x414",
+      "id": "s22-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "02:43"
+      ],
+      "note": "截图记录进度、倍速和播放状态",
+      "timeout": 16,
+      "id": "s23-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "x": 99,
+          "y": 40
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "退出横屏播放器，回到原题",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "作答正确",
+        "查看详情"
+      ],
+      "screen_size": "896x414",
+      "id": "s24-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "作答正确",
+        "查看详情"
+      ],
+      "note": "核对竖屏题卡、答题结果和原作答不变",
+      "timeout": 16,
+      "id": "s25-look"
+    }
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "拓·进阶挑战",
+        "专属探索"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题",
+        "作答正确",
+        "查看详情"
+      ]
+    },
+    {
+      "id": "checkpoint-1",
+      "expect_text": [
+        "视频讲解",
+        "播放速度",
+        "02:43"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "第5讲 专属探索",
+    "第1题",
+    "作答正确",
+    "查看详情"
+  ]
+}

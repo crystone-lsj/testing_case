@@ -1,56 +1,199 @@
 {
   "schema_version": "phase5.candidate-suite.v1",
   "review": {
-    "status": "approved",
-    "notes": "已移除重复的 wait-learning-page，保留 look → scroll → look → tap 导航链路后覆盖正式 flows。用户已授权执行第一条用例。"
+    "status": "pending",
+    "history": [
+      {
+        "status": "approved",
+        "notes": "已移除重复的 wait-learning-page，保留 look → scroll → look → tap 导航链路后覆盖正式 flows。用户已授权执行第一条用例。"
+      }
+    ]
   },
   "requirement": {
     "title": "V6.0.9 多个作业线上提交",
     "directory_name": "V6.0.9_多个作业线上提交",
-    "prd_title": "【需求】多个作业线上提交",
-    "prd_url": "https://aixuexi.feishu.cn/wiki/NsyPwCLR4iFeqgkNztQcyb5jnnb?visible_space_id=7622852530862656452",
-    "source_repository": "/Users/mac/develop/ios/newIos/ios-assets/apps/gslearnwhat/GSLearnwhat",
+    "prd_title": "V6.0.9 多个作业线上提交",
+    "prd_url": "https://aixuexi.feishu.cn/wiki/OlEjw7qlXitopgk56C8ccEWOn8g",
+    "prd_revision": 6432,
+    "source_repository": "/Users/mac/develop/ios/newIos/ios-assets/apps/gslearnwhat",
     "base_ref": "master",
     "head_ref": "afterclass",
-    "comparison_note": "knowledge prepare 返回 master 与 afterclass 的 merge-base 等于 afterclass HEAD，本次未发现 master..afterclass 的新增提交。候选用例依据 PRD、本地 H5 导航源码和既有 afterclass 实现上下文重新生成。"
+    "base_commit": "93caa2bbb08b75e96faa7ee8103b884098c75147",
+    "head_commit": "bcfbc783d59b984d88d76c74825f6f96f731c934",
+    "comparison_note": "master 已包含 afterclass。回溯合并 d10f560c80 的第一父提交 5f7a1b0279 与 afterclass，分叉点 796ba536d2。分支共 19 个提交，18 个涉及 apps/gslearnwhat。另查共享拍照组件和 AXXWeex。",
+    "h5_repository": "/Users/mac/develop/h5/app_inner_h5/gs-vue",
+    "h5_ref": "master",
+    "h5_commit": "38897d29811399bdb029df3a191e5c6dbd2f67cb",
+    "scope": "先执行有效作答与订正，再测 20 张和 1 张上限及关联操作。",
+    "acceptance_note": "自我巩固常规拍摄和选图上限 20 张，专属探索与订正为 1 张。有效作答须得到本题预期判定，未识别单独验收。",
+    "trace_source": "见 test-plan.md 的历史路径与变更依据。",
+    "comparison_base_commit": "5f7a1b0279998f1e15be5f93961f05a3c3735146",
+    "merge_base": "796ba536d29b0a5753c05a835e8889bd96c0b40e"
   },
   "overview_file": "test-plan.md",
   "cases": [
     {
-      "id": "parent-homework-entry-required-optional",
-      "file": "cases/TC001_家长端展示必做与选做作业入口.json",
-      "title": "家长端展示必做与选做作业入口",
-      "case_number": "TC001"
+      "id": "mhw-required-combined-grade",
+      "title": "两份必做合交并分项判题",
+      "case_number": "TC034",
+      "file": "cases/TC034_两份必做合交并分项判题.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "parent-required-homework-middle-page",
-      "file": "cases/TC002_必做作业提交中间页展示与进入拍照.json",
       "title": "必做作业提交中间页展示与进入拍照",
-      "case_number": "TC002"
-    },
-    {
-      "id": "parent-optional-challenge-video-photo",
-      "file": "cases/TC003_选做挑战视频进入拍照提交.json",
-      "title": "选做挑战视频进入拍照提交",
-      "case_number": "TC003"
-    },
-    {
-      "id": "parent-segmented-player-controls-resume",
-      "file": "cases/TC004_分段播放器控制项、倍速与拍照返回.json",
-      "title": "分段播放器控制项、倍速与拍照返回",
-      "case_number": "TC004"
-    },
-    {
-      "id": "parent-photo-multi-image-submit",
-      "file": "cases/TC005_多图片添加删除、二次确认与提交.json",
-      "title": "多图片添加删除、二次确认与提交",
-      "case_number": "TC005"
+      "case_number": "TC002",
+      "file": "cases/TC002_必做作业提交中间页展示与进入拍照.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "parent-result-correction-status",
-      "file": "cases/TC006_判题结果、去提交与订正状态.json",
       "title": "判题结果、去提交与订正状态",
-      "case_number": "TC006"
+      "case_number": "TC006",
+      "file": "cases/TC006_判题结果、去提交与订正状态.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "mhw-optional-direct-correct",
+      "title": "专属探索直接拍照答对并保留未做题",
+      "case_number": "TC035",
+      "file": "cases/TC035_专属探索直接拍照答对并保留未做题.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14"
+      ]
+    },
+    {
+      "id": "parent-optional-challenge-video-photo",
+      "title": "选做挑战视频进入拍照提交",
+      "case_number": "TC003",
+      "file": "cases/TC003_选做挑战视频进入拍照提交.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-ea8ef9cc2b75",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14",
+        "REG-2f9983bd4f01",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "mhw-reqfix-correct",
+      "title": "自我巩固错题单张拍照改对",
+      "case_number": "TC036",
+      "file": "cases/TC036_自我巩固错题单张拍照改对.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "mhw-optfix-correct",
+      "title": "专属探索错题单张拍照改对",
+      "case_number": "TC037",
+      "file": "cases/TC037_专属探索错题单张拍照改对.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14"
+      ]
+    },
+    {
+      "id": "mhw2-multi-limit",
+      "title": "连续拍摄20张上限与第21张拦截",
+      "case_number": "TC016",
+      "file": "cases/TC016_连续拍摄20张上限与第21张拦截.json",
+      "regression_ids": [
+        "REG-ef19cc00763a"
+      ]
+    },
+    {
+      "id": "mhw2-album-limit",
+      "title": "相册选择20张上限与第21张拦截",
+      "case_number": "TC033",
+      "file": "cases/TC033_相册选择20张上限与第21张拦截.json",
+      "regression_ids": [
+        "REG-ef19cc00763a"
+      ]
+    },
+    {
+      "id": "mhw-single-limit-direct",
+      "title": "专属探索直拍单张上限与重拍替换",
+      "case_number": "TC038",
+      "file": "cases/TC038_专属探索直拍单张上限与重拍替换.json",
+      "regression_ids": [
+        "REG-ef19cc00763a",
+        "REG-6a018b24d5a3"
+      ]
+    },
+    {
+      "id": "mhw-single-limit-video",
+      "title": "讲解内拍照单张上限与重拍替换",
+      "case_number": "TC049",
+      "file": "cases/TC049_讲解内拍照单张上限与重拍替换.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-6a018b24d5a3",
+        "REG-46bd52f9dca7"
+      ]
+    },
+    {
+      "id": "parent-homework-entry-required-optional",
+      "title": "家长端展示必做与选做作业入口",
+      "case_number": "TC001",
+      "file": "cases/TC001_家长端展示必做与选做作业入口.json",
+      "regression_ids": [
+        "REG-9e333862ab47",
+        "REG-14c9fbedbea1",
+        "REG-6851a29f3f49",
+        "REG-6a018b24d5a3"
+      ]
+    },
+    {
+      "id": "parent-photo-multi-image-submit",
+      "title": "多图片添加删除、二次确认与提交",
+      "case_number": "TC005",
+      "file": "cases/TC005_多图片添加删除、二次确认与提交.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "parent-segmented-player-controls-resume",
+      "title": "分段播放器控制项、倍速与拍照返回",
+      "case_number": "TC004",
+      "file": "cases/TC004_分段播放器控制项、倍速与拍照返回.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-b4d3ed4575d8",
+        "REG-8f1d2ca83db8",
+        "REG-ea8ef9cc2b75",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7",
+        "REG-ef19cc00763a"
+      ]
     }
   ],
   "layout_version": 2

@@ -1,0 +1,447 @@
+{
+  "id": "mhw-grades-stars-rewards",
+  "case_number": "TC044",
+  "title": "必做星级奖励明细与详情归属",
+  "app": "com.student.learnwhat",
+  "priority": "P1",
+  "execution_type": "浏览",
+  "objective": "核对两份必做的星级、金币和题目详情",
+  "test_data": {
+    "course": "面授多作业_配置【1123-1】",
+    "lesson": "第5讲",
+    "setup": "进入自我巩固结果页，自我巩固 10 题对 9 题，课堂落实 4 题仅第1题错",
+    "photo_policy": "奖励明细接口可用，两项均已批改。"
+  },
+  "manual_checks": "自我巩固 2.5 星，课堂落实 2 星。按奖励记录逐笔加总，核对两项全交奖励仅发一次，题目详情属于课堂落实。",
+  "source_refs": "V6.0.9 §学什么家长端-作业提交。List.vue 17–93、listBlocks.ts 4–51、useAfterClassHomework.ts 297–380、ResultContent.vue 11–162。RewardDetails.vue 8–50。",
+  "guidance": "进入自我巩固结果页，自我巩固 10 题对 9 题，课堂落实 4 题仅第1题错。 奖励明细接口可用，两项均已批改。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 自我巩固 2.5 星，课堂落实 2 星。按奖励记录逐笔加总，核对两项全交奖励仅发一次，题目详情属于课堂落实。",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15,
+      "note": "确认课程详情已加载，再查找第5讲"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
+      "id": "s13-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "奖励明细"
+      ],
+      "id": "s15-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "奖励明细"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "奖励明细"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "查看本讲奖励明细",
+      "expect_text": [
+        "本讲所得",
+        "金币",
+        "我知道了"
+      ],
+      "id": "s17-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "本讲所得",
+        "金币",
+        "我知道了"
+      ],
+      "note": "留图核对分项、时间与合计",
+      "timeout": 16,
+      "id": "s18-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "我知道了"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭奖励明细",
+      "id": "s19-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确"
+      ],
+      "note": "原配件仍被选中",
+      "timeout": 16,
+      "id": "s20-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 2,
+      "timeout": 32,
+      "note": "在顶部配件栏向左查找课堂落实",
+      "id": "s21-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课堂落实"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s22-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "课堂落实"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "切换至「课堂落实」，等待内容更新",
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "去订正"
+      ],
+      "id": "s23-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "去订正"
+      ],
+      "note": "核对当前高亮标签及下方数据归属",
+      "timeout": 16,
+      "id": "s24-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 5,
+      "timeout": 32,
+      "note": "进入课堂落实第1题前核对其题干",
+      "id": "s25-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第1题",
+        "查看详情"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s26-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "查看详情",
+          "index": 0
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "打开该题详情",
+      "expect_text": [
+        "题目详情",
+        "我的答案"
+      ],
+      "id": "s27-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "题目详情",
+        "第1题",
+        "我的答案",
+        "待订正"
+      ],
+      "note": "核对题干、原图与判题结论",
+      "timeout": 16,
+      "id": "s28-look"
+    }
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "奖励明细"
+      ]
+    },
+    {
+      "id": "checkpoint-1",
+      "expect_text": [
+        "本讲所得",
+        "金币",
+        "我知道了"
+      ]
+    },
+    {
+      "id": "checkpoint-2",
+      "expect_text": [
+        "课后练习",
+        "自我巩固",
+        "课堂落实",
+        "答题详情",
+        "题正确",
+        "去订正"
+      ]
+    },
+    {
+      "id": "final",
+      "expect_text": [
+        "题目详情",
+        "第1题",
+        "我的答案",
+        "待订正"
+      ]
+    }
+  ],
+  "final_expect_text": [
+    "题目详情",
+    "第1题",
+    "我的答案",
+    "待订正"
+  ]
+}

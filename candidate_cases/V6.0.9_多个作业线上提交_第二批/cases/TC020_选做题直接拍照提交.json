@@ -3,21 +3,22 @@
   "case_number": "TC020",
   "title": "选做题直接拍照提交",
   "app": "com.student.learnwhat",
-  "priority": "P0",
-  "execution_type": "提交",
+  "priority": "P1",
+  "execution_type": "异常提交",
+  "objective": "题卡直拍未识别",
   "test_data": {
     "course": "面授多作业_配置【1123-1】",
     "lesson": "第5讲",
-    "setup": "专属探索第1题未交",
-    "camera_state": "使用已关闭过首次自动示例的测试账号，进入空取景页",
-    "photo_policy": "随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。"
+    "setup": "专属探索至少两题，全部未交，首张题卡为第1题，本次返回 NO_MATCH",
+    "photo_policy": "只拍无题目、无个人信息的测试纸。",
+    "camera_state": "已授权相机，已看过首次自动示例。"
   },
-  "manual_checks": "手动打开的示例中图示或动画、标题、说明均正常显示，无白屏、缺图或遮挡。关闭后能继续拍摄。确认反馈由本次提交产生。",
-  "source_refs": "V6.0.9 家长端拍照、判题结果及订正。GSTakePhotoViewController.m、photoGuide/index.vue、useAfterClassHomework.ts、HomeworkLayout.vue、OptionalTopics.vue",
-  "guidance": "专属探索第1题未交。每条重启后从首页进入指定课程第5讲。课程列表按完整标题定位，必要时读截图，禁止复用历史行坐标。缺少数据标记阻塞。每次进入取景页，如示例自动弹出，先关闭。必须主动点击「示例」，确认图文正常，截图后关闭。随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。本次只提交一次。仅接受本次未识别到题目或判题失败的明确反馈。上传失败、一直批改中或未捕获反馈不能通过，禁止重复提交。",
+  "manual_checks": "只接受本次未识别反馈，不能以空白、超时、上传失败或旧判题代替。原题状态和其他题不变，不重试。",
+  "source_refs": "V6.0.9 §学什么家长端-作业提交。OptionalTopics.vue 17–121、169–192，HomeworkLayout.vue 269–313。HomeworkLayout.vue 18–33、269–313。",
+  "guidance": "专属探索至少两题，全部未交，首张题卡为第1题，本次返回 NO_MATCH。 只拍无题目、无个人信息的测试纸。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。只确认一次。超时、上传失败或结果不明确时保留现场，禁止补点。 只接受本次未识别反馈，不能以空白、超时、上传失败或旧判题代替。原题状态和其他题不变，不重试。",
   "steps": [
     {
-      "id": "s01-open-app",
+      "id": "s01-open_app",
       "tool": "open_app",
       "args": {
         "app": "com.student.learnwhat"
@@ -125,7 +126,6 @@
       "timeout": 15,
       "note": "核对课程完整标题。列表控件为空时从当前截图识别",
       "args": {
-        "ocr": true,
         "screenshot": true
       }
     },
@@ -150,180 +150,176 @@
       "tool": "look",
       "expect_text": [
         "面授多作业_配置【1123-1】",
-        "课程详情",
-        "第5讲"
+        "课程详情"
       ],
       "timeout": 15,
-      "note": "核对课程详情和第5讲标题"
+      "note": "确认课程详情已加载，再查找第5讲"
     },
     {
-      "id": "s13-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "max_scrolls": 6,
-      "timeout": 28,
-      "note": "向下查找第5讲作业"
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「拓·进阶挑战」下的「专属探索」，核对当前状态",
+      "id": "s13-scroll"
     },
     {
-      "id": "s14-look",
       "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
         "第5讲",
         "拓·进阶挑战",
         "专属探索"
       ],
-      "timeout": 15,
-      "note": "确认第5讲已展开的作业区的目标在可见区域",
-      "args": {
-        "screenshot": true
-      }
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
     },
     {
-      "id": "s15-tap",
       "tool": "tap",
-      "timeout": 32,
-      "note": "进入第5讲「专属探索」",
-      "expect_text": [
-        "第5讲 专属探索"
-      ],
       "args": {
         "target": {
           "text": "专属探索"
         }
       },
-      "expect_change": true
-    },
-    {
-      "id": "s16-look",
-      "tool": "look",
-      "timeout": 26,
-      "note": "等待题目实际加载，不能只看到标题或占位图",
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「专属探索」，等待本讲作业加载",
       "expect_text": [
         "第5讲 专属探索",
         "第1题"
       ],
-      "args": {
-        "screenshot": true
-      }
+      "id": "s15-tap"
     },
     {
-      "id": "s17-scroll",
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 专属探索",
+        "第1题"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
       "tool": "scroll",
-      "timeout": 24,
-      "note": "向下查找第1题的「拍照上传」",
       "args": {
         "direction": "down"
       },
-      "max_scrolls": 5
+      "max_scrolls": 5,
+      "timeout": 32,
+      "note": "向下找到第1题，核对两个入口同属该题",
+      "id": "s17-scroll"
     },
     {
-      "id": "s18-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认视频和上传入口属于未交的第1题，不能选到下一题",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
         "第1题",
         "播放视频讲解",
         "拍照上传"
-      ]
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s18-look"
     },
     {
-      "id": "s19-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "点击第1题「拍照上传」，按首个同名按钮定位",
-      "expect_text": [
-        "示例",
-        "平行纸面拍照"
-      ],
       "args": {
         "target": {
           "text": "拍照上传",
           "index": 0
         }
       },
-      "expect_change": true
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击「拍照上传」，进入竖屏相机",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ],
+      "id": "s19-tap"
     },
     {
-      "id": "s20-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认右上角有「示例」。如已自动弹出，先关闭，再手动打开",
       "args": {
         "screenshot": true
       },
       "expect_text": [
         "示例",
         "平行纸面拍照"
-      ]
+      ],
+      "note": "核对取景模式与作业提示，未选照片",
+      "timeout": 16,
+      "id": "s20-look"
     },
     {
-      "id": "s21-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "手动点击右上角「示例」，等待首张图文加载",
       "args": {
         "target": {
           "text": "示例"
         }
       },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "手动打开右上角示例",
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
       ],
-      "expect_change": true
+      "id": "s21-tap"
     },
     {
-      "id": "s22-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "截图核对示例图示、标题及说明完整，无白屏、缺图或遮挡",
       "args": {
         "screenshot": true
       },
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
-      ]
+      ],
+      "note": "核对当页图示与标题、说明相符，自动轮播时按同一页读图",
+      "timeout": 16,
+      "id": "s22-look"
     },
     {
-      "id": "s23-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "关闭刚刚手动打开的示例",
       "args": {
         "target": {
           "text": "exampleViewCloseBtn"
         }
       },
-      "expect_change": true
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭示例，恢复相机",
+      "id": "s23-tap"
     },
     {
-      "id": "s24-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "核对示例已关闭，取景页恢复",
       "args": {
         "screenshot": true
       },
       "expect_text": [
         "示例",
         "平行纸面拍照"
-      ]
+      ],
+      "note": "确认已回到实时取景，快门可用",
+      "timeout": 16,
+      "id": "s24-look"
     },
     {
-      "id": "s25-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "按一次快门随手拍，等待单张预览，不能连点",
-      "expect_text": [
-        "拍摄完成",
-        "重拍"
-      ],
       "args": {
         "target": {
           "x": 207,
@@ -331,49 +327,60 @@
         }
       },
       "expect_change": true,
-      "screen_size": "414x896"
-    },
-    {
-      "id": "s26-look",
-      "tool": "look",
-      "timeout": 15,
-      "note": "确认显示本题预览",
+      "timeout": 24,
+      "note": "按一次快门，拍摄无题目测试纸",
       "expect_text": [
         "拍摄完成",
         "重拍"
       ],
-      "args": {
-        "screenshot": true
-      }
+      "screen_size": "414x896",
+      "id": "s25-tap"
     },
     {
-      "id": "s27-tap",
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ],
+      "note": "检查单张预览、重拍和确认勾，不能继续累加",
+      "timeout": 16,
+      "id": "s26-look"
+    },
+    {
       "tool": "tap",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_change": true,
       "timeout": 135,
-      "note": "预览后仅点击一次确认勾，等待本次反馈，禁止再次点击",
+      "note": "仅点一次确认勾，直接提交单张，等待本次结果",
       "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+        "未能识别到题目",
+        "请确认照片包含当前题目的作答",
+        "重新拍照"
       ],
-      "args": {
-        "target": {
-          "x": 207,
-          "y": 821
-        }
-      },
-      "expect_change": true,
-      "screen_size": "414x896"
+      "screen_size": "414x896",
+      "id": "s27-tap"
     },
     {
-      "id": "s28-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "截图记录反馈，结束本条用例。不重拍，不重试",
-      "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
-      ],
       "args": {
         "screenshot": true
-      }
+      },
+      "expect_text": [
+        "未能识别到题目",
+        "请确认照片包含当前题目的作答",
+        "重新拍照"
+      ],
+      "note": "留存本次反馈，逐项核对讲次、配件和题号，禁止重复提交",
+      "timeout": 25,
+      "id": "s28-look"
     }
   ],
   "goals": [
@@ -388,13 +395,12 @@
     {
       "id": "homework",
       "expect_text": [
-        "第5讲 专属探索"
-      ],
-      "via": "专属探索",
-      "from_goal": "entry"
+        "第5讲 专属探索",
+        "第1题"
+      ]
     },
     {
-      "id": "camera",
+      "id": "single",
       "expect_text": [
         "示例",
         "平行纸面拍照"
@@ -403,29 +409,31 @@
     {
       "id": "guide",
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
-      ],
-      "via": "示例",
-      "from_goal": "camera"
+      ]
     },
     {
-      "id": "photo",
+      "id": "preview",
       "expect_text": [
         "拍摄完成",
         "重拍"
       ]
     },
     {
-      "id": "result",
+      "id": "final",
       "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+        "未能识别到题目",
+        "请确认照片包含当前题目的作答",
+        "重新拍照"
       ]
     }
   ],
   "final_expect_text": [
-    "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+    "未能识别到题目",
+    "请确认照片包含当前题目的作答",
+    "重新拍照"
   ],
   "replay_source": {
     "mode": "raw_trace_diagnostic",

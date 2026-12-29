@@ -3,21 +3,22 @@
   "case_number": "TC025",
   "title": "必做错题拍照订正",
   "app": "com.student.learnwhat",
-  "priority": "P0",
-  "execution_type": "订正",
+  "priority": "P1",
+  "execution_type": "异常提交",
+  "objective": "必做订正未匹配当前题",
   "test_data": {
     "course": "面授多作业_配置【1123-1】",
     "lesson": "第5讲",
-    "setup": "自我巩固第1题待订正",
-    "camera_state": "使用已关闭过首次自动示例的测试账号，进入空取景页",
-    "photo_policy": "随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。"
+    "setup": "自我巩固第1题首答已判错，尚无订正记录，本次返回 NO_MATCH",
+    "photo_policy": "只拍无题目、无个人信息的测试纸。",
+    "camera_state": "已授权相机，已看过首次自动示例。"
   },
-  "manual_checks": "手动打开的示例中图示或动画、标题、说明均正常显示，无白屏、缺图或遮挡。关闭后能继续拍摄。确认反馈由本次提交产生。",
-  "source_refs": "V6.0.9 家长端拍照、判题结果及订正。GSTakePhotoViewController.m、photoGuide/index.vue、useAfterClassHomework.ts、HomeworkLayout.vue、AnswerContent.vue",
-  "guidance": "自我巩固第1题待订正。每条重启后从首页进入指定课程第5讲。课程列表按完整标题定位，必要时读截图，禁止复用历史行坐标。缺少数据标记阻塞。每次进入取景页，如示例自动弹出，先关闭。必须主动点击「示例」，确认图文正常，截图后关闭。随手拍桌面或墙面，不用对准题目，避开人脸和个人信息。拍一张即可。本次只提交一次。仅接受本次未识别到题目或判题失败的明确反馈。上传失败、一直批改中或未捕获反馈不能通过，禁止重复提交。短提示消失前须有本次反馈证据，原题订正页本身不能判通过。",
+  "manual_checks": "只接受本次未识别反馈，不能以空白、超时、上传失败或旧判题代替。原题状态和其他题不变，不重试。须捕获短提示，单独返回原题不算通过。",
+  "source_refs": "V6.0.9 §学什么家长端-作业提交。AnswerContent.vue 18–95、143–176、348–357，HomeworkLayout.vue 220–311。HomeworkLayout.vue 18–33、269–313。",
+  "guidance": "自我巩固第1题首答已判错，尚无订正记录，本次返回 NO_MATCH。 只拍无题目、无个人信息的测试纸。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。只确认一次。超时、上传失败或结果不明确时保留现场，禁止补点。 只接受本次未识别反馈，不能以空白、超时、上传失败或旧判题代替。原题状态和其他题不变，不重试。须捕获短提示，单独返回原题不算通过。",
   "steps": [
     {
-      "id": "s01-open-app",
+      "id": "s01-open_app",
       "tool": "open_app",
       "args": {
         "app": "com.student.learnwhat"
@@ -125,7 +126,6 @@
       "timeout": 15,
       "note": "核对课程完整标题。列表控件为空时从当前截图识别",
       "args": {
-        "ocr": true,
         "screenshot": true
       }
     },
@@ -150,186 +150,185 @@
       "tool": "look",
       "expect_text": [
         "面授多作业_配置【1123-1】",
-        "课程详情",
-        "第5讲"
+        "课程详情"
       ],
       "timeout": 15,
-      "note": "核对课程详情和第5讲标题"
+      "note": "确认课程详情已加载，再查找第5讲"
     },
     {
-      "id": "s13-scroll",
       "tool": "scroll",
       "args": {
         "direction": "down"
       },
-      "max_scrolls": 6,
-      "timeout": 28,
-      "note": "向下查找第5讲作业"
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
+      "id": "s13-scroll"
     },
     {
-      "id": "s14-look",
       "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
         "第5讲",
         "练·巩固练习 必做",
         "自我巩固"
       ],
-      "timeout": 15,
-      "note": "确认第5讲已展开的作业区的目标在可见区域",
-      "args": {
-        "screenshot": true
-      }
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
     },
     {
-      "id": "s15-tap",
       "tool": "tap",
-      "timeout": 32,
-      "note": "进入第5讲「自我巩固」",
-      "expect_text": [
-        "答题详情",
-        "去订正"
-      ],
       "args": {
         "target": {
           "text": "自我巩固"
         }
       },
-      "expect_change": true
-    },
-    {
-      "id": "s16-look",
-      "tool": "look",
-      "timeout": 26,
-      "note": "确认本讲作业页面已加载。没有所需作业状态则截图并标记阻塞",
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
       "expect_text": [
+        "课后练习",
         "答题详情",
         "去订正"
       ],
-      "args": {
-        "screenshot": true
-      }
+      "id": "s15-tap"
     },
     {
-      "id": "s17-tap",
-      "tool": "tap",
-      "timeout": 20,
-      "note": "点击「去订正」",
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
-        "原题订正",
-        "拍照订正"
+        "课后练习",
+        "答题详情",
+        "去订正"
       ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "tap",
       "args": {
         "target": {
           "text": "去订正"
         }
       },
-      "expect_change": true
-    },
-    {
-      "id": "s18-look",
-      "tool": "look",
-      "timeout": 15,
-      "note": "确认当前是第1题",
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击结果页底部去订正",
       "expect_text": [
         "原题订正",
-        "第1题",
         "拍照订正"
-      ]
+      ],
+      "id": "s17-tap"
     },
     {
-      "id": "s19-tap",
-      "tool": "tap",
-      "timeout": 20,
-      "note": "点击「拍照订正」进入拍摄页",
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
       "expect_text": [
-        "示例",
-        "平行纸面拍照"
+        "原题订正",
+        "自我巩固",
+        "第1题",
+        "待订正",
+        "拍照订正"
       ],
+      "note": "核对首道错题的原图和判错了按钮状态",
+      "timeout": 16,
+      "id": "s18-look"
+    },
+    {
+      "tool": "tap",
       "args": {
         "target": {
           "text": "拍照订正"
         }
       },
-      "expect_change": true
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击「拍照订正」，进入竖屏相机",
+      "expect_text": [
+        "示例",
+        "平行纸面拍照"
+      ],
+      "id": "s19-tap"
     },
     {
-      "id": "s20-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "确认右上角有「示例」。如已自动弹出，先关闭，再手动打开",
       "args": {
         "screenshot": true
       },
       "expect_text": [
         "示例",
         "平行纸面拍照"
-      ]
+      ],
+      "note": "核对取景模式与作业提示，未选照片",
+      "timeout": 16,
+      "id": "s20-look"
     },
     {
-      "id": "s21-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "手动点击右上角「示例」，等待首张图文加载",
       "args": {
         "target": {
           "text": "示例"
         }
       },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "手动打开右上角示例",
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
       ],
-      "expect_change": true
+      "id": "s21-tap"
     },
     {
-      "id": "s22-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "截图核对示例图示、标题及说明完整，无白屏、缺图或遮挡",
       "args": {
         "screenshot": true
       },
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
-      ]
+      ],
+      "note": "核对当页图示与标题、说明相符，自动轮播时按同一页读图",
+      "timeout": 16,
+      "id": "s22-look"
     },
     {
-      "id": "s23-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "关闭刚刚手动打开的示例",
       "args": {
         "target": {
           "text": "exampleViewCloseBtn"
         }
       },
-      "expect_change": true
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭示例，恢复相机",
+      "id": "s23-tap"
     },
     {
-      "id": "s24-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "核对示例已关闭，取景页恢复",
       "args": {
         "screenshot": true
       },
       "expect_text": [
         "示例",
         "平行纸面拍照"
-      ]
+      ],
+      "note": "确认已回到实时取景，快门可用",
+      "timeout": 16,
+      "id": "s24-look"
     },
     {
-      "id": "s25-tap",
       "tool": "tap",
-      "timeout": 20,
-      "note": "按一次快门随手拍，等待单张预览，不能连点",
-      "expect_text": [
-        "拍摄完成",
-        "重拍"
-      ],
       "args": {
         "target": {
           "x": 207,
@@ -337,49 +336,59 @@
         }
       },
       "expect_change": true,
-      "screen_size": "414x896"
-    },
-    {
-      "id": "s26-look",
-      "tool": "look",
-      "timeout": 15,
-      "note": "确认显示本题预览",
+      "timeout": 24,
+      "note": "按一次快门，拍摄无题目测试纸",
       "expect_text": [
         "拍摄完成",
         "重拍"
       ],
-      "args": {
-        "screenshot": true
-      }
+      "screen_size": "414x896",
+      "id": "s25-tap"
     },
     {
-      "id": "s27-tap",
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "拍摄完成",
+        "重拍"
+      ],
+      "note": "检查单张预览、重拍和确认勾，不能继续累加",
+      "timeout": 16,
+      "id": "s26-look"
+    },
+    {
       "tool": "tap",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_change": true,
       "timeout": 135,
-      "note": "预览后仅点击一次确认勾，等待本次反馈，禁止再次点击",
+      "note": "只点一次确认勾，捕获本轮未匹配短提示",
       "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+        "未识别到当前题目"
       ],
-      "args": {
-        "target": {
-          "x": 207,
-          "y": 821
-        }
-      },
-      "expect_change": true,
-      "screen_size": "414x896"
+      "screen_size": "414x896",
+      "id": "s27-tap"
     },
     {
-      "id": "s28-look",
       "tool": "look",
-      "timeout": 15,
-      "note": "截图记录反馈。短提示消失后可回到原题订正页，必须保留上一步的反馈证据",
-      "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败|原题订正"
-      ],
       "args": {
         "screenshot": true
-      }
+      },
+      "expect_text": [
+        "原题订正",
+        "自我巩固",
+        "第1题",
+        "待订正"
+      ],
+      "note": "提示消失后确认仍为原题待订正",
+      "timeout": 16,
+      "id": "s28-look"
     }
   ],
   "goals": [
@@ -394,14 +403,13 @@
     {
       "id": "homework",
       "expect_text": [
+        "课后练习",
         "答题详情",
         "去订正"
-      ],
-      "via": "自我巩固",
-      "from_goal": "entry"
+      ]
     },
     {
-      "id": "camera",
+      "id": "single",
       "expect_text": [
         "示例",
         "平行纸面拍照"
@@ -410,29 +418,39 @@
     {
       "id": "guide",
       "expect_text": [
-        "手机竖屏对齐四角",
-        "保证光线充足、文字清晰",
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
         "exampleViewCloseBtn"
-      ],
-      "via": "示例",
-      "from_goal": "camera"
+      ]
     },
     {
-      "id": "photo",
+      "id": "preview",
       "expect_text": [
         "拍摄完成",
         "重拍"
       ]
     },
     {
-      "id": "result",
+      "id": "checkpoint-1",
       "expect_text": [
-        "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败"
+        "未识别到当前题目"
+      ]
+    },
+    {
+      "id": "final",
+      "expect_text": [
+        "原题订正",
+        "自我巩固",
+        "第1题",
+        "待订正"
       ]
     }
   ],
   "final_expect_text": [
-    "any_of:未能识别到题目|未识别到题目|未识别到当前题目|判题失败|原题订正"
+    "原题订正",
+    "自我巩固",
+    "第1题",
+    "待订正"
   ],
   "replay_source": {
     "mode": "raw_trace_diagnostic",

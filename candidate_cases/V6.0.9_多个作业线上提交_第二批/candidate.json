@@ -15,13 +15,15 @@
     "head_ref": "afterclass",
     "base_commit": "93caa2bbb08b75e96faa7ee8103b884098c75147",
     "head_commit": "bcfbc783d59b984d88d76c74825f6f96f731c934",
-    "comparison_note": "master 已包含 afterclass。按合并提交 d10f560c80 的第一父提交 5f7a1b0279 与第二父提交 bcfbc783d5 回溯，分叉点为 796ba536d2。共 19 个分支提交，其中 18 个涉及 apps/gslearnwhat。另核对公用拍照组件及 AXXWeex 桥接。",
+    "comparison_note": "master 已包含 afterclass。回溯合并 d10f560c80 的第一父提交 5f7a1b0279 与 afterclass，分叉点 796ba536d2。分支共 19 个提交，18 个涉及 apps/gslearnwhat。另查共享拍照组件和 AXXWeex。",
     "h5_repository": "/Users/mac/develop/h5/app_inner_h5/gs-vue",
     "h5_ref": "master",
     "h5_commit": "38897d29811399bdb029df3a191e5c6dbd2f67cb",
-    "scope": "7 条拍照提交主流程及 2 条巩固练习图片上限用例。每次进入拍摄页都手动打开并检查示例。视频自然播完停留在播放器。",
-    "acceptance_note": "提交用例只提交一次。TC017 未拍到题目时，以提交后进入「课后练习」、两项均待提交且显示「自我巩固还未提交」和「拍照提交」为通过条件。其余提交用例须有本次未识别或判题失败的明确反馈。上限用例只检查第 20 张可保留、尝试第 21 张时提示且仍为 20 张，不提交作业。",
-    "trace_source": "20261228-1718 真机诊断，取自 7 份原始 Agent 记录。沿用当前课程和讲次，未验证的步骤保留为候选。"
+    "scope": "未识别、返回恢复、播放器、奖励与异常回归。",
+    "acceptance_note": "自我巩固常规拍摄和选图上限 20 张，专属探索与订正为 1 张。有效作答须得到本题预期判定，未识别单独验收。",
+    "trace_source": "见 test-plan.md 的历史路径与变更依据。",
+    "comparison_base_commit": "5f7a1b0279998f1e15be5f93961f05a3c3735146",
+    "merge_base": "796ba536d29b0a5753c05a835e8889bd96c0b40e"
   },
   "overview_file": "test-plan.md",
   "cases": [
@@ -29,55 +31,198 @@
       "id": "mhw2-both-submit",
       "title": "两份必做拍照提交",
       "case_number": "TC017",
-      "file": "cases/TC017_两份必做拍照提交.json"
+      "file": "cases/TC017_两份必做拍照提交.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "mhw2-supplement",
       "title": "课堂落实拍照补交",
       "case_number": "TC019",
-      "file": "cases/TC019_课堂落实拍照补交.json"
+      "file": "cases/TC019_课堂落实拍照补交.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "mhw2-one-topic",
       "title": "选做题直接拍照提交",
       "case_number": "TC020",
-      "file": "cases/TC020_选做题直接拍照提交.json"
+      "file": "cases/TC020_选做题直接拍照提交.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14"
+      ]
     },
     {
       "id": "mhw2-player-to-grade",
       "title": "讲解播放中拍照提交",
       "case_number": "TC021",
-      "file": "cases/TC021_讲解播放中拍照提交.json"
+      "file": "cases/TC021_讲解播放中拍照提交.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-ea8ef9cc2b75",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14",
+        "REG-2f9983bd4f01",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "mhw2-video-finish",
       "title": "讲解播完停留在播放器再拍照提交",
       "case_number": "TC030",
-      "file": "cases/TC030_讲解播完停留在播放器再拍照提交.json"
+      "file": "cases/TC030_讲解播完停留在播放器再拍照提交.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-ea8ef9cc2b75",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14",
+        "REG-2f9983bd4f01",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "mhw2-correct-success",
       "title": "必做错题拍照订正",
       "case_number": "TC025",
-      "file": "cases/TC025_必做错题拍照订正.json"
+      "file": "cases/TC025_必做错题拍照订正.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
     },
     {
       "id": "mhw2-optional-fix",
       "title": "选做错题拍照订正",
       "case_number": "TC027",
-      "file": "cases/TC027_选做错题拍照订正.json"
+      "file": "cases/TC027_选做错题拍照订正.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff",
+        "REG-6a018b24d5a3",
+        "REG-0181df0c9b14"
+      ]
     },
     {
-      "id": "mhw2-multi-limit",
-      "title": "连续拍摄20张上限与第21张拦截",
-      "case_number": "TC016",
-      "file": "cases/TC016_连续拍摄20张上限与第21张拦截.json"
+      "id": "mhw-discard-reenter",
+      "title": "拍摄返回取消丢弃与再次进入",
+      "case_number": "TC039",
+      "file": "cases/TC039_拍摄返回取消丢弃与再次进入.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff",
+        "REG-9e333862ab47"
+      ]
     },
     {
-      "id": "mhw2-album-limit",
-      "title": "相册选择20张上限与第21张拦截",
-      "case_number": "TC033",
-      "file": "cases/TC033_相册选择20张上限与第21张拦截.json"
+      "id": "mhw-paused-return",
+      "title": "暂停状态进入相机并取消",
+      "case_number": "TC040",
+      "file": "cases/TC040_暂停状态进入相机并取消.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-ea8ef9cc2b75",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7"
+      ]
+    },
+    {
+      "id": "mhw-lock-unlock-photo",
+      "title": "讲解锁定解锁与拍照入口",
+      "case_number": "TC041",
+      "file": "cases/TC041_讲解锁定解锁与拍照入口.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-f934d2629ece",
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7"
+      ]
+    },
+    {
+      "id": "mhw-seek-return",
+      "title": "分段讲解拖动进度与拍照返回",
+      "case_number": "TC042",
+      "file": "cases/TC042_分段讲解拖动进度与拍照返回.json",
+      "regression_ids": [
+        "REG-270478441421",
+        "REG-8f1d2ca83db8",
+        "REG-ea8ef9cc2b75",
+        "REG-3c6d8bde48b2",
+        "REG-6c81b319eec2"
+      ]
+    },
+    {
+      "id": "mhw-submitted-video",
+      "title": "已交题回看讲解与返回",
+      "case_number": "TC043",
+      "file": "cases/TC043_已交题回看讲解与返回.json",
+      "regression_ids": [
+        "REG-6c81b319eec2",
+        "REG-46bd52f9dca7",
+        "REG-9e333862ab47",
+        "REG-6a018b24d5a3"
+      ]
+    },
+    {
+      "id": "mhw-grades-stars-rewards",
+      "title": "必做星级奖励明细与详情归属",
+      "case_number": "TC044",
+      "file": "cases/TC044_必做星级奖励明细与详情归属.json",
+      "regression_ids": []
+    },
+    {
+      "id": "mhw-correction-still-wrong",
+      "title": "必做订正仍错与再次订正入口",
+      "case_number": "TC045",
+      "file": "cases/TC045_必做订正仍错与再次订正入口.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-ef19cc00763a",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "mhw-cross-correction",
+      "title": "两项必做同题号订正切换",
+      "case_number": "TC046",
+      "file": "cases/TC046_两项必做同题号订正切换.json",
+      "regression_ids": []
+    },
+    {
+      "id": "mhw-upload-failure",
+      "title": "图片上传失败与列表恢复",
+      "case_number": "TC047",
+      "file": "cases/TC047_图片上传失败与列表恢复.json",
+      "regression_ids": [
+        "REG-2f9983bd4f01",
+        "REG-1f3bf39f38ff"
+      ]
+    },
+    {
+      "id": "mhw-guide-first-return",
+      "title": "首次与再次进入的拍照示例",
+      "case_number": "TC048",
+      "file": "cases/TC048_首次与再次进入的拍照示例.json",
+      "regression_ids": [
+        "REG-ef19cc00763a",
+        "REG-9e333862ab47"
+      ]
     }
   ]
 }
