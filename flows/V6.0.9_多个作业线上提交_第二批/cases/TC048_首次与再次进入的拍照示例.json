@@ -1,0 +1,535 @@
+{
+  "id": "mhw-guide-first-return",
+  "case_number": "TC048",
+  "title": "首次与再次进入的拍照示例",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15,
+      "note": "确认课程详情已加载，再查找第5讲"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
+      "id": "s13-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "id": "s15-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 5,
+      "timeout": 32,
+      "note": "向下找到课堂落实，核对两项均未交及合计金币",
+      "id": "s17-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课堂落实",
+        "拍照提交"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s18-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "拍照提交"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "首次进入相机，等待示例自动弹出",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "id": "s19-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "note": "记录自动示例图文，无白屏遮挡",
+      "timeout": 16,
+      "id": "s20-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "exampleViewCloseBtn"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭自动示例",
+      "id": "s21-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "note": "核对两份必做取景提示",
+      "timeout": 16,
+      "id": "s22-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "示例"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "手动打开右上角示例",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "id": "s23-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "note": "核对当页图示与标题、说明相符，自动轮播时按同一页读图",
+      "timeout": 16,
+      "id": "s24-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "exampleViewCloseBtn"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭示例，恢复相机",
+      "id": "s25-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "note": "确认已回到实时取景，快门可用",
+      "timeout": 16,
+      "id": "s26-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "x": 28,
+          "y": 66
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "空取景页返回",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "screen_size": "414x896",
+      "id": "s27-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ],
+      "note": "确认未产生提交",
+      "timeout": 16,
+      "id": "s28-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "拍照提交"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击「拍照提交」，进入竖屏相机",
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "id": "s29-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "note": "核对取景模式与作业提示，未选照片",
+      "timeout": 16,
+      "id": "s30-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "示例"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "手动打开右上角示例",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "id": "s31-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ],
+      "note": "核对当页图示与标题、说明相符，自动轮播时按同一页读图",
+      "timeout": 16,
+      "id": "s32-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "exampleViewCloseBtn"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "关闭示例，恢复相机",
+      "id": "s33-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ],
+      "note": "确认已回到实时取景，快门可用",
+      "timeout": 16,
+      "id": "s34-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "x": 207,
+          "y": 821
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "按一次快门，拍摄测试纸",
+      "expect_text": [
+        "1",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "screen_size": "414x896",
+      "id": "s35-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "1",
+        "去提交",
+        "支持连续拍摄多页"
+      ],
+      "note": "检查计数为 1，照片已保留",
+      "timeout": 16,
+      "id": "s36-look"
+    }
+  ],
+  "final_expect_text": [
+    "1",
+    "去提交",
+    "支持连续拍摄多页"
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "第5讲 巩固练习",
+        "拍照提交"
+      ]
+    },
+    {
+      "id": "camera",
+      "expect_text": [
+        "示例",
+        "请对齐练习册边缘",
+        "album"
+      ]
+    },
+    {
+      "id": "guide",
+      "expect_text": [
+        "any_of:手机竖屏对齐四角|一次拍一整页|连续拍多页",
+        "any_of:保证光线充足、文字清晰|把题干和答案全部拍完整|支持连续拍摄多张",
+        "exampleViewCloseBtn"
+      ]
+    },
+    {
+      "id": "final",
+      "expect_text": [
+        "1",
+        "去提交",
+        "支持连续拍摄多页"
+      ]
+    }
+  ],
+  "guidance": "自我巩固和课堂落实均待提交，当前学员未进入过作业相机。 只拍无题目、无个人信息的测试纸。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 首次只自动出现一次，重进无需自动弹出。手动示例可反复打开、关闭，轮播图文相符，返回取景后快门可用。核对自我巩固和课堂落实的自动分类提示。"
+}

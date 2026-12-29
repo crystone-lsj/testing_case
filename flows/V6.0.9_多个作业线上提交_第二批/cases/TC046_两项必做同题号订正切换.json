@@ -1,0 +1,377 @@
+{
+  "id": "mhw-cross-correction",
+  "case_number": "TC046",
+  "title": "两项必做同题号订正切换",
+  "app": "com.student.learnwhat",
+  "steps": [
+    {
+      "id": "s01-open_app",
+      "tool": "open_app",
+      "args": {
+        "app": "com.student.learnwhat"
+      },
+      "expect_text": [
+        "学什么"
+      ],
+      "timeout": 20,
+      "note": "重启学什么，沿用登录状态，等待首页就绪"
+    },
+    {
+      "id": "s02-look",
+      "tool": "look",
+      "expect_text": [
+        "选课",
+        "学习",
+        "我的"
+      ],
+      "timeout": 15,
+      "note": "确认学什么首页底部导航"
+    },
+    {
+      "id": "s03-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "学习"
+        }
+      },
+      "expect_text": [
+        "学习"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "切换到底部「学习」页"
+    },
+    {
+      "id": "s04-look",
+      "tool": "look",
+      "expect_text": [
+        "学习"
+      ],
+      "timeout": 15,
+      "note": "观察学习页的课程导航栏"
+    },
+    {
+      "id": "s05-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 4,
+      "timeout": 20,
+      "note": "向左查找「全部课程」"
+    },
+    {
+      "id": "s06-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "确认顶部课程标签栏的目标在可见区域"
+    },
+    {
+      "id": "s07-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "全部课程"
+        }
+      },
+      "expect_text": [
+        "全部课程"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "打开全部课程列表"
+    },
+    {
+      "id": "s08-look",
+      "tool": "look",
+      "expect_text": [
+        "全部课程"
+      ],
+      "timeout": 15,
+      "note": "等待课程列表加载"
+    },
+    {
+      "id": "s09-scroll",
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 8,
+      "timeout": 50,
+      "note": "向下查找 1123-1 课程，完整标题可见即停"
+    },
+    {
+      "id": "s10-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】"
+      ],
+      "timeout": 15,
+      "note": "核对课程完整标题。列表控件为空时从当前截图识别",
+      "args": {
+        "screenshot": true
+      }
+    },
+    {
+      "id": "s11-tap",
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "面授多作业_配置【1123-1】"
+        }
+      },
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "expect_change": true,
+      "timeout": 18,
+      "note": "点击本屏唯一匹配的 1123-1 课程，不沿用旧坐标"
+    },
+    {
+      "id": "s12-look",
+      "tool": "look",
+      "expect_text": [
+        "面授多作业_配置【1123-1】",
+        "课程详情"
+      ],
+      "timeout": 15,
+      "note": "确认课程详情已加载，再查找第5讲"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "max_scrolls": 7,
+      "timeout": 32,
+      "note": "向下查找第5讲「练·巩固练习 必做」下的「自我巩固」，核对当前状态",
+      "id": "s13-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s14-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固"
+        }
+      },
+      "expect_change": true,
+      "timeout": 35,
+      "note": "点击第5讲「自我巩固」，等待本讲作业加载",
+      "expect_text": [
+        "课后练习",
+        "答题详情",
+        "去订正"
+      ],
+      "id": "s15-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课后练习",
+        "答题详情",
+        "去订正"
+      ],
+      "note": "核对讲次、作业类型与本条要求的初始状态",
+      "timeout": 16,
+      "id": "s16-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "去订正"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击结果页底部去订正",
+      "expect_text": [
+        "原题订正",
+        "拍照订正"
+      ],
+      "id": "s17-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "原题订正",
+        "自我巩固",
+        "第1题",
+        "待订正",
+        "拍照订正"
+      ],
+      "note": "核对首道错题的原图和判错了按钮状态",
+      "timeout": 16,
+      "id": "s18-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "left"
+      },
+      "max_scrolls": 3,
+      "timeout": 32,
+      "note": "沿订正题号栏向左找课堂落实第1题",
+      "id": "s19-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课堂落实第1题"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s20-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "课堂落实第1题"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击课1，核对切换到另一配件",
+      "expect_text": [
+        "课堂落实 · 第1题",
+        "拍照订正"
+      ],
+      "id": "s21-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "课堂落实 · 第1题",
+        "待订正",
+        "拍照订正"
+      ],
+      "note": "核对课堂落实题干、旧图和订正状态",
+      "timeout": 16,
+      "id": "s22-look"
+    },
+    {
+      "tool": "scroll",
+      "args": {
+        "direction": "right"
+      },
+      "max_scrolls": 3,
+      "timeout": 32,
+      "note": "沿题号栏向右找自我巩固第1题",
+      "id": "s23-scroll"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "自我巩固第1题"
+      ],
+      "note": "核对目标位置和上下文，重名时停止",
+      "timeout": 16,
+      "id": "s24-look"
+    },
+    {
+      "tool": "tap",
+      "args": {
+        "target": {
+          "text": "自我巩固第1题"
+        }
+      },
+      "expect_change": true,
+      "timeout": 24,
+      "note": "点击自1返回",
+      "expect_text": [
+        "自我巩固 · 第1题",
+        "拍照订正"
+      ],
+      "id": "s25-tap"
+    },
+    {
+      "tool": "look",
+      "args": {
+        "screenshot": true
+      },
+      "expect_text": [
+        "自我巩固 · 第1题",
+        "待订正",
+        "拍照订正"
+      ],
+      "note": "恢复原图，未包含选做错题",
+      "timeout": 16,
+      "id": "s26-look"
+    }
+  ],
+  "final_expect_text": [
+    "自我巩固 · 第1题",
+    "待订正",
+    "拍照订正"
+  ],
+  "goals": [
+    {
+      "id": "entry",
+      "expect_text": [
+        "第5讲",
+        "练·巩固练习 必做",
+        "自我巩固"
+      ]
+    },
+    {
+      "id": "homework",
+      "expect_text": [
+        "课后练习",
+        "答题详情",
+        "去订正"
+      ]
+    },
+    {
+      "id": "checkpoint-1",
+      "expect_text": [
+        "课堂落实 · 第1题",
+        "待订正",
+        "拍照订正"
+      ]
+    },
+    {
+      "id": "final",
+      "expect_text": [
+        "自我巩固 · 第1题",
+        "待订正",
+        "拍照订正"
+      ]
+    }
+  ],
+  "guidance": "两份必做及选做均有第1题待订正，自我巩固入口指向结果。 三题题干和旧图可区分，题号栏提供完整无障碍名称。 仅使用隔离测试数据。核对课程、讲次、题号和初始状态，条件不符或目标不唯一时停止留图。不提交作业。 题号依次为自1、课1，核对选中状态和各自作答图。选做错题不混入。仅暴露简称时需人工核对。"
+}

@@ -1,8 +1,16 @@
 [
-  "parent-homework-entry-required-optional.json",
-  "parent-optional-challenge-video-photo.json",
-  "parent-photo-multi-image-submit.json",
-  "parent-required-homework-middle-page.json",
-  "parent-result-correction-status.json",
-  "parent-segmented-player-controls-resume.json"
+  "cases/TC034_两份必做合交并分项判题.json",
+  "cases/TC002_必做作业提交中间页展示与进入拍照.json",
+  "cases/TC006_判题结果、去提交与订正状态.json",
+  "cases/TC035_专属探索直接拍照答对并保留未做题.json",
+  "cases/TC003_选做挑战视频进入拍照提交.json",
+  "cases/TC036_自我巩固错题单张拍照改对.json",
+  "cases/TC037_专属探索错题单张拍照改对.json",
+  "cases/TC016_连续拍摄20张上限与第21张拦截.json",
+  "cases/TC033_相册选择20张上限与第21张拦截.json",
+  "cases/TC038_专属探索直拍单张上限与重拍替换.json",
+  "cases/TC049_讲解内拍照单张上限与重拍替换.json",
+  "cases/TC001_家长端展示必做与选做作业入口.json",
+  "cases/TC005_多图片添加删除、二次确认与提交.json",
+  "cases/TC004_分段播放器控制项、倍速与拍照返回.json"
 ]

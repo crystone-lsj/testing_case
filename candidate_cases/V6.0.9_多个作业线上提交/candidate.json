@@ -1,13 +1,15 @@
 {
   "schema_version": "phase5.candidate-suite.v1",
   "review": {
-    "status": "pending",
+    "status": "approved",
     "history": [
       {
         "status": "approved",
         "notes": "已移除重复的 wait-learning-page，保留 look → scroll → look → tap 导航链路后覆盖正式 flows。用户已授权执行第一条用例。"
       }
-    ]
+    ],
+    "reviewed_revision": "80c013ee61be62e854dce7e48d0c298234a497489ed264b2dd879c1b813f3746",
+    "reviewed_at": "2026-12-29T05:59:08.592246+00:00"
   },
   "requirement": {
     "title": "V6.0.9 多个作业线上提交",

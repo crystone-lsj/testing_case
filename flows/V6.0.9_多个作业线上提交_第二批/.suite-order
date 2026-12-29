@@ -1,0 +1,19 @@
+[
+  "cases/TC017_两份必做拍照提交.json",
+  "cases/TC019_课堂落实拍照补交.json",
+  "cases/TC020_选做题直接拍照提交.json",
+  "cases/TC021_讲解播放中拍照提交.json",
+  "cases/TC030_讲解播完停留在播放器再拍照提交.json",
+  "cases/TC025_必做错题拍照订正.json",
+  "cases/TC027_选做错题拍照订正.json",
+  "cases/TC039_拍摄返回取消丢弃与再次进入.json",
+  "cases/TC040_暂停状态进入相机并取消.json",
+  "cases/TC041_讲解锁定解锁与拍照入口.json",
+  "cases/TC042_分段讲解拖动进度与拍照返回.json",
+  "cases/TC043_已交题回看讲解与返回.json",
+  "cases/TC044_必做星级奖励明细与详情归属.json",
+  "cases/TC045_必做订正仍错与再次订正入口.json",
+  "cases/TC046_两项必做同题号订正切换.json",
+  "cases/TC047_图片上传失败与列表恢复.json",
+  "cases/TC048_首次与再次进入的拍照示例.json"
+]
